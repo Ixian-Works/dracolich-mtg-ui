@@ -222,7 +222,8 @@ that titles its screen.
   the system font. A `TextInput` spreads `inputType`.
 - `uppercase` goes only with `text-caption`. Counts and statistics take `style={tabular}`.
 - Import a font from its own file (`@expo-google-fonts/cinzel/700Bold`). The package's index bundles
-  every weight.
+  every weight. Take `useFonts` from `@expo-google-fonts/cinzel/useFonts`: with expo-font's, the web
+  export holds pages drawn for a window 0 wide, and the browser logs hydration error #418.
 - `lib/type.test.ts` reads every screen and component for these rules.
 
 ## Cross-platform gotchas — durable list
