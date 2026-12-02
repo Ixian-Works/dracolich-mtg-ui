@@ -211,7 +211,19 @@ Mystical / dark by default (light theme deferred):
 | `danger` | (red) | Destructive actions |
 | `mtg.{white,blue,black,red,green,colorless}` | per MTG | Color-identity accents |
 
-Brand serif (Beleren-style) on the nav header only (`font-brand`). Body uses system stack.
+**Type.** Eight styles, defined once in `lib/tokens.js` and used as classes: `text-hero`, `text-title`,
+`text-heading` and `text-subheading` in Cinzel, and `text-body-lg`, `text-body`, `text-label` and
+`text-caption` in Source Sans 3. `text-name` is the size of `text-title` in the text face, for a name
+that titles its screen.
+
+- A style carries its family, size and line height. Each weight is its own font file, so nothing sets
+  `fontWeight`, `fontSize` or `fontFamily`, and Tailwind's own size classes are off.
+- **Every `Text` names a style.** React 19 ignores `Text.defaultProps`, so on native a bare `Text` gets
+  the system font. A `TextInput` spreads `inputType`.
+- `uppercase` goes only with `text-caption`. Counts and statistics take `style={tabular}`.
+- Import a font from its own file (`@expo-google-fonts/cinzel/700Bold`). The package's index bundles
+  every weight.
+- `lib/type.test.ts` reads every screen and component for these rules.
 
 ## Cross-platform gotchas — durable list
 
