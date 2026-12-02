@@ -12,7 +12,8 @@ import { palette } from "@/lib/tokens";
 
 const MARGIN = 24;
 const GAP = 16;
-const MIN_BOX = 150;
+/** Two columns on a phone 360 wide: 148 + 16 + 148 (D82). */
+const MIN_BOX = 148;
 const IDEAL_BOX = 180;
 /** The strip under the cover: its margin and its height (components/deck-tile.tsx). */
 const STRIP = 4 + 44;
