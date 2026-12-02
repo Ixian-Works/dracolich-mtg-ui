@@ -130,6 +130,17 @@ export function mapDeckPages(
   return value;
 }
 
+/** Whether a cached value is this deck, or a list that holds it. */
+export function holdsDeck(value: unknown, deckId: string): boolean {
+  if (value && typeof value === "object" && "id" in value) return value.id === deckId;
+  let found = false;
+  mapDeckPages(value, (page) => {
+    found ||= page.content.some((deck) => deck.id === deckId);
+    return page;
+  });
+  return found;
+}
+
 interface MyDecksArgs {
   // Optional filters mirror the backend's GET /decks/ query params.
   format?: string;
@@ -309,13 +320,7 @@ export function useDeleteDeck() {
       // structurally so we don't have to enumerate every consumer
       // (popular / latest / mine / favorites all share PageRecord<DeckDto>).
       snapshots.forEach(([key, value]) => {
-        const has = (page: PageRecord<DeckDto>) => page.content.some((d) => d.id === deckId);
-        let found = false;
-        mapDeckPages(value, (page) => {
-          found ||= has(page);
-          return page;
-        });
-        if (!found) return;
+        if (!holdsDeck(value, deckId)) return;
         qc.setQueryData(
           key,
           mapDeckPages(value, (page) => {

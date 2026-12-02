@@ -101,12 +101,14 @@ export function DeckGrid({
       data={face ? [] : decks}
       numColumns={columns}
       keyExtractor={(deck) => deck.id}
-      renderItem={({ item }) => renderBox(item, boxWidth, remember)}
+      // The gap under a row is the box's own, so one column has it too:
+      // columnWrapperStyle is only for several.
+      renderItem={({ item }) => <View style={{ marginBottom: GAP }}>{renderBox(item, boxWidth, remember)}</View>}
       getItemLayout={(_, row) => {
         const length = (boxWidth * 88) / 63 + STRIP + GAP;
         return { length, offset: length * row, index: row };
       }}
-      columnWrapperStyle={columns > 1 ? { gap: GAP, marginBottom: GAP } : undefined}
+      columnWrapperStyle={columns > 1 ? { gap: GAP } : undefined}
       ListHeaderComponent={<View onLayout={onLayout}>{header}</View>}
       ListEmptyComponent={face}
       ListFooterComponent={footer}
