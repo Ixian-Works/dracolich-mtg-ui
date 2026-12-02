@@ -42,6 +42,7 @@ jobs:
 
       # In the Chrome the runner already has. See docs/testing.md.
       - name: End-to-end flow
+        timeout-minutes: 5
         run: npm run e2e
 
       - name: Keep the end-to-end screenshots

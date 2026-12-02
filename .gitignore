@@ -6,9 +6,6 @@ node_modules/
 # Expo
 .expo/
 dist/
-
-# The end-to-end flow's screenshots
-e2e/failures/
 web-build/
 expo-env.d.ts
 
@@ -45,3 +42,6 @@ app-example
 /ios
 /android
 .env
+
+# The end-to-end flow's screenshots
+e2e/failures/

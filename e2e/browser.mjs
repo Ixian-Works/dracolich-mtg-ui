@@ -63,6 +63,7 @@ export async function openPage({ width, height, answer }) {
   const waiting = new Map();
   const send = (method, params = {}) =>
     new Promise((done, fail) => {
+      if (socket.readyState !== WebSocket.OPEN) return fail(new Error('Chrome is gone.'));
       waiting.set(++id, { done, fail });
       socket.send(JSON.stringify({ id, method, params }));
     });
@@ -94,6 +95,11 @@ export async function openPage({ width, height, answer }) {
     } else if (message.method === 'Fetch.requestPaused') onRequest(message.params);
     else if (message.method === 'Runtime.exceptionThrown')
       problems.push(message.params.exceptionDetails.exception?.description ?? 'An exception in the page');
+  };
+  // Nothing answers once Chrome is gone, so what waits for it fails instead.
+  socket.onclose = () => {
+    for (const { fail } of waiting.values()) fail(new Error('Chrome went away.'));
+    waiting.clear();
   };
   await send('Runtime.enable');
   await send('Page.enable');
