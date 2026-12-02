@@ -14,10 +14,13 @@ import "../global.css";
 // One import per file: the packages' index files would bundle every weight.
 import { Cinzel_600SemiBold } from "@expo-google-fonts/cinzel/600SemiBold";
 import { Cinzel_700Bold } from "@expo-google-fonts/cinzel/700Bold";
+// This hook and not expo-font's, which says "loaded" during the web export. The
+// export would then hold whole pages drawn for a window 0 wide, and they would
+// not match the browser's first render (React error #418).
+import { useFonts } from "@expo-google-fonts/cinzel/useFonts";
 import { SourceSans3_400Regular } from "@expo-google-fonts/source-sans-3/400Regular";
 import { SourceSans3_400Regular_Italic } from "@expo-google-fonts/source-sans-3/400Regular_Italic";
 import { SourceSans3_600SemiBold } from "@expo-google-fonts/source-sans-3/600SemiBold";
-import { useFonts } from "expo-font";
 import { Stack } from "expo-router";
 import * as SplashScreen from "expo-splash-screen";
 import { StatusBar } from "expo-status-bar";
