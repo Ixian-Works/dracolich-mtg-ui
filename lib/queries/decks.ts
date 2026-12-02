@@ -246,18 +246,6 @@ export function useUpdateDeck(deckId: string | undefined) {
 }
 
 /**
- * Delete a deck the user owns. Backed by DELETE /decks/{id}.
- *
- * Optimistic: strips the deleted deck from every cached `PageRecord`
- * (any query whose data has a `content` array of DeckDto-shaped items)
- * BEFORE the network call returns. The user navigates to /account/decks
- * after the mutation and immediately sees the list without the deleted
- * deck — no flash of stale data while the refetch lands.
- *
- * On error: rolls back to the pre-mutation snapshots so the list shows
- * the deck back where it was.
- */
-/**
  * Copy a deck into the player's own: someone else's public deck, or one's own
  * deck whatever its visibility (Ixian-Works/dracolich-mtg-deck-builder-api#33).
  * The copy is private and names the deck it came from.
@@ -287,6 +275,18 @@ export function useDeckOrigin(copiedFromId: string | undefined) {
   });
 }
 
+/**
+ * Delete a deck the user owns. Backed by DELETE /decks/{id}.
+ *
+ * Optimistic: strips the deleted deck from every cached `PageRecord`
+ * (any query whose data has a `content` array of DeckDto-shaped items)
+ * BEFORE the network call returns. The user navigates to /account/decks
+ * after the mutation and immediately sees the list without the deleted
+ * deck — no flash of stale data while the refetch lands.
+ *
+ * On error: rolls back to the pre-mutation snapshots so the list shows
+ * the deck back where it was.
+ */
 export function useDeleteDeck() {
   const qc = useQueryClient();
   return useMutation({

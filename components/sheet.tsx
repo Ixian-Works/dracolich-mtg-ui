@@ -15,11 +15,14 @@ export function Sheet({
   visible,
   title,
   onClose,
+  onDismissed,
   children,
 }: {
   visible: boolean;
   title: string;
   onClose: () => void;
+  /** iOS only: the sheet has left the screen, so another one can be presented. */
+  onDismissed?: () => void;
   children: ReactNode;
 }) {
   const { width } = useWindowDimensions();
@@ -27,7 +30,7 @@ export function Sheet({
   const isWide = width >= WIDE_BREAKPOINT;
 
   return (
-    <Modal transparent visible={visible} animationType="fade" onRequestClose={onClose}>
+    <Modal transparent visible={visible} animationType="fade" onRequestClose={onClose} onDismiss={onDismissed}>
       <Pressable
         accessibilityLabel="Close"
         onPress={onClose}

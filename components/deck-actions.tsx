@@ -11,7 +11,7 @@
 import { Ionicons } from "@expo/vector-icons";
 import * as Clipboard from "expo-clipboard";
 import { router } from "expo-router";
-import { useState } from "react";
+import { useRef, useState } from "react";
 import { Platform, Pressable, Share, Text, View, useWindowDimensions } from "react-native";
 
 import { PrimaryButton, SecondaryButton } from "@/components/buttons";
@@ -53,6 +53,8 @@ export function DeckActions({ deck }: { deck: DeckDto }) {
   const toggleFavorite = useToggleFavorite();
   const [exporting, setExporting] = useState(false);
   const [moreOpen, setMoreOpen] = useState(false);
+  // What was chosen in More, on iOS, until the sheet has gone.
+  const chosen = useRef<(() => void) | null>(null);
 
   const signIn = (reason: SignInReason) => router.push({ pathname: "/login", params: { reason } });
 
@@ -130,6 +132,20 @@ export function DeckActions({ deck }: { deck: DeckDto }) {
       ? [signUpToShare, exportAction]
       : [favoriteAction, shareAction, exportAction];
 
+  // iOS presents a second sheet, or the system's share sheet, from the one on
+  // top. While More is being dismissed that is More, and what it presents is
+  // lost with it. So there the action waits until More has gone.
+  const choose = (action: Action) => {
+    setMoreOpen(false);
+    if (Platform.OS === "ios") chosen.current = action.onPress;
+    else action.onPress();
+  };
+  const runChosen = () => {
+    const run = chosen.current;
+    chosen.current = null;
+    run?.();
+  };
+
   const exportSheet = <ExportDeckSheet deck={deck} visible={exporting} onClose={() => setExporting(false)} />;
 
   if (isWide) {
@@ -158,7 +174,7 @@ export function DeckActions({ deck }: { deck: DeckDto }) {
         {!isOwner && !isGuestOwner && <FavoriteCount deck={deck} />}
         <SecondaryButton label={DECK_ACTIONS.more} onPress={() => setMoreOpen(true)} />
       </View>
-      <Sheet visible={moreOpen} title={deck.name} onClose={() => setMoreOpen(false)}>
+      <Sheet visible={moreOpen} title={deck.name} onClose={() => setMoreOpen(false)} onDismissed={runChosen}>
         {others.map((action) => (
           <Pressable
             key={action.key}
@@ -167,10 +183,7 @@ export function DeckActions({ deck }: { deck: DeckDto }) {
             accessibilityHint={action.reason ?? action.line}
             accessibilityState={{ disabled: !!action.disabled }}
             disabled={action.disabled}
-            onPress={() => {
-              setMoreOpen(false);
-              action.onPress();
-            }}
+            onPress={() => choose(action)}
             className="border-b border-hairline py-3 hover:bg-lair-700 active:bg-lair-700"
             style={{ minHeight: 56, opacity: action.disabled ? 0.6 : 1 }}
           >

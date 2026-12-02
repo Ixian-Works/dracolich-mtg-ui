@@ -3,7 +3,7 @@ import { act, fireEvent, render, screen, waitFor, within } from '@testing-librar
 import * as Clipboard from 'expo-clipboard';
 import { router } from 'expo-router';
 import type { ReactNode } from 'react';
-import { Share } from 'react-native';
+import { Modal, Platform, Share } from 'react-native';
 
 import { CopiedFrom } from '@/components/copied-from';
 import { DeckActions } from '@/components/deck-actions';
@@ -266,6 +266,9 @@ describe('copying', () => {
 });
 
 describe('on a phone', () => {
+  /** iOS saying the More sheet has left the screen. It is the first of the two sheets. */
+  const moreHasGone = () => act(() => screen.UNSAFE_getAllByType(Modal)[0].props.onDismiss());
+
   test('one full-width primary action and More; every action in the sheet has a line', async () => {
     mockWidth = 390;
     await signedIn();
@@ -290,11 +293,47 @@ describe('on a phone', () => {
 
     fireEvent.press(await screen.findByRole('button', { name: 'More' }));
     fireEvent.press(screen.getByRole('button', { name: 'Share' }));
+    expect(shareSpy).not.toHaveBeenCalled();
+    moreHasGone();
 
     await waitFor(() => expect(shareSpy).toHaveBeenCalled());
     expect(shareSpy.mock.calls[0][0]).toMatchObject({ url: expect.stringContaining('/decks/deck-9') });
     shareSpy.mockRestore();
     await settle();
+  });
+
+  test('on iOS Export opens once More has gone, and only once', async () => {
+    mockWidth = 390;
+    await signedIn();
+    show(<DeckActions deck={theirs} />);
+
+    fireEvent.press(await screen.findByRole('button', { name: 'More' }));
+    fireEvent.press(screen.getByRole('button', { name: 'Export' }));
+    expect(screen.queryByText('Export deck')).toBeNull();
+    moreHasGone();
+    expect(screen.getByText('Export deck')).toBeTruthy();
+
+    fireEvent.press(screen.getByRole('button', { name: 'Close' }));
+    moreHasGone();
+    expect(screen.queryByText('Export deck')).toBeNull();
+    await settle();
+  });
+
+  test('elsewhere, where nothing says the sheet has gone, the action runs at once', async () => {
+    const os = Platform.OS;
+    Platform.OS = 'android';
+    try {
+      mockWidth = 390;
+      await signedIn();
+      show(<DeckActions deck={theirs} />);
+
+      fireEvent.press(await screen.findByRole('button', { name: 'More' }));
+      fireEvent.press(screen.getByRole('button', { name: 'Export' }));
+      expect(screen.getByText('Export deck')).toBeTruthy();
+      await settle();
+    } finally {
+      Platform.OS = os;
+    }
   });
 });
 
