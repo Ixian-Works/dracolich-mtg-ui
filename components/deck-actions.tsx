@@ -1,6 +1,7 @@
 // The deck page's actions (Ixian-Works/dracolich-mtg-ui#35, Alia's layout).
 //
 //   The owner:      Edit (primary), Share, Export, Duplicate
+//   A guest, theirs: Edit (primary), Sign up to share, Export
 //   Anyone else:    Copy to my decks (primary), Favorite, Share, Export
 //
 // On a wide screen they sit in one row. On a phone the primary action is full
@@ -42,6 +43,9 @@ export function DeckActions({ deck }: { deck: DeckDto }) {
   const isWide = width >= WIDE_BREAKPOINT;
   const { user } = useAuth();
   const isOwner = !!user && deck.user_id === user.userId;
+  // A deck with no player, opened while signed out, is this guest's own: the
+  // service keeps guest decks private, so nobody else could have opened it.
+  const isGuestOwner = !user && !deck.user_id;
   const linkable = deck.visibility === "PUBLIC" || deck.visibility === "UNLISTED";
 
   const copyDeck = useCopyDeck();
@@ -91,6 +95,12 @@ export function DeckActions({ deck }: { deck: DeckDto }) {
     disabled: !linkable,
     reason: linkable ? undefined : DECK_ACTIONS.privateShare,
   };
+  // A guest's deck is always private, and sharing it takes an account.
+  const signUpToShare: Action = {
+    key: "share",
+    ...DECK_ACTIONS.signUpToShare,
+    onPress: () => router.push("/signup"),
+  };
   const exportAction: Action = { key: "export", ...DECK_ACTIONS.export, onPress: () => setExporting(true) };
   const duplicate: Action = {
     key: "duplicate",
@@ -112,8 +122,13 @@ export function DeckActions({ deck }: { deck: DeckDto }) {
 
   // Someone else's deck can be copied only while it's public; a viewer who can
   // see a private deck is its owner.
-  const primary: Action | null = isOwner ? edit : deck.visibility === "PUBLIC" ? copyAction : null;
-  const others: Action[] = isOwner ? [shareAction, exportAction, duplicate] : [favoriteAction, shareAction, exportAction];
+  const primary: Action | null = isOwner || isGuestOwner ? edit : deck.visibility === "PUBLIC" ? copyAction : null;
+  // The service refuses a guest both Duplicate and Favorite, so neither shows.
+  const others: Action[] = isOwner
+    ? [shareAction, exportAction, duplicate]
+    : isGuestOwner
+      ? [signUpToShare, exportAction]
+      : [favoriteAction, shareAction, exportAction];
 
   const exportSheet = <ExportDeckSheet deck={deck} visible={exporting} onClose={() => setExporting(false)} />;
 
@@ -140,7 +155,7 @@ export function DeckActions({ deck }: { deck: DeckDto }) {
     <View className="mt-4" style={{ gap: 12 }}>
       {primary && <PrimaryButton label={primary.label} onPress={primary.onPress} disabled={primary.disabled} fill />}
       <View className="flex-row items-center justify-between">
-        {!isOwner && <FavoriteCount deck={deck} />}
+        {!isOwner && !isGuestOwner && <FavoriteCount deck={deck} />}
         <SecondaryButton label={DECK_ACTIONS.more} onPress={() => setMoreOpen(true)} />
       </View>
       <Sheet visible={moreOpen} title={deck.name} onClose={() => setMoreOpen(false)}>

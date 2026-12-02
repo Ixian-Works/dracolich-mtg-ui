@@ -7,7 +7,7 @@
 /** Why sign-in was opened, by the key a screen passes as `reason`. */
 export const SIGN_IN_REASONS = {
   favorites: "Sign in to keep favorites.",
-  copy: "Sign in to copy decks to your own.",
+  copy: "Sign in to copy this deck.",
 } as const;
 
 export type SignInReason = keyof typeof SIGN_IN_REASONS;
@@ -53,10 +53,11 @@ export const DECK_ACTIONS = {
   copying: "Copying",
   duplicate: { label: "Duplicate", line: "Make a private copy to try a variant." },
   share: { label: "Share", line: "Send the link to this deck." },
+  signUpToShare: { label: "Sign up to share", line: "Make an account to send this deck to others." },
   copyLink: "Copy link",
   export: { label: "Export", line: "The list as text, to paste anywhere." },
   favorite: { label: "Favorite", line: "Keep this deck in your Favorites." },
-  unfavorite: { label: "Unfavorite", line: "Take this deck out of your Favorites." },
+  unfavorite: { label: "Remove favorite", line: "Take this deck out of your Favorites." },
   more: "More",
   privateShare: "This deck is private. Only you can open it.",
   linkCopied: "Link copied",

@@ -27,7 +27,7 @@ export function ExportDeckSheet({ deck, visible, onClose }: { deck: DeckDto; vis
         style={{ maxHeight: 320, borderWidth: 1, borderColor: palette.edge, borderRadius: 8, backgroundColor: palette.lair900 }}
         contentContainerStyle={{ padding: 12 }}
       >
-        <Text selectable testID="export-text" className="text-sm text-bone" style={{ fontFamily: Platform.select({ ios: "Menlo", android: "monospace", default: "monospace" }) }}>
+        <Text selectable testID="export-text" className="text-sm text-bone" style={{ fontVariant: ["tabular-nums"] }}>
           {text}
         </Text>
       </ScrollView>

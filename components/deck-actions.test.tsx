@@ -181,6 +181,43 @@ describe('on a wide screen', () => {
   });
 });
 
+describe("a guest's own deck", () => {
+  const guests: DeckDto = { ...mine, user_id: undefined, anon_id: 'anon-1', favorites_count: 0 };
+
+  test('wide: Edit, Sign up to share and Export; no Favorite, Duplicate, Copy or disabled Share', async () => {
+    show(<DeckActions deck={guests} />);
+
+    fireEvent.press(await screen.findByRole('button', { name: 'Edit' }));
+    expect(router.push).toHaveBeenCalledWith('/decks/deck-1/build');
+    fireEvent.press(screen.getByRole('button', { name: 'Sign up to share' }));
+    expect(router.push).toHaveBeenLastCalledWith('/signup');
+    expect(screen.getByRole('button', { name: 'Export' })).toBeTruthy();
+    for (const name of ['Share', 'Duplicate', 'Copy to my decks']) {
+      expect(screen.queryByRole('button', { name })).toBeNull();
+    }
+    expect(screen.queryByRole('togglebutton')).toBeNull();
+    expect(screen.queryByText('This deck is private. Only you can open it.')).toBeNull();
+  });
+
+  test('phone: Edit, and the other two behind More, with no favorite count', async () => {
+    mockWidth = 390;
+    show(<DeckActions deck={guests} />);
+
+    expect(await screen.findByRole('button', { name: 'Edit' })).toBeTruthy();
+    expect(screen.queryByLabelText('0 favorites')).toBeNull();
+    fireEvent.press(screen.getByRole('button', { name: 'More' }));
+    expect(screen.getByRole('button', { name: 'Sign up to share' })).toBeTruthy();
+    expect(screen.queryByRole('button', { name: 'Favorite' })).toBeNull();
+  });
+
+  test("someone else's public deck is not a signed-out viewer's own", async () => {
+    show(<DeckActions deck={theirs} />);
+
+    expect(await screen.findByRole('button', { name: 'Copy to my decks' })).toBeTruthy();
+    expect(screen.queryByRole('button', { name: 'Edit' })).toBeNull();
+  });
+});
+
 describe('copying', () => {
   test('reads "Copying" while it works, then opens the builder on the copy with its toast', async () => {
     await signedIn();
