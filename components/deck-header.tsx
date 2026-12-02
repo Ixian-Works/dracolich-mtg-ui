@@ -2,9 +2,9 @@
 //
 // Uses the commander's `art_crop` (or the first card's, as fallback) as a
 // full-bleed banner background, dimmed with a vertical gradient so the
-// overlaid title + tags read cleanly. Deck name renders large in the
-// brand serif over the gradient — feels like the cover of a book, not a
-// list-page heading.
+// overlaid title + tags read cleanly. The deck's name is over the
+// gradient at title size in the text face. A deck with no art shows the plain
+// surface.
 
 import { Image } from "expo-image";
 import { LinearGradient } from "expo-linear-gradient";
@@ -53,14 +53,7 @@ export function DeckHeader({ deck }: DeckHeaderProps) {
           cachePolicy="memory-disk"
         />
       ) : (
-        <View
-          className="flex-1 items-center justify-center"
-          style={{ backgroundColor: palette.lair700 }}
-        >
-          <Text className="text-bone-dim text-heading">
-            {deck.format ?? "Deck"}
-          </Text>
-        </View>
+        <View className="flex-1 bg-lair-700" />
       )}
 
       {/* Two-stop gradient: subtle top vignette + heavy bottom for text. */}
