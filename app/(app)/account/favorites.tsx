@@ -80,7 +80,7 @@ export default function FavoritesScreen() {
             <Message
               text="No favorites yet. Star a deck to keep it here."
               actionLabel="Browse decks"
-              href="/decks"
+              href="/decks?view=browse"
             />
           ) : (
             <Grid>

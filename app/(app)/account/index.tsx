@@ -27,7 +27,7 @@ export default function AccountScreen() {
       <Text className="mt-1 text-bone-dim text-body">{user.accessLevel}</Text>
 
       <View className="mt-8 gap-2">
-        <MenuItem label="My Decks" href="/account/decks" />
+        <MenuItem label="My decks" href="/decks?view=mine" />
         <MenuItem label="Favorites" href="/account/favorites" />
         <MenuItem label="Settings" href="/account/settings" />
       </View>

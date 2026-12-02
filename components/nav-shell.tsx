@@ -148,7 +148,7 @@ function useAccountMenuItems(): AccountMenuItem[] {
   if (user) {
     return [
       { label: "Profile", href: "/account" },
-      { label: "My decks", href: "/account/decks" },
+      { label: "My decks", href: "/decks?view=mine" },
       { label: "Favorites", href: "/account/favorites" },
       { label: "Settings", href: "/account/settings" },
       { label: "Sign out", action: confirmLogout, variant: "danger" },

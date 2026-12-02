@@ -61,7 +61,7 @@ app/
     │   ├── index.tsx           search + filter chips, paginated results
     │   └── [id].tsx            card detail
     ├── decks/
-    │   ├── index.tsx           deck list
+    │   ├── index.tsx           My decks and Browse: one screen, view, sort and format in the address
     │   ├── new.tsx             wizard step 1 — format + name + commander + optional import
     │   └── [id]/
     │       ├── index.tsx       deck detail
@@ -70,7 +70,7 @@ app/
     │       └── finalize.tsx    wizard step 4 — metadata, visibility, status
     └── account/
         ├── index.tsx           profile
-        ├── decks.tsx           my decks
+        ├── decks.tsx           the old My decks address, sends to /decks?view=mine
         ├── favorites.tsx       favorited decks
         └── settings.tsx        settings
 ```
@@ -245,6 +245,9 @@ These have bitten us at least once each. Trust this list before re-deriving:
 14. **iOS doesn't reliably propagate animated `zIndex` from a Reanimated worklet to UIView layer order during in-flight animations.** Values update in JS but UIKit doesn't re-rasterize layer order until the spring settles. *Multiple workarounds tried (static zIndex, deferred spring via useEffect, dual-layer rendering with static parent zIndex) all had trade-offs* — see Phase 4.2 carousel notes below. Currently shipping animated `zIndex` + render-order reorder (`VISIBLE_OFFSETS` sorted by `|offset|` descending so active is rendered last). Web works correctly; iOS has a brief mid-spring layering glitch that's a known limitation to revisit when pile mode actually ships in Phase 4.3.
 15. **RN's `backfaceVisibility: "hidden"` doesn't reliably hide faces** without `transform-style: preserve-3d`, which RN doesn't expose. For card-flip effects, hide faces by computing opacity in a worklet (e.g., `opacity: rotation < 90 ? 1 : 0`) instead of relying on `backfaceVisibility`.
 
+16. **RN-Web 0.21 drops `accessibilityState`** → a selected tab or a chosen chip says nothing on the web.
+    Use `tabState` and `toggleState` from `lib/a11y.ts`.
+
 ## Status
 
 **Phase 4.1 — Foundation**: ✅ done. Auth flow (incl. silent refresh), nav, theming, API client, dialog system, env config, splash routing.
@@ -281,7 +284,10 @@ Key constants in the file (tunable): `SPACING_FACTOR` (slot width), `SWIPE_COMMI
 - [x] `build.tsx` — two-pane debounced card search + live deck contents, click-to-add
 - [x] Deck components: `deck-tile`, `deck-header`, `deck-contents`, `deck-stats-panel`, `deck-art-mosaic`, `deck-card-sheet`, `deck-pile-grid`, `deck-pile-view`, `stack-editor-sheet`
 - [x] AI suggest / analyze via `useDeckAiSuggest` / `useDeckAiAnalyze` → `api.deckBuilder("/ai/decks/{id}/...")`
-- [x] Account screens: profile, my decks, settings
+- [x] Account screens: profile, settings
+- [x] The Decks screen (Ixian-Works/dracolich-mtg-ui#52). `components/deck-grid.tsx` holds the list and
+  remembers the scroll position when a deck is opened, because opening one unmounts the screen. A
+  change of view, sort or format is a `router.push`, so Back undoes it.
 - [x] Favorites: the star (`components/favorite-toggle.tsx`) on deck pages and deck boxes, and the
   Favorites screen, from the player's own listing (`lib/queries/favorites.ts`). The listing's order
   isn't "most recently favorited", and a star can be wrong past a player's 100th favorite, until

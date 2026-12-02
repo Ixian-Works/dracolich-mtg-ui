@@ -13,7 +13,7 @@
 import type React from "react";
 import { Image } from "expo-image";
 import { LinearGradient } from "expo-linear-gradient";
-import { Platform, Pressable, Text, View } from "react-native";
+import { Pressable, Text, View } from "react-native";
 
 import type { DeckCardDto, DeckDto } from "@/lib/queries/decks";
 import { alpha, palette, radii } from "@/lib/tokens";
@@ -48,20 +48,7 @@ export function DeckTile({ deck, onPress, width = 180, footer }: DeckTileProps) 
       onPress={onPress}
       accessibilityRole="button"
       accessibilityLabel={deck.name}
-      style={{
-        width,
-        // Mystical purple halo. Tinted to the accent color when the deck is
-        // multi-color so the highlight matches the border.
-        shadowColor: accent === palette.hoardGold ? palette.hoardGold : palette.soulfire,
-        shadowOffset: { width: 0, height: 0 },
-        shadowOpacity: 0.3,
-        shadowRadius: 14,
-        ...(Platform.OS === "web"
-          ? ({
-              boxShadow: `0 0 22px ${accent === palette.hoardGold ? alpha(palette.hoardGold, 0.30) : alpha(palette.soulfire, 0.30)}`,
-            } as object)
-          : {}),
-      }}
+      style={{ width }}
     >
       <View
         style={{

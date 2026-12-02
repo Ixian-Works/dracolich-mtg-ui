@@ -13,7 +13,7 @@ import { useMutation, useQuery, useQueryClient, type QueryClient } from "@tansta
 import { api } from "../api";
 import { useAuth } from "../auth";
 import type { PageRecord } from "./cards";
-import type { DeckDto } from "./decks";
+import { mapDeckPages, type DeckDto } from "./decks";
 
 export const FAVORITES_PAGE_SIZE = 100;
 
@@ -46,12 +46,8 @@ function shiftCount(qc: QueryClient, deckId: string, delta: number) {
       : deck;
   for (const [key, data] of qc.getQueriesData<unknown>({ queryKey: ["decks"] })) {
     if (!data || typeof data !== "object") continue;
-    if ("content" in data && Array.isArray((data as PageRecord<DeckDto>).content)) {
-      const page = data as PageRecord<DeckDto>;
-      qc.setQueryData(key, { ...page, content: page.content.map(shift) });
-    } else if ("id" in data) {
-      qc.setQueryData(key, shift(data as DeckDto));
-    }
+    if ("id" in data) qc.setQueryData(key, shift(data as DeckDto));
+    else qc.setQueryData(key, mapDeckPages(data, (page) => ({ ...page, content: page.content.map(shift) })));
   }
 }
 

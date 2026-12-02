@@ -68,6 +68,7 @@ import {
   type DeckCardDto,
   type DeckDto,
 } from "@/lib/queries/decks";
+import { targetDeckSize } from "@/lib/formats";
 import { alpha, inputType, palette, radii, tabular } from "@/lib/tokens";
 import { useAssistantForThisDeck } from "@/lib/preferences";
 
@@ -107,23 +108,6 @@ interface CardLimitInfo {
   current: number;
   max: number;
   atLimit: boolean;
-}
-
-// Format-aware "deck is complete" target. For Commander that's the exact
-// 100; for 60-card formats it's the legal minimum. Returns null for
-// formats we don't auto-analyze.
-function targetDeckSize(format?: string): number | null {
-  switch (format) {
-    case "COMMANDER":
-      return 100;
-    case "STANDARD":
-    case "MODERN":
-    case "PIONEER":
-    case "PAUPER":
-      return 60;
-    default:
-      return null;
-  }
 }
 
 function mainboardCount(deck?: DeckDto): number {
@@ -195,7 +179,7 @@ export default function DeckBuildScreen() {
         title: "Deck deleted",
         autoCloseMs: 1200,
       });
-      router.replace("/account/decks" as any);
+      router.replace("/decks?view=mine" as any);
     } catch (e) {
       const msg =
         e instanceof Error ? e.message : "Couldn't delete this deck.";
