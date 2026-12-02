@@ -274,3 +274,45 @@ describe('a device whose clock runs ahead', () => {
     ]);
   });
 });
+
+describe("a service's answer", () => {
+  it('is the payload, out of its envelope', async () => {
+    fakeApi.on('GET', DECKS, () => ok([{ id: 'deck-1' }]));
+    await expect(api.deckBuilder(DECKS)).resolves.toEqual([{ id: 'deck-1' }]);
+  });
+
+  it('may be nothing: a delete answers with no payload, and that is no error', async () => {
+    fakeApi.on('DELETE', '/decks/deck-1', () => ok(null));
+    await expect(api.deckBuilder('/decks/deck-1', { method: 'DELETE' })).resolves.toBeNull();
+  });
+
+  it('is an error when the envelope says it failed, even with a 200', async () => {
+    const refused = failure(200, 'DMD012', 'Deck not found') as { status: number; body: unknown };
+    fakeApi.on('GET', DECKS, () => refused);
+    const error = await rejection(api.deckBuilder(DECKS));
+    expect(error.message).toBe('Deck not found');
+    expect(error.errors).toEqual([{ error: 'DMD012', severity: 'ERROR' }]);
+  });
+});
+
+describe('a failed request', () => {
+  it("has the status, and the service's own message and codes", async () => {
+    fakeApi.on('GET', DECKS, () => failure(422, 'DMD021', 'Two lines did not resolve'));
+    const error = await rejection(api.deckBuilder(DECKS));
+    expect([error.status, error.message]).toEqual([422, 'Two lines did not resolve']);
+    expect(error.errors).toEqual([{ error: 'DMD021', severity: 'ERROR' }]);
+  });
+
+  it.each(['network-error', 'timeout'] as const)('with no answer at all (%s) has the status 0 and no codes', async (reply) => {
+    fakeApi.on('GET', DECKS, () => reply);
+    const error = await rejection(api.deckBuilder(DECKS));
+    expect([error.status, error.errors]).toEqual([0, null]);
+  });
+
+  it('whose body is not an envelope still has its status and a message', async () => {
+    fakeApi.on('GET', DECKS, () => ({ status: 502, body: '<html>Bad gateway</html>' }));
+    const error = await rejection(api.deckBuilder(DECKS));
+    expect([error.status, error.errors]).toEqual([502, null]);
+    expect(error.message).not.toBe('');
+  });
+});
