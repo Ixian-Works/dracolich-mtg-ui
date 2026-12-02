@@ -15,6 +15,7 @@ import { Image } from "expo-image";
 import { LinearGradient } from "expo-linear-gradient";
 import { Pressable, Text, View } from "react-native";
 
+import { formatLabel } from "@/lib/formats";
 import type { DeckCardDto, DeckDto } from "@/lib/queries/decks";
 import { alpha, palette, radii } from "@/lib/tokens";
 
@@ -47,7 +48,7 @@ export function DeckTile({ deck, onPress, width = 180, footer }: DeckTileProps) 
     <Pressable
       onPress={onPress}
       accessibilityRole="button"
-      accessibilityLabel={deck.name}
+      accessibilityLabel={deck.format ? `${deck.name}, ${formatLabel(deck.format) ?? deck.format}` : deck.name}
       style={{ width }}
     >
       <View

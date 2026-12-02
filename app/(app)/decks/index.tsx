@@ -1,8 +1,8 @@
 // Decks: the player's own decks and everyone's public decks, as two views of
 // one screen.
 //
-// The view, the sort and the format are in the address, so a filtered view can
-// be shared and the back button undoes a change. With no view in the address
+// The view, the sort and the format are in the address, so on the web a
+// filtered view can be shared and the back button undoes a change. With no view in the address
 // it opens on My decks when the player has a deck, and on Browse otherwise.
 //
 // Signed out it opens on Browse: the app can't remember a guest's decks yet
@@ -70,9 +70,15 @@ export default function DecksScreen() {
     return [...CHECKED_FORMATS, ...UNCHECKED_FORMATS].filter((f) => held.has(f.code));
   }, [allMine.data]);
 
-  // A change is a new address, so Back returns to the one before.
+  // On the web a change is a new address, so Back returns to the one before. A
+  // phone has no address to share, and Back there leaves Decks, so it changes
+  // in place.
   const go = (change: { view?: DecksView; sort?: BrowseSort; format?: string }) => {
     const next = { view, sort, format, ...change };
+    if (Platform.OS !== "web") {
+      router.setParams({ view: next.view, sort: next.view === "browse" ? next.sort : undefined, format: next.format });
+      return;
+    }
     const query = new URLSearchParams({ view: next.view });
     if (next.view === "browse") query.set("sort", next.sort);
     if (next.format) query.set("format", next.format);

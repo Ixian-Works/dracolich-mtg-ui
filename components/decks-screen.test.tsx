@@ -1,6 +1,6 @@
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { act, fireEvent, render, screen, waitFor } from '@testing-library/react-native';
-import { FlatList } from 'react-native';
+import { FlatList, Platform } from 'react-native';
 
 import MyDecksRedirect from '@/app/(app)/account/decks';
 import DecksScreen from '@/app/(app)/decks/index';
@@ -12,9 +12,10 @@ import { accessTokenExpiringIn, storeTokens } from '@/test/tokens';
 
 let mockParams: Record<string, string> = {};
 const mockPush = jest.fn();
+const mockSetParams = jest.fn();
 const mockRedirect = jest.fn();
 jest.mock('expo-router', () => ({
-  useRouter: () => ({ push: mockPush }),
+  useRouter: () => ({ push: mockPush, setParams: mockSetParams }),
   router: { push: jest.fn() },
   useLocalSearchParams: () => mockParams,
   Redirect: ({ href }: { href: string }) => {
@@ -33,16 +34,25 @@ const deck = (id: string, change: Partial<DeckDto> = {}): DeckDto => ({
   ...change,
 });
 
+/** A box's name for a screen reader: the deck, then its format. */
+const box = (id: string) => new RegExp(`^Deck ${id}, `);
+
 /** One page of a list that holds `total` decks. */
 const page = (content: DeckDto[], { number = 0, last = true, total = content.length } = {}) =>
   ok({ content, totalElements: total, totalPages: 1, size: 24, number, first: number === 0, last, empty: !content.length });
 
+const native = Platform.OS;
 let queryClient: QueryClient;
 beforeEach(() => {
+  // Most of these look at addresses, which only the web has.
+  Platform.OS = 'web';
   mockParams = {};
   jest.clearAllMocks();
 });
-afterEach(() => queryClient?.clear());
+afterEach(() => {
+  queryClient?.clear();
+  Platform.OS = native;
+});
 
 function show(params: Record<string, string> = {}) {
   mockParams = params;
@@ -51,14 +61,14 @@ function show(params: Record<string, string> = {}) {
   });
   return mount();
 }
-const mount = () =>
-  render(
-    <QueryClientProvider client={queryClient}>
-      <AuthProvider>
-        <DecksScreen />
-      </AuthProvider>
-    </QueryClientProvider>
-  );
+const app = () => (
+  <QueryClientProvider client={queryClient}>
+    <AuthProvider>
+      <DecksScreen />
+    </AuthProvider>
+  </QueryClientProvider>
+);
+const mount = () => render(app());
 
 async function signedIn(mine: DeckDto[]) {
   await storeTokens(accessTokenExpiringIn(900), 'refresh-1');
@@ -72,7 +82,7 @@ describe('which view it opens on', () => {
   test('My decks for a player with a deck', async () => {
     await signedIn([deck('1', { user_id: 'user-1' })]);
     show();
-    expect(await screen.findByRole('button', { name: 'Deck 1' })).toBeTruthy();
+    expect(await screen.findByRole('button', { name: box('1') })).toBeTruthy();
     expect(selectedTab()).toHaveTextContent('My decks');
     expect(fakeApi.requestsTo('/decks/popular')).toHaveLength(0);
   });
@@ -81,13 +91,13 @@ describe('which view it opens on', () => {
     await signedIn([]);
     fakeApi.on('GET', '/decks/popular', () => page([deck('9')]));
     const first = show();
-    expect(await screen.findByRole('button', { name: 'Deck 9' })).toBeTruthy();
+    expect(await screen.findByRole('button', { name: box('9') })).toBeTruthy();
     expect(selectedTab()).toHaveTextContent('Browse');
     first.unmount();
 
     await storeTokens('', '');
     show();
-    expect(await screen.findByRole('button', { name: 'Deck 9' })).toBeTruthy();
+    expect(await screen.findByRole('button', { name: box('9') })).toBeTruthy();
     expect(selectedTab()).toHaveTextContent('Browse');
   });
 
@@ -111,15 +121,15 @@ describe('My decks', () => {
     expect(screen.getAllByText('Unlisted')).toHaveLength(1);
     expect(screen.getByText('Draft')).toBeTruthy();
 
-    fireEvent.press(screen.getByRole('button', { name: 'Deck 1' }));
-    fireEvent.press(screen.getByRole('button', { name: 'Deck 2' }));
+    fireEvent.press(screen.getByRole('button', { name: box('1') }));
+    fireEvent.press(screen.getByRole('button', { name: box('2') }));
     expect(mockPush.mock.calls).toEqual([['/decks/1/build'], ['/decks/2']]);
   });
 
   test('format chips show only with decks in more than one format', async () => {
     await signedIn([deck('1')]);
     const first = show({ view: 'mine' });
-    await screen.findByRole('button', { name: 'Deck 1' });
+    await screen.findByRole('button', { name: box('1') });
     expect(screen.queryByText('All')).toBeNull();
     first.unmount();
 
@@ -147,7 +157,7 @@ describe('My decks', () => {
     expect(await screen.findByText(/Your decks didn't load/)).toBeTruthy();
     fakeApi.on('GET', '/decks/', () => page([deck('1')]));
     fireEvent.press(screen.getByText('Retry'));
-    expect(await screen.findByRole('button', { name: 'Deck 1' })).toBeTruthy();
+    expect(await screen.findByRole('button', { name: box('1') })).toBeTruthy();
   });
 
   test('signed out, it offers sign-in and never calls the hoard empty', async () => {
@@ -163,7 +173,7 @@ describe('Browse', () => {
   test('the address picks the sort and the format', async () => {
     fakeApi.on('GET', '/decks/latest', () => page([deck('9')]));
     show({ view: 'browse', sort: 'newest', format: 'PAUPER' });
-    await screen.findByRole('button', { name: 'Deck 9' });
+    await screen.findByRole('button', { name: box('9') });
     expect(fakeApi.requestsTo('/decks/latest')[0].query).toEqual({ format: 'PAUPER', page: '0', size: '24' });
     expect(screen.getByRole('button', { name: 'Sort by newest' }).props.accessibilityState).toEqual({ selected: true });
 
@@ -178,7 +188,7 @@ describe('Browse', () => {
   test('"More" shows the formats without rule checks; an unknown format in the address is ignored', async () => {
     fakeApi.on('GET', '/decks/popular', () => page([deck('9')]));
     show({ view: 'browse', format: 'NOT_A_FORMAT' });
-    await screen.findByRole('button', { name: 'Deck 9' });
+    await screen.findByRole('button', { name: box('9') });
     expect(fakeApi.requestsTo('/decks/popular')[0].query).toEqual({ page: '0', size: '24' });
     expect(screen.queryByText('Vintage')).toBeNull();
     fireEvent.press(screen.getByText('More'));
@@ -191,7 +201,7 @@ describe('Browse', () => {
       query.page === '0' ? page(first, { last: false, total: 26 }) : page([first[23], deck('b1'), deck('b2')], { number: 1, total: 26 })
     );
     show({ view: 'browse' });
-    await screen.findByRole('button', { name: 'Deck a0' });
+    await screen.findByRole('button', { name: box('a0') });
     expect(screen.getByText('26 decks').props.accessibilityLiveRegion).toBe('polite');
 
     act(() => screen.UNSAFE_getByType(FlatList).props.onEndReached());
@@ -203,10 +213,10 @@ describe('Browse', () => {
       query.page === '0' ? page([deck('9')], { last: false, total: 2 }) : failure(503, 'DMD032')
     );
     show({ view: 'browse' });
-    await screen.findByRole('button', { name: 'Deck 9' });
+    await screen.findByRole('button', { name: box('9') });
     act(() => screen.UNSAFE_getByType(FlatList).props.onEndReached());
     expect(await screen.findByText("The next decks didn't load.")).toBeTruthy();
-    expect(screen.getByRole('button', { name: 'Deck 9' })).toBeTruthy();
+    expect(screen.getByRole('button', { name: box('9') })).toBeTruthy();
 
     const asked = fakeApi.requestsTo('/decks/popular').length;
     act(() => screen.UNSAFE_getByType(FlatList).props.onEndReached());
@@ -229,6 +239,29 @@ describe('Browse', () => {
   });
 });
 
+test('on a phone a change is made in place, so Back leaves Decks, and the list starts at its top', async () => {
+  Platform.OS = native;
+  const scrollTo = jest.spyOn(FlatList.prototype, 'scrollToOffset').mockImplementation(() => {});
+  fakeApi.on('GET', '/decks/popular', () => page([deck('9')]));
+  const shown = show({ view: 'browse', format: 'PAUPER' });
+  await screen.findByRole('button', { name: box('9') });
+
+  fireEvent.press(screen.getByText('All'));
+  fireEvent.press(screen.getByText('My decks'));
+  expect(mockPush).not.toHaveBeenCalled();
+  expect(mockSetParams.mock.calls).toEqual([
+    [{ view: 'browse', sort: 'popular', format: undefined }],
+    [{ view: 'mine', sort: undefined, format: undefined }],
+  ]);
+
+  expect(scrollTo).not.toHaveBeenCalled();
+  mockParams = { view: 'browse' };
+  shown.rerender(app());
+  expect(scrollTo.mock.calls).toEqual([[{ offset: 0, animated: false }]]);
+  await screen.findByRole('button', { name: box('9') });
+  scrollTo.mockRestore();
+});
+
 test('coming back from a deck returns to the same place, once, and only in the same list', async () => {
   fakeApi.on('GET', '/decks/popular', () => page(Array.from({ length: 24 }, (_, i) => deck(`a${i}`))));
   const scrollTo = jest.spyOn(FlatList.prototype, 'scrollToOffset').mockImplementation(() => {});
@@ -240,21 +273,21 @@ test('coming back from a deck returns to the same place, once, and only in the s
     });
 
   const left = show({ view: 'browse' });
-  await screen.findByRole('button', { name: 'Deck a0' });
+  await screen.findByRole('button', { name: box('a0') });
   act(() => list().onScroll({ nativeEvent: { contentOffset: { y: 900 } } }));
-  fireEvent.press(screen.getByRole('button', { name: 'Deck a0' }));
+  fireEvent.press(screen.getByRole('button', { name: box('a0') }));
   left.unmount();
 
   mockParams = { view: 'browse', format: 'PAUPER' };
   const other = mount();
-  await screen.findByRole('button', { name: 'Deck a0' });
+  await screen.findByRole('button', { name: box('a0') });
   layOut();
   expect(scrollTo).not.toHaveBeenCalled();
   other.unmount();
 
   mockParams = { view: 'browse' };
   mount();
-  await screen.findByRole('button', { name: 'Deck a0' });
+  await screen.findByRole('button', { name: box('a0') });
   layOut();
   layOut();
   expect(scrollTo.mock.calls).toEqual([[{ offset: 900, animated: false }]]);

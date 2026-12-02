@@ -3,7 +3,7 @@
 // The shared grid of Ixian-Works/dracolich-mtg-ui#45 replaces the FlatList in
 // here, and #28 replaces the box (components/deck-tile.tsx).
 
-import { useCallback, useRef, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { FlatList, Platform, RefreshControl, View, useWindowDimensions, type LayoutChangeEvent } from "react-native";
 
 import { WEB_MAX_CONTENT_WIDTH } from "@/components/page-content";
@@ -74,6 +74,14 @@ export function DeckGrid({
 
   const remember = useCallback(() => {
     leftAt = { list, offset: offset.current };
+  }, [list]);
+
+  // Another list in the same grid starts at its top.
+  const shown = useRef(list);
+  useEffect(() => {
+    if (shown.current === list) return;
+    shown.current = list;
+    ref.current?.scrollToOffset({ offset: 0, animated: false });
   }, [list]);
 
   // Once the list is tall enough to hold the place, go back to it.
