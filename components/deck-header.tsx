@@ -57,7 +57,7 @@ export function DeckHeader({ deck }: DeckHeaderProps) {
           className="flex-1 items-center justify-center"
           style={{ backgroundColor: palette.lair700 }}
         >
-          <Text className="font-brand text-2xl text-bone-dim">
+          <Text className="text-bone-dim text-heading">
             {deck.format ?? "Deck"}
           </Text>
         </View>
@@ -91,15 +91,8 @@ export function DeckHeader({ deck }: DeckHeaderProps) {
         }}
       >
         <Text
-          className="font-brand text-bone"
-          style={{
-            fontSize: 32,
-            lineHeight: 36,
-            // White text + soft drop shadow so it reads regardless of the
-            // art behind it.
-            textShadowColor: alpha(palette.black, 0.6),
-            textShadowRadius: 8,
-          }}
+          className="text-bone text-name"
+          style={{ textShadowColor: alpha(palette.black, 0.6), textShadowRadius: 8 }}
           numberOfLines={2}
         >
           {deck.name}
@@ -154,8 +147,8 @@ function Tag({
       : "rounded-full border border-white/30 bg-black/40 px-2.5 py-0.5";
   const textCls =
     variant === "accent"
-      ? "text-[10px] font-semibold uppercase tracking-widest text-hoard-gold"
-      : "text-[10px] uppercase tracking-widest text-bone";
+      ? "uppercase tracking-widest text-hoard-gold text-caption"
+      : "uppercase tracking-widest text-bone text-caption";
   return (
     <View className={cls}>
       <Text className={textCls}>{label.replace(/_/g, " ")}</Text>

@@ -19,7 +19,7 @@ import { ActivityIndicator, Pressable, ScrollView, Text, View } from "react-nati
 import { CardTile } from "@/components/card-tile";
 import { ManaCost } from "@/components/mana-cost";
 import { useCardById, type CardArtDto, type CardDto } from "@/lib/queries/cards";
-import { palette } from "@/lib/tokens";
+import { palette, tabular } from "@/lib/tokens";
 
 interface CardDetailContentProps {
   cardId: string;
@@ -46,8 +46,8 @@ export function CardDetailContent({
   if (error) {
     return (
       <View className="rounded-md bg-danger/20 p-4">
-        <Text className="font-semibold text-danger">Failed to load card</Text>
-        <Text className="mt-1 text-bone">{(error as Error).message}</Text>
+        <Text className="text-danger text-label">Failed to load card</Text>
+        <Text className="mt-1 text-bone text-body">{(error as Error).message}</Text>
       </View>
     );
   }
@@ -94,28 +94,28 @@ function CardBody({ card }: { card: CardDto }) {
       />
 
       <View className="mt-6 w-full max-w-md">
-        <Text className="font-brand text-2xl text-bone">{card.name}</Text>
+        <Text className="text-bone text-name">{card.name}</Text>
 
         <View className="mt-2 flex-row flex-wrap items-center gap-2">
           {gp?.mana_cost && <ManaCost cost={gp.mana_cost} size={16} />}
           {face?.full_type && (
-            <Text className="text-bone-dim">{face.full_type}</Text>
+            <Text className="text-bone-dim text-body">{face.full_type}</Text>
           )}
         </View>
 
         {face?.oracle_text && (
-          <Text className="mt-4 leading-5 text-bone">
+          <Text className="mt-4 text-bone text-body">
             {face.oracle_text}
           </Text>
         )}
 
         {flavorText && (
-          <Text className="mt-3 italic leading-5 text-bone-dim">{flavorText}</Text>
+          <Text className="mt-3 text-bone-dim text-body font-text-italic">{flavorText}</Text>
         )}
 
         {gp?.power != null && gp?.toughness != null && (
           <View className="mt-4 self-start rounded-md border border-hairline bg-lair-700 px-3 py-1">
-            <Text className="font-mono text-bone">
+            <Text style={tabular} className="text-bone text-body">
               {gp.power} / {gp.toughness}
             </Text>
           </View>
@@ -143,10 +143,10 @@ function ArtVersionsSection({
   if (arts.length <= 1) {
     return (
       <View className="mt-8 rounded-md border border-hairline bg-lair-700 p-3">
-        <Text className="text-xs uppercase tracking-wider text-bone-dim">
+        <Text className="uppercase tracking-wider text-bone-dim text-caption">
           Other printings
         </Text>
-        <Text className="mt-1 text-sm text-bone">
+        <Text className="mt-1 text-bone text-body">
           Only one printing on file. Other arts will appear here once the
           backend syncs from Scryfall&apos;s full printings bulk.
         </Text>
@@ -156,7 +156,7 @@ function ArtVersionsSection({
 
   return (
     <View className="mt-8">
-      <Text className="mb-3 text-xs uppercase tracking-wider text-bone-dim">
+      <Text className="mb-3 uppercase tracking-wider text-bone-dim text-caption">
         Art versions
       </Text>
       <ScrollView

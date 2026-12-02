@@ -32,7 +32,7 @@ import {
   type DeckDto,
   type UpdateDeckRequest,
 } from "@/lib/queries/decks";
-import { palette, radii } from "@/lib/tokens";
+import { inputType, palette, radii, tabular } from "@/lib/tokens";
 
 const PAGE_PADDING = 24;
 
@@ -153,13 +153,13 @@ export default function DeckFinalizeScreen() {
               onPress={() => router.back()}
               className="rounded-md px-2 py-1 hover:bg-lair-700 active:bg-lair-700"
             >
-              <Text className="text-sm text-hoard-gold">← Back to review</Text>
+              <Text className="text-hoard-gold text-body">← Back to review</Text>
             </Pressable>
             <View style={{ flex: 1 }}>
-              <Text className="text-xs uppercase tracking-wider text-bone-dim">
+              <Text className="uppercase tracking-wider text-bone-dim text-caption">
                 Finalize
               </Text>
-              <Text className="font-brand text-xl text-bone">
+              <Text className="text-bone text-subheading">
                 Confirm and create
               </Text>
             </View>
@@ -173,10 +173,10 @@ export default function DeckFinalizeScreen() {
 
           {deckQuery.error && !deck && (
             <View className="rounded-md bg-danger/20 p-4">
-              <Text className="font-semibold text-danger">
+              <Text className="text-danger text-label">
                 Couldn&apos;t load deck
               </Text>
-              <Text className="mt-1 text-bone">
+              <Text className="mt-1 text-bone text-body">
                 {(deckQuery.error as Error).message}
               </Text>
             </View>
@@ -194,7 +194,7 @@ export default function DeckFinalizeScreen() {
                   placeholderTextColor={palette.boneDim}
                   className="rounded-md border border-hairline bg-lair-700 px-4 py-3 text-bone"
                   style={{
-                    fontSize: 15,
+                    ...inputType,
                     color: palette.bone,
                     ...(Platform.OS === "web"
                       ? ({ outlineStyle: "none" } as object)
@@ -216,7 +216,7 @@ export default function DeckFinalizeScreen() {
                   numberOfLines={4}
                   className="rounded-md border border-hairline bg-lair-700 px-4 py-3 text-bone"
                   style={{
-                    fontSize: 15,
+                    ...inputType,
                     color: palette.bone,
                     minHeight: 96,
                     textAlignVertical: "top",
@@ -253,7 +253,7 @@ export default function DeckFinalizeScreen() {
 
               {updateDeck.error && (
                 <View className="mb-4 rounded-md bg-danger/20 p-3">
-                  <Text className="text-sm text-danger">
+                  <Text className="text-danger text-body">
                     {(updateDeck.error as Error).message}
                   </Text>
                 </View>
@@ -272,7 +272,7 @@ export default function DeckFinalizeScreen() {
                     opacity: canSave ? 1 : 0.5,
                   }}
                 >
-                  <Text className="text-center text-sm font-semibold text-bone">
+                  <Text className="text-center text-bone text-label">
                     Save as draft
                   </Text>
                 </Pressable>
@@ -292,13 +292,13 @@ export default function DeckFinalizeScreen() {
                   ) : (
                     <Ionicons name="checkmark" size={18} color={palette.lair900} />
                   )}
-                  <Text className="font-semibold text-lair-900">
+                  <Text className="text-lair-900 text-label">
                     Create deck
                   </Text>
                 </Pressable>
               </View>
 
-              <Text className="mt-4 text-xs text-bone-dim">
+              <Text className="mt-4 text-bone-dim text-caption">
                 You can edit any of this later from the deck&apos;s detail
                 page.
               </Text>
@@ -322,7 +322,7 @@ function SummaryCard({
       className="mb-6 rounded-lg border border-hairline"
       style={{ backgroundColor: palette.lair800, padding: 16, gap: 12 }}
     >
-      <Text className="text-xs uppercase tracking-wider text-bone-dim">
+      <Text className="uppercase tracking-wider text-bone-dim text-caption">
         Summary
       </Text>
       <View
@@ -351,10 +351,10 @@ function SummaryCard({
 function SummaryItem({ label, value }: { label: string; value: string }) {
   return (
     <View>
-      <Text className="text-[10px] uppercase tracking-wider text-bone-dim">
+      <Text className="uppercase tracking-wider text-bone-dim text-caption">
         {label}
       </Text>
-      <Text className="mt-0.5 font-brand text-base text-bone">
+      <Text style={tabular} className="mt-0.5 text-bone text-label">
         {value}
       </Text>
     </View>
@@ -372,11 +372,11 @@ function FieldGroup({
 }) {
   return (
     <View className="mb-5">
-      <Text className="mb-2 text-xs uppercase tracking-wider text-bone-dim">
+      <Text className="mb-2 uppercase tracking-wider text-bone-dim text-caption">
         {label}
       </Text>
       {children}
-      {hint && <Text className="mt-1.5 text-xs text-bone-dim">{hint}</Text>}
+      {hint && <Text className="mt-1.5 text-bone-dim text-caption">{hint}</Text>}
     </View>
   );
 }
@@ -437,14 +437,14 @@ function VisibilityOption({
             color={selected ? palette.hoardGold : palette.boneDim}
           />
           <Text
-            className={`text-sm font-semibold ${
+            className={`text-label ${
               selected ? "text-hoard-gold" : "text-bone"
             }`}
           >
             {option.label}
           </Text>
         </View>
-        <Text className="mt-1 text-xs text-bone-dim">{option.hint}</Text>
+        <Text className="mt-1 text-bone-dim text-caption">{option.hint}</Text>
       </View>
     </Pressable>
   );

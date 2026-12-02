@@ -26,7 +26,7 @@ import Animated, {
   withSpring,
   withTiming,
 } from "react-native-reanimated";
-import { palette } from "@/lib/tokens";
+import { inputType, palette } from "@/lib/tokens";
 
 interface SearchBarProps {
   value: string;
@@ -179,9 +179,9 @@ export function SearchBar({
             autoCorrect={false}
             onSubmitEditing={() => inputRef.current?.blur()}
             style={{
+              ...inputType,
               flex: 1,
               height: HEIGHT,
-              fontSize: 16,
               color: FG,
               paddingVertical: 0,
               ...(Platform.OS === "web"

@@ -15,7 +15,7 @@ import { Text, View } from "react-native";
 
 import { ManaCost } from "@/components/mana-cost";
 import type { DeckStatsDto } from "@/lib/queries/decks";
-import { alpha, legacy, palette, radii } from "@/lib/tokens";
+import { alpha, legacy, palette, radii, tabular } from "@/lib/tokens";
 
 interface DeckStatsPanelProps {
   stats: DeckStatsDto;
@@ -72,11 +72,11 @@ export function DeckStatsPanel({ stats }: DeckStatsPanelProps) {
           className="mt-5 rounded-lg border border-danger/40"
           style={{ backgroundColor: alpha(palette.danger, 0.08), padding: 12 }}
         >
-          <Text className="mb-1 text-xs uppercase tracking-wider text-danger">
+          <Text className="mb-1 uppercase tracking-wider text-danger text-caption">
             Warnings
           </Text>
           {stats.warnings.map((w, i) => (
-            <Text key={i} className="mt-1 text-sm text-bone">
+            <Text key={i} className="mt-1 text-bone text-body">
               • {w}
             </Text>
           ))}
@@ -107,8 +107,8 @@ function Tile({ label, value }: { label: string; value: string }) {
       className="flex-1 items-center rounded-lg border border-hairline"
       style={{ backgroundColor: palette.lair700, paddingVertical: 12 }}
     >
-      <Text className="font-brand text-2xl text-bone">{value}</Text>
-      <Text className="mt-0.5 text-[10px] uppercase tracking-widest text-bone-dim">
+      <Text style={tabular} className="text-bone text-body-lg">{value}</Text>
+      <Text className="mt-0.5 uppercase tracking-widest text-bone-dim text-caption">
         {label}
       </Text>
     </View>
@@ -153,7 +153,7 @@ function ManaCurve({ curve }: { curve: Record<string, number> }) {
             key={cmc}
             style={{ flex: 1, alignItems: "center", justifyContent: "flex-end" }}
           >
-            <Text className="mb-1 text-[10px] text-bone-dim">{count}</Text>
+            <Text style={tabular} className="mb-1 text-bone-dim text-caption">{count}</Text>
             <View
               style={{
                 width: "70%",
@@ -168,7 +168,7 @@ function ManaCurve({ curve }: { curve: Record<string, number> }) {
                 shadowOffset: { width: 0, height: 0 },
               }}
             />
-            <Text className="mt-1.5 text-xs text-bone">{cmc}</Text>
+            <Text style={tabular} className="mt-1.5 text-bone text-caption">{cmc}</Text>
           </View>
         );
       })}
@@ -221,10 +221,10 @@ function ColorStripe({ pie }: { pie: Record<string, number> }) {
                 backgroundColor: COLOR_HEX[code] ?? palette.boneDim,
               }}
             />
-            <Text className="text-xs text-bone">
+            <Text className="text-bone text-caption">
               {COLOR_LABELS[code] ?? code}
             </Text>
-            <Text className="text-xs text-bone-dim">
+            <Text style={tabular} className="text-bone-dim text-caption">
               {Math.round((v / total) * 100)}%
             </Text>
           </View>
@@ -249,7 +249,7 @@ function TypeBars({ breakdown }: { breakdown: Record<string, number> }) {
       {entries.map(([type, count]) => (
         <View key={type} className="flex-row items-center" style={{ gap: 8 }}>
           <Text
-            className="w-24 text-xs text-bone"
+            className="w-24 text-bone text-caption"
             numberOfLines={1}
           >
             {type}
@@ -266,7 +266,7 @@ function TypeBars({ breakdown }: { breakdown: Record<string, number> }) {
               }}
             />
           </View>
-          <Text className="w-6 text-right text-xs text-bone-dim">{count}</Text>
+          <Text style={tabular} className="w-6 text-right text-bone-dim text-caption">{count}</Text>
         </View>
       ))}
     </View>
@@ -284,7 +284,7 @@ function Section({
 }) {
   return (
     <View className="mt-6">
-      <Text className="mb-3 text-[11px] uppercase tracking-widest text-bone-dim">
+      <Text className="mb-3 uppercase tracking-widest text-bone-dim text-caption">
         {title}
       </Text>
       {children}

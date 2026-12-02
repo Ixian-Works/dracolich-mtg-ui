@@ -69,11 +69,11 @@ export function DialogProvider({ children }: { children: ReactNode }) {
               className="w-full max-w-md rounded-lg border border-hairline bg-lair-700 p-6"
               style={{ zIndex: 1 }}
             >
-              <Text className="mb-2 font-brand text-xl text-hoard-gold">
+              <Text className="mb-2 text-hoard-gold text-subheading">
                 {active.title}
               </Text>
               {active.message && (
-                <Text className="mb-6 text-bone">{active.message}</Text>
+                <Text className="mb-6 text-bone text-body">{active.message}</Text>
               )}
 
               <View className="flex-row justify-end gap-3">
@@ -81,7 +81,7 @@ export function DialogProvider({ children }: { children: ReactNode }) {
                   onPress={() => finish(false)}
                   className="rounded-md px-4 py-2.5 hover:bg-hairline/40 active:bg-hairline/40"
                 >
-                  <Text className="text-bone">
+                  <Text className="text-bone text-body">
                     {active.cancelText ?? "Cancel"}
                   </Text>
                 </Pressable>
@@ -96,8 +96,8 @@ export function DialogProvider({ children }: { children: ReactNode }) {
                   <Text
                     className={
                       active.destructive
-                        ? "font-semibold text-bone"
-                        : "font-semibold text-lair-900"
+                        ? "text-bone text-label"
+                        : "text-lair-900 text-label"
                     }
                   >
                     {active.confirmText ?? "Confirm"}

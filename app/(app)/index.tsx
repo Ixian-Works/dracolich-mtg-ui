@@ -44,7 +44,7 @@ import {
   usePopularDecks,
   type DeckDto,
 } from "@/lib/queries/decks";
-import { alpha, palette } from "@/lib/tokens";
+import { alpha, palette, tabular } from "@/lib/tokens";
 
 const DECK_TILE_WIDTH = 180;
 const WIDE_BREAKPOINT = 1024;
@@ -74,7 +74,7 @@ export default function Dashboard() {
         <View className="pt-8" style={{ gap: 12 }}>
           {/* {!isTablet && <BrandMark size={56} />} */}
           <Hero username={user?.username} viewportWidth={width} />
-          <Text className="text-bone-dim" style={{ fontSize: 15 }}>
+          <Text className="text-bone-dim text-body-lg">
             {user
               ? "What are we building today?"
               : "Build, analyze, and refine your Magic: The Gathering decks with AI assistance."}
@@ -199,13 +199,9 @@ function Hero({
   username?: string;
   viewportWidth: number;
 }) {
-  // Tier-based sizing. The anonymous bound is tighter because the string
-  // is fixed-length and needs to fit unbroken; the signed-in bound can be
-  // slightly larger because flex-wrap handles overflow.
-  const anonFontSize =
-    viewportWidth >= 1024 ? 40 : viewportWidth >= 768 ? 36 : viewportWidth >= 400 ? 30 : 26;
-  const signedInFontSize =
-    viewportWidth >= 1024 ? 40 : viewportWidth >= 768 ? 36 : 32;
+  // The string has to fit a phone on one line, so the display style steps down.
+  const display =
+    viewportWidth >= 1024 ? "text-hero" : viewportWidth >= 768 ? "text-title" : "text-heading";
 
   const glow =
     Platform.OS === "web"
@@ -216,26 +212,21 @@ function Hero({
     return (
       <View className="flex-row flex-wrap items-baseline" style={{ gap: 12 }}>
         <Text
-          className="font-brand text-soulfire"
-          style={{ fontSize: signedInFontSize, fontWeight: "700", ...glow }}
+          className={`text-soulfire ${display}`}
+          style={glow}
         >
           Welcome,
         </Text>
-        <Text
-          className="font-brand text-hoard-gold"
-          style={{ fontSize: signedInFontSize, fontWeight: "700" }}
-        >
-          {username}
-        </Text>
+        <Text className="text-bone text-name">{username}</Text>
       </View>
     );
   }
   return (
     <Text
-      className="font-brand text-soulfire"
+      className={`text-soulfire ${display}`}
       numberOfLines={1}
       adjustsFontSizeToFit
-      style={{ fontSize: anonFontSize, fontWeight: "700", ...glow }}
+      style={glow}
     >
       Welcome to Dracolich
     </Text>
@@ -305,12 +296,10 @@ function QuickActionCard({
           <Ionicons name={icon} size={22} color={iconColor} />
         </View>
         <View style={{ flex: 1 }}>
-          <Text className={`font-semibold ${titleColor}`} style={{ fontSize: 15 }}>
+          <Text className={`text-label ${titleColor}`}>
             {title}
           </Text>
-          <Text className={descColor} style={{ fontSize: 12 }}>
-            {description}
-          </Text>
+          <Text className={`text-caption ${descColor}`}>{description}</Text>
         </View>
       </Pressable>
     </Link>
@@ -350,8 +339,7 @@ function Section({
         <View className="flex-row items-center" style={{ gap: 10 }}>
           <Ionicons name={icon} size={20} color={iconColor} />
           <Text
-            className="font-brand text-bone"
-            style={{ fontSize: 20, fontWeight: "600" }}
+            className="text-bone text-subheading"
           >
             {title}
           </Text>
@@ -362,7 +350,7 @@ function Section({
             className="flex-row items-center"
             style={{ gap: 4 }}
           >
-            <Text className="text-sm text-bone-dim hover:text-soulfire">
+            <Text className="text-bone-dim hover:text-soulfire text-body">
               {linkLabel}
             </Text>
             <Ionicons name="arrow-forward" size={14} color={palette.boneDim} />
@@ -407,7 +395,7 @@ function DeckGrid({
   if (decks.length === 0) {
     return (
       <View className="items-center justify-center rounded-lg border border-dashed border-hairline py-10">
-        <Text className="text-sm text-bone-dim" style={{ textAlign: "center", paddingHorizontal: 16 }}>
+        <Text className="text-bone-dim text-body" style={{ textAlign: "center", paddingHorizontal: 16 }}>
           {emptyHint}
         </Text>
       </View>
@@ -459,8 +447,7 @@ function CardOfTheDay({
       <View className="mb-3 flex-row items-center" style={{ gap: 8 }}>
         <Ionicons name="sparkles" size={18} color={palette.hoardGold} />
         <Text
-          className="font-brand text-bone"
-          style={{ fontSize: 16, fontWeight: "600" }}
+          className="text-bone text-subheading"
         >
           Card of the day
         </Text>
@@ -471,7 +458,7 @@ function CardOfTheDay({
           {loading ? (
             <ActivityIndicator color={palette.hoardGold} />
           ) : (
-            <Text className="text-sm text-bone-dim">No featured card yet.</Text>
+            <Text className="text-bone-dim text-body">No featured card yet.</Text>
           )}
         </View>
       ) : (
@@ -509,27 +496,26 @@ function CardOfTheDay({
                 />
               ) : (
                 <View className="flex-1 items-center justify-center p-4">
-                  <Text className="text-center font-brand text-bone">
+                  <Text className="text-center text-bone text-label">
                     {card.name}
                   </Text>
                 </View>
               )}
             </View>
             <Text
-              className="mt-4 text-center font-brand text-bone"
-              style={{ fontSize: 16, fontWeight: "600" }}
+              className="mt-4 text-center text-bone text-label"
               numberOfLines={1}
             >
               {card.name}
             </Text>
             {card.default_face?.full_type && (
-              <Text className="text-center text-xs text-bone-dim" numberOfLines={1}>
+              <Text className="text-center text-bone-dim text-caption" numberOfLines={1}>
                 {card.default_face.full_type}
               </Text>
             )}
             {rarity && (
               <Text
-                className="mt-1 text-center text-xs uppercase tracking-wider"
+                className="mt-1 text-center uppercase tracking-wider text-caption"
                 style={{ color: isMythic ? palette.rarityMythic : palette.hoardGold }}
               >
                 {rarity}
@@ -567,8 +553,7 @@ function StatsPanel({
       }}
     >
       <Text
-        className="mb-4 font-brand text-bone"
-        style={{ fontSize: 16, fontWeight: "600" }}
+        className="mb-4 text-bone text-subheading"
       >
         Your stats
       </Text>
@@ -598,13 +583,10 @@ function Stat({ label, value }: { label: string; value: number }) {
         alignItems: "center",
       }}
     >
-      <Text
-        className="font-brand text-soulfire"
-        style={{ fontSize: 22, fontWeight: "700" }}
-      >
+      <Text className="text-soulfire text-body-lg" style={tabular}>
         {value}
       </Text>
-      <Text className="text-xs uppercase tracking-wider text-bone-dim">
+      <Text className="uppercase tracking-wider text-bone-dim text-caption">
         {label}
       </Text>
     </View>

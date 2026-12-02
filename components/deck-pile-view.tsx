@@ -14,7 +14,7 @@ import { Pressable, Text, View } from "react-native";
 
 import { useHoverPreviewWithCleanup } from "@/components/hover-preview";
 import type { CardBoard, DeckCardDto, DeckDto } from "@/lib/queries/decks";
-import { alpha, palette } from "@/lib/tokens";
+import { alpha, palette, tabular } from "@/lib/tokens";
 
 // Standard MTG card aspect (63mm × 88mm).
 const CARD_ASPECT = 63 / 88;
@@ -294,12 +294,12 @@ function TypePile({
           style={{ gap: 6, flex: 1 }}
         >
           <Text
-            className="font-brand text-base text-hoard-gold"
+            className="text-hoard-gold text-label"
             numberOfLines={1}
           >
             {pluralize(type, total)}
           </Text>
-          <Text className="text-xs text-bone-dim">{total}</Text>
+          <Text style={tabular} className="text-bone-dim text-caption">{total}</Text>
         </View>
         {onEdit && (
           // Pill-style Edit button — icon + label, gold-tinted background,
@@ -312,7 +312,7 @@ function TypePile({
             style={{ gap: 6, backgroundColor: alpha(palette.hoardGold, 0.08) }}
           >
             <Ionicons name="create-outline" size={14} color={palette.hoardGold} />
-            <Text className="text-xs font-semibold text-hoard-gold">Edit</Text>
+            <Text className="text-hoard-gold text-caption">Edit</Text>
           </Pressable>
         )}
       </View>
@@ -414,7 +414,7 @@ function PileCard({
       ) : (
         <View className="flex-1 items-center justify-center p-2">
           <Text
-            className="text-center text-[10px] text-bone"
+            className="text-center text-bone text-caption"
             numberOfLines={2}
           >
             {card.name}
@@ -440,10 +440,10 @@ function SectionLabel({
       style={{ gap: 8 }}
     >
       <View className="flex-row items-baseline" style={{ gap: 8 }}>
-        <Text className="text-[11px] uppercase tracking-wider text-bone-dim">
+        <Text className="uppercase tracking-wider text-bone-dim text-caption">
           {text}
         </Text>
-        <Text className="text-[11px] text-hoard-gold">{count}</Text>
+        <Text style={tabular} className="text-hoard-gold text-caption">{count}</Text>
       </View>
       {onEdit && (
         <Pressable
@@ -453,7 +453,7 @@ function SectionLabel({
           style={{ gap: 4 }}
         >
           <Ionicons name="create-outline" size={12} color={palette.hoardGold} />
-          <Text className="text-[10px] uppercase tracking-wider text-hoard-gold">
+          <Text className="uppercase tracking-wider text-hoard-gold text-caption">
             Edit
           </Text>
         </Pressable>

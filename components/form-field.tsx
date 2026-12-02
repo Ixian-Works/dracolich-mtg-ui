@@ -3,7 +3,7 @@
 
 import { Control, Controller, FieldValues, Path } from "react-hook-form";
 import { Text, TextInput, TextInputProps, View } from "react-native";
-import { palette } from "@/lib/tokens";
+import { inputType, palette } from "@/lib/tokens";
 
 interface FormFieldProps<T extends FieldValues>
   extends Omit<TextInputProps, "value" | "onChangeText"> {
@@ -22,12 +22,13 @@ export function FormField<T extends FieldValues>({
 }: FormFieldProps<T>) {
   return (
     <View className="mb-4">
-      <Text className="mb-1 text-sm text-bone">{label}</Text>
+      <Text className="mb-1 text-bone text-body">{label}</Text>
       <Controller
         control={control}
         name={name}
         render={({ field: { onChange, onBlur, value } }) => (
           <TextInput
+            style={inputType}
             value={value ?? ""}
             onChangeText={onChange}
             onBlur={onBlur}
@@ -39,7 +40,7 @@ export function FormField<T extends FieldValues>({
           />
         )}
       />
-      {error && <Text className="mt-1 text-sm text-danger">{error}</Text>}
+      {error && <Text className="mt-1 text-danger text-body">{error}</Text>}
     </View>
   );
 }

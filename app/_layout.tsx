@@ -1,24 +1,27 @@
 // Root layout — wraps everything in providers (Query, Auth, SafeArea).
 // Imports global.css to bootstrap NativeWind.
 //
-// Font loading: Cinzel is the brand display face (matches v0's design
-// exploration). We block the splash screen on the font load so headings
-// don't pop in after the first frame. If the load fails (e.g. offline on
-// a fresh native install), we proceed anyway with the serif fallback.
+// Font loading: Cinzel for titles, Source Sans 3 for everything else. We
+// block the splash screen on the font load so text doesn't change face after
+// the first frame. If the load fails (e.g. offline on a fresh native install),
+// we proceed anyway with the fallbacks.
+//
+// There is no app-wide default on native: React 19 ignores defaultProps on
+// Text, so every <Text> names one of the text styles in lib/tokens.js.
 
 import "../global.css";
 
-import {
-  Cinzel_400Regular,
-  Cinzel_600SemiBold,
-  Cinzel_700Bold,
-  useFonts,
-} from "@expo-google-fonts/cinzel";
+// One import per file: the packages' index files would bundle every weight.
+import { Cinzel_600SemiBold } from "@expo-google-fonts/cinzel/600SemiBold";
+import { Cinzel_700Bold } from "@expo-google-fonts/cinzel/700Bold";
+import { SourceSans3_400Regular } from "@expo-google-fonts/source-sans-3/400Regular";
+import { SourceSans3_400Regular_Italic } from "@expo-google-fonts/source-sans-3/400Regular_Italic";
+import { SourceSans3_600SemiBold } from "@expo-google-fonts/source-sans-3/600SemiBold";
+import { useFonts } from "expo-font";
 import { Stack } from "expo-router";
 import * as SplashScreen from "expo-splash-screen";
 import { StatusBar } from "expo-status-bar";
 import { useEffect } from "react";
-import { Text as RNText } from "react-native";
 import { GestureHandlerRootView } from "react-native-gesture-handler";
 import { SafeAreaProvider } from "react-native-safe-area-context";
 
@@ -29,35 +32,17 @@ import { AuthProvider } from "@/lib/auth";
 import { QueryProvider } from "@/lib/query-client";
 import { palette } from "@/lib/tokens";
 
-// Make Cinzel the default font for every <Text> across the app, matching
-// the v0 design exploration. NativeWind's tailwind.config maps font-sans →
-// Cinzel for class-based styling, but Text that doesn't reach a className
-// (or that explicitly merges its own style) falls back to platform default
-// — patching defaultProps catches those cases on native. Web inherits from
-// `body { font-family: ... }` in global.css.
-//
-// This must run after fonts are loaded, but defaultProps mutation needs to
-// happen before any Text renders. Setting it module-side (synchronous on
-// import) is the simplest way that works — fontFamily is just a string,
-// so it's harmless before the font file is registered (Text just uses the
-// fallback serif until the font loads).
-const defaultTextProps = (RNText as any).defaultProps ?? {};
-(RNText as any).defaultProps = {
-  ...defaultTextProps,
-  style: [{ fontFamily: "Cinzel_400Regular" }, defaultTextProps.style].filter(
-    Boolean
-  ),
-};
-
 SplashScreen.preventAutoHideAsync().catch(() => {
   // Pre-mount race — already auto-hid. Safe to ignore.
 });
 
 export default function RootLayout() {
   const [fontsLoaded, fontError] = useFonts({
-    Cinzel_400Regular,
     Cinzel_600SemiBold,
     Cinzel_700Bold,
+    SourceSans3_400Regular,
+    SourceSans3_400Regular_Italic,
+    SourceSans3_600SemiBold,
   });
 
   useEffect(() => {

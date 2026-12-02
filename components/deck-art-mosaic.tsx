@@ -24,7 +24,7 @@ import Animated, {
 
 import { ManaCost } from "@/components/mana-cost";
 import type { DeckCardDto } from "@/lib/queries/decks";
-import { alpha, palette, radii } from "@/lib/tokens";
+import { alpha, palette, radii, tabular } from "@/lib/tokens";
 
 interface DeckArtMosaicProps {
   cards: DeckCardDto[];
@@ -208,14 +208,13 @@ function ArtTile({ card, width, onPress }: ArtTileProps) {
           }}
         >
           <Text
-            className="font-semibold text-bone"
+            className="text-bone text-caption"
             numberOfLines={1}
-            style={{ fontSize: 12 }}
           >
             {card.name}
           </Text>
           <View className="mt-0.5 flex-row items-center justify-between">
-            <Text className="text-[10px] uppercase tracking-wider text-bone-dim">
+            <Text style={tabular} className="uppercase tracking-wider text-bone-dim text-caption">
               {(card.count ?? 1) > 1 ? `×${card.count}` : ""}
             </Text>
             {card.mana_cost && <ManaCost cost={card.mana_cost} size={10} />}
@@ -241,11 +240,8 @@ function ArtTile({ card, width, onPress }: ArtTileProps) {
             }}
           >
             <Text
-              style={{
-                fontSize: 10,
-                fontWeight: "700",
-                color: palette.lair900,
-              }}
+              className="text-caption"
+              style={{ ...tabular, color: palette.lair900 }}
             >
               ×{card.count}
             </Text>

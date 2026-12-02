@@ -31,7 +31,7 @@ export function CardsSetsSwitch({ current }: { current: "cards" | "sets" }) {
             className="flex-1 items-center justify-center rounded-full"
             style={{ minHeight: 44, backgroundColor: selected ? palette.lair700 : "transparent" }}
           >
-            <Text className={selected ? "text-sm font-semibold text-bone" : "text-sm text-bone-dim"}>
+            <Text className={selected ? "text-bone text-label" : "text-bone-dim text-label"}>
               {tab === "cards" ? "Cards" : "Sets"}
             </Text>
           </Pressable>

@@ -143,16 +143,15 @@ export function FeedbackProvider({ children }: { children: ReactNode }) {
             <FeedbackIcon kind={active.kind} />
             <View style={{ flex: 1 }}>
               <Text
-                className="font-semibold text-bone"
-                style={{ fontSize: 14 }}
+                className="text-bone text-label"
                 numberOfLines={1}
               >
                 {active.title}
               </Text>
               {active.message && (
                 <Text
-                  className="text-bone-dim"
-                  style={{ fontSize: 12, marginTop: 2 }}
+                  className="text-bone-dim text-caption"
+                  style={{ marginTop: 2 }}
                   numberOfLines={2}
                 >
                   {active.message}
@@ -170,7 +169,7 @@ export function FeedbackProvider({ children }: { children: ReactNode }) {
                 hitSlop={8}
                 style={{ minHeight: 44, minWidth: 44, justifyContent: "center", paddingHorizontal: 8 }}
               >
-                <Text className="font-semibold text-soulfire" style={{ fontSize: 14 }}>
+                <Text className="text-soulfire text-label">
                   {active.action.label}
                 </Text>
               </Pressable>

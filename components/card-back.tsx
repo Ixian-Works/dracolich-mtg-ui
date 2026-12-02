@@ -29,20 +29,15 @@ export function CardBack({ width }: { width: number }) {
         }}
       >
         <Text
-          style={{
-            color: palette.hoardGold,
-            fontSize: 22,
-            fontWeight: "900",
-            textAlign: "center",
-            letterSpacing: 3,
-          }}
+          className="text-body-lg"
+          style={{ color: palette.hoardGold, textAlign: "center" }}
         >
           MAGIC
         </Text>
         <Text
+          className="text-caption"
           style={{
             color: palette.hoardGold,
-            fontSize: 9,
             textAlign: "center",
             letterSpacing: 2,
             marginTop: 4,

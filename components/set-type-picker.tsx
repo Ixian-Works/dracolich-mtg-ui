@@ -62,7 +62,7 @@ export function SetTypePicker({ value, onChange }: Props) {
           className="flex-row items-center pl-4"
           style={{ minHeight: 44, gap: 6, paddingRight: value ? 4 : 14 }}
         >
-          <Text className={value ? "text-sm text-bone" : "text-sm text-bone-dim"}>{label}</Text>
+          <Text className={value ? "text-bone text-body" : "text-bone-dim text-body"}>{label}</Text>
           {!value && <Ionicons name="chevron-down" size={14} color={palette.boneDim} />}
         </Pressable>
         {value && (
@@ -116,7 +116,7 @@ export function SetTypePicker({ value, onChange }: Props) {
           }
         >
           {!isWide && (
-            <Text accessibilityRole="header" className="px-6 pt-5 pb-2 text-xs uppercase tracking-widest text-bone-dim">
+            <Text accessibilityRole="header" className="px-6 pt-5 pb-2 uppercase tracking-widest text-bone-dim text-caption">
               Type
             </Text>
           )}
@@ -144,7 +144,7 @@ function Option({ type, selected, onPress }: { type: SetType; selected: boolean;
       className="flex-row items-center justify-between px-6 hover:bg-lair-700 focus:bg-lair-700"
       style={{ minHeight: 44 }}
     >
-      <Text className={selected ? "text-base text-bone" : "text-base text-bone-dim"}>{setTypeLabel(type)}</Text>
+      <Text className={selected ? "text-bone text-body-lg" : "text-bone-dim text-body-lg"}>{setTypeLabel(type)}</Text>
       {selected && <Ionicons name="checkmark" size={18} color={palette.soulfire} />}
     </Pressable>
   );
