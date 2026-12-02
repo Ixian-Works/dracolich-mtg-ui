@@ -295,7 +295,10 @@ test('coming back from a deck returns to the same place, once, and only in the s
 });
 
 test.each([
+  // Phones 320, 360, 375 and 390 wide.
   [272, 1],
+  [312, 2],
+  [327, 2],
   [342, 2],
   [720, 3],
   [1232, 6],
