@@ -21,6 +21,7 @@ import { useCallback, useEffect, useMemo, useRef } from "react";
 import { ActivityIndicator, Pressable, Text, View } from "react-native";
 
 import { CardDetailContent } from "@/components/card-detail-content";
+import { controlState } from "@/lib/a11y";
 import { palette } from "@/lib/tokens";
 
 interface DeckCardSheetProps {
@@ -96,6 +97,8 @@ export function DeckCardSheet({
             <Pressable
               onPress={removing ? undefined : handleRemove}
               disabled={removing}
+              accessibilityRole="button"
+              {...controlState({ busy: removing, disabled: removing })}
               accessibilityLabel="Remove from deck"
               className="mt-6 flex-row items-center justify-center rounded-md border border-danger/40 px-5 py-3 hover:bg-danger/10 active:bg-danger/20"
               style={{ gap: 8, opacity: removing ? 0.6 : 1 }}

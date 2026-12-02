@@ -17,6 +17,7 @@ import { z } from "zod";
 
 import { FormField } from "@/components/form-field";
 import { BrandMark } from "@/components/ui/brand-mark";
+import { controlState } from "@/lib/a11y";
 import { ApiError } from "@/lib/api";
 import { useAuth } from "@/lib/auth";
 import { alpha, palette } from "@/lib/tokens";
@@ -244,6 +245,9 @@ export default function SignUpScreen() {
         <Pressable
           onPress={handleSubmit(onSubmit)}
           disabled={isSubmitting}
+          accessibilityRole="button"
+          accessibilityLabel="Create account"
+          {...controlState({ busy: isSubmitting, disabled: isSubmitting })}
           className={`mt-2 items-center rounded-md py-3 ${
             isSubmitting ? "bg-soulfire/60" : "bg-soulfire"
           }`}

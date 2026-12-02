@@ -14,6 +14,7 @@ import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { Link, router, useLocalSearchParams } from "expo-router";
 
+import { controlState } from "@/lib/a11y";
 import { signInLine } from "@/lib/copy";
 import { z } from "zod";
 
@@ -149,6 +150,9 @@ export default function LoginScreen() {
         <Pressable
           onPress={handleSubmit(onSubmit)}
           disabled={isSubmitting}
+          accessibilityRole="button"
+          accessibilityLabel="Sign in"
+          {...controlState({ busy: isSubmitting, disabled: isSubmitting })}
           className={`mt-2 items-center rounded-md py-3 ${
             isSubmitting ? "bg-soulfire/60" : "bg-soulfire"
           }`}
