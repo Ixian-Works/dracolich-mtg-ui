@@ -57,8 +57,8 @@ export default function Dashboard() {
   const isTablet = width >= TABLET_BREAKPOINT;
 
   // Dashboard only shows finished decks in "Your recent decks". Drafts
-  // (wizards the user exited without finalizing) live in My decks
-  // in a dedicated Drafts section so they don't clutter the recents rail.
+  // (wizards the user exited without finalizing) are in My decks, with their
+  // progress, so they don't clutter the recents rail.
   const myDecks = useMyDecks({ size: 6, status: "READY_TO_PLAY" });
   const popularDecks = usePopularDecks({ size: 6 });
   const featuredCardQuery = useNewestCards(1);

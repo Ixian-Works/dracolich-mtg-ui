@@ -6,7 +6,7 @@ import { act, renderHook, waitFor } from '@testing-library/react-native';
 import type { ReactNode } from 'react';
 
 import { AuthProvider } from '@/lib/auth';
-import { deferred, fakeApi, type Reply } from '@/test/fake-api';
+import { deferred, fakeApi, ok, type Reply } from '@/test/fake-api';
 import type { PageRecord } from './cards';
 import { useDeleteDeck, type DeckDto } from './decks';
 import { useToggleFavorite } from './favorites';
@@ -63,4 +63,26 @@ test('a star moves the count of a deck on a further page', async () => {
 
   answer.resolve('network-error');
   await waitFor(() => expect(pages()[1].content[0].favorites_count).toBe(4));
+});
+
+test.each([
+  ['a star that is saved', () => ok(true)],
+  ['a star that fails', () => 'network-error' as const],
+])('%s leaves what does not hold the deck as stale as it was', async (_, reply) => {
+  fakeApi.on('POST', '/favorites', reply);
+  const { result } = setUp(() => useToggleFavorite());
+  const untouched = [
+    ['decks', 'stats', 'x'],
+    ['decks', 'byId', 'x'],
+    ['decks', 'browse', { sort: 'newest', format: undefined }],
+  ];
+  queryClient.setQueryData(untouched[0], { deck_id: 'x', card_count: 60 });
+  queryClient.setQueryData(untouched[1], { id: 'x', name: 'x' });
+  queryClient.setQueryData(untouched[2], { pages: [page(['x'], 1)], pageParams: [0] });
+  for (const queryKey of untouched) await queryClient.invalidateQueries({ queryKey });
+
+  act(() => result.current.mutate({ deck: pages()[1].content[0], favorite: true }));
+  await waitFor(() => expect(result.current.isPending || result.current.isIdle).toBe(false));
+
+  for (const queryKey of untouched) expect(queryClient.getQueryState(queryKey)?.isInvalidated).toBe(true);
 });

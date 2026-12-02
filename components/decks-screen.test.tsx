@@ -304,3 +304,18 @@ test.each([
   expect(grid.columns).toBe(columns);
   expect(grid.boxWidth * columns + 16 * (columns - 1)).toBeLessThanOrEqual(room);
 });
+
+test.each([272, 342])('a row %i wide is as tall as the list counts it, with one column or two', async (room) => {
+  fakeApi.on('GET', '/decks/popular', () => page([deck('1'), deck('2'), deck('3')]));
+  show({ view: 'browse' });
+  await screen.findByRole('button', { name: box('1') });
+  fireEvent(screen.getByText('Decks', { exact: true }).parent!, 'layout', { nativeEvent: { layout: { width: room } } });
+
+  const list = screen.UNSAFE_getByType(FlatList).props;
+  const { boxWidth } = deckColumns(room);
+  // A box is its cover, the strip under it (4 + 44) and the gap below.
+  const drawn = list.renderItem({ item: deck('1') });
+  expect(list.numColumns).toBe(deckColumns(room).columns);
+  expect(list.getItemLayout(null, 1).length).toBeCloseTo((boxWidth * 88) / 63 + 48 + drawn.props.style.marginBottom);
+  expect(list.columnWrapperStyle?.marginBottom).toBeUndefined();
+});
