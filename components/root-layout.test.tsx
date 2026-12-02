@@ -19,8 +19,12 @@ jest.mock('expo-splash-screen', () => ({
 }));
 jest.mock('expo-router', () => {
   const { Text } = jest.requireActual('react-native');
-  const Stack = () => <Text>the app</Text>;
-  Stack.Screen = () => null;
+  function Stack() {
+    return <Text>the app</Text>;
+  }
+  Stack.Screen = function Screen() {
+    return null;
+  };
   return { Stack, router: {}, useRouter: () => ({}), usePathname: () => '/' };
 });
 
