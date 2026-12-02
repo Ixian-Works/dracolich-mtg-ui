@@ -3,7 +3,7 @@ import { act, fireEvent, render, screen, waitFor, within } from '@testing-librar
 import * as Clipboard from 'expo-clipboard';
 import { router } from 'expo-router';
 import type { ReactNode } from 'react';
-import { Modal, Platform, Share } from 'react-native';
+import { AccessibilityInfo, Modal, Platform, Share } from 'react-native';
 
 import { CopiedFrom } from '@/components/copied-from';
 import { DeckActions } from '@/components/deck-actions';
@@ -338,20 +338,68 @@ describe('on a phone', () => {
 });
 
 describe('the Export sheet', () => {
-  test('shows the text and Copy text puts it on the clipboard with a toast', async () => {
+  async function openExport() {
     await signedIn();
     show(<DeckActions deck={theirs} />);
-
     fireEvent.press(await screen.findByRole('button', { name: 'Export' }));
+    await settle();
+  }
+  const copyWith = async (name: 'Copy text' | 'Copied') => {
+    fireEvent.press(screen.getByRole('button', { name }));
+    // The clipboard answers in a later microtask.
+    await act(async () => {});
+  };
+  const spoken = () => screen.getByTestId('copy-spoken').props.children;
+  afterEach(() => jest.useRealTimers());
+
+  test('shows the text, and Copy text puts it on the clipboard', async () => {
+    await openExport();
     expect(screen.getByText('Export deck')).toBeTruthy();
     expect(screen.getByTestId('export-text').props.children).toBe(deckExportText(theirs));
     expect(screen.getByText('Plain text, one card per line.')).toBeTruthy();
 
-    fireEvent.press(screen.getByRole('button', { name: 'Copy text' }));
+    await copyWith('Copy text');
+    expect(Clipboard.setStringAsync).toHaveBeenCalledWith(deckExportText(theirs));
+  });
 
-    await waitFor(() => expect(Clipboard.setStringAsync).toHaveBeenCalledWith(deckExportText(theirs)));
-    expect(toast).toHaveBeenCalledWith({ kind: 'success', title: 'Deck list copied' });
-    await settle();
+  test('the button says "Copied" for two seconds, from the last press, and no toast shows', async () => {
+    const announce = jest.spyOn(AccessibilityInfo, 'announceForAccessibility').mockImplementation(() => {});
+    await openExport();
+    const width = { nativeEvent: { layout: { width: 112 } } };
+    fireEvent(screen.getByTestId('copy-button'), 'layout', width);
+    jest.useFakeTimers();
+
+    await copyWith('Copy text');
+    expect(spoken()).toBe('Deck list copied');
+    expect(announce).toHaveBeenCalledWith('Deck list copied');
+    expect(screen.getByTestId('copy-button').props.style).toEqual({ minWidth: 112 });
+
+    act(() => jest.advanceTimersByTime(1500));
+    await copyWith('Copied');
+    act(() => jest.advanceTimersByTime(1500));
+    expect(screen.getByRole('button', { name: 'Copied' })).toBeTruthy();
+    act(() => jest.advanceTimersByTime(500));
+    expect(screen.getByRole('button', { name: 'Copy text' })).toBeTruthy();
+    expect(spoken()).toBe('');
+    expect(Clipboard.setStringAsync).toHaveBeenCalledTimes(2);
+    expect(toast).not.toHaveBeenCalled();
+    announce.mockRestore();
+  });
+
+  test.each([
+    ['throws', () => Promise.reject(new Error('no clipboard'))],
+    ['answers false', () => Promise.resolve(false)],
+  ])('when the clipboard %s it says so, until the next try', async (_, fails) => {
+    (Clipboard.setStringAsync as jest.Mock).mockImplementationOnce(fails);
+    await openExport();
+
+    await copyWith('Copy text');
+    expect(screen.getByText("Couldn't copy. Select the text above instead.")).toBeTruthy();
+    expect(spoken()).toBe('');
+
+    await copyWith('Copy text');
+    expect(screen.queryByText(/Couldn't copy/)).toBeNull();
+    expect(screen.getByRole('button', { name: 'Copied' })).toBeTruthy();
   });
 });
 

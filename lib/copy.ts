@@ -73,6 +73,9 @@ export const EXPORT_SHEET = {
   copyText: "Copy text",
   share: "Share",
   caption: "Plain text, one card per line.",
-  copied: "Deck list copied",
+  copied: "Copied",
+  /** What a screen reader hears when the button says "Copied". */
+  copiedSpoken: "Deck list copied",
+  copyFailed: "Couldn't copy. Select the text above instead.",
   close: "Close",
 } as const;

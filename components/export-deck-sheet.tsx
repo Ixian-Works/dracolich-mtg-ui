@@ -1,24 +1,47 @@
 // Export: the deck as text in a box the player can select, "Copy text" as
-// the primary action with a toast, and on a phone "Share" for the system
+// the primary action, which says "Copied" for a moment, and on a phone "Share" for the system
 // share sheet. Laid out by Alia on Ixian-Works/dracolich-mtg-ui#35.
 
+import { Ionicons } from "@expo/vector-icons";
 import * as Clipboard from "expo-clipboard";
-import { Platform, ScrollView, Share, Text, View } from "react-native";
+import { useEffect, useRef, useState } from "react";
+import { AccessibilityInfo, Platform, ScrollView, Share, Text, View } from "react-native";
 
 import { PrimaryButton, SecondaryButton } from "@/components/buttons";
 import { Sheet } from "@/components/sheet";
 import { EXPORT_SHEET } from "@/lib/copy";
 import { deckExportText } from "@/lib/deck-export";
-import { showFeedback } from "@/lib/feedback";
 import type { DeckDto } from "@/lib/queries/decks";
 import { palette } from "@/lib/tokens";
+
+const COPIED_MS = 2000;
 
 export function ExportDeckSheet({ deck, visible, onClose }: { deck: DeckDto; visible: boolean; onClose: () => void }) {
   const text = deckExportText(deck);
 
+  // The answer is on the sheet: a toast is drawn in the page, behind it.
+  const [answer, setAnswer] = useState<"copied" | "failed" | null>(null);
+  const back = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
+  // The width of "Copy text", kept while the shorter "Copied" shows, so that
+  // the buttons beside it stay where they are.
+  const [buttonWidth, setButtonWidth] = useState<number | undefined>(undefined);
+  useEffect(() => {
+    setAnswer(null);
+    return () => clearTimeout(back.current);
+  }, [visible]);
+
   const copyText = async () => {
-    await Clipboard.setStringAsync(text);
-    showFeedback({ kind: "success", title: EXPORT_SHEET.copied });
+    clearTimeout(back.current);
+    setAnswer((shown) => (shown === "failed" ? null : shown));
+    const copied = await Clipboard.setStringAsync(text).then(
+      (done) => done !== false,
+      () => false
+    );
+    setAnswer(copied ? "copied" : "failed");
+    // The live regions below speak on the web and Android. iOS has none.
+    if (Platform.OS === "ios")
+      AccessibilityInfo.announceForAccessibility(copied ? EXPORT_SHEET.copiedSpoken : EXPORT_SHEET.copyFailed);
+    if (copied) back.current = setTimeout(() => setAnswer(null), COPIED_MS);
   };
 
   return (
@@ -34,12 +57,37 @@ export function ExportDeckSheet({ deck, visible, onClose }: { deck: DeckDto; vis
       <Text className="mt-2 text-xs text-bone-faint">{EXPORT_SHEET.caption}</Text>
 
       <View className="mt-4 flex-row flex-wrap" style={{ gap: 12 }}>
-        <PrimaryButton label={EXPORT_SHEET.copyText} onPress={copyText} />
+        <View
+          testID="copy-button"
+          style={{ minWidth: buttonWidth }}
+          onLayout={(e) => {
+            const { width } = e.nativeEvent.layout;
+            if (answer !== "copied") setButtonWidth(width);
+          }}
+        >
+          <PrimaryButton label={answer === "copied" ? EXPORT_SHEET.copied : EXPORT_SHEET.copyText} onPress={copyText} fill />
+        </View>
         {Platform.OS !== "web" && (
           <SecondaryButton label={EXPORT_SHEET.share} onPress={() => Share.share({ message: text, title: deck.name }).catch(() => {})} />
         )}
         <SecondaryButton label={EXPORT_SHEET.close} onPress={onClose} />
       </View>
+      <View accessibilityLiveRegion="polite">
+        {answer === "failed" && (
+          <View className="mt-3 flex-row items-center" style={{ gap: 6 }}>
+            <Ionicons name="alert-circle" size={16} color={palette.danger} />
+            <Text className="flex-1 text-sm text-danger">{EXPORT_SHEET.copyFailed}</Text>
+          </View>
+        )}
+      </View>
+      {/* Only for a screen reader. Not transparent: Android skips what is. */}
+      <Text
+        testID="copy-spoken"
+        accessibilityLiveRegion="polite"
+        style={{ position: "absolute", width: 1, height: 1, overflow: "hidden", color: palette.lair800 }}
+      >
+        {answer === "copied" ? EXPORT_SHEET.copiedSpoken : ""}
+      </Text>
     </Sheet>
   );
 }
