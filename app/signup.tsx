@@ -148,8 +148,8 @@ export default function SignUpScreen() {
             <Text className="mb-8 text-center text-bone-dim text-body">{successMessage}</Text>
             {newest && (
               <Text className="mb-8 text-center text-bone text-body">
-                {GUEST.confirmThenSignIn}
-                {guestTimeLeft <= TWO_DAYS ? ` ${GUEST.keptFor(guestTimeLeft)}` : ""}
+                {GUEST.confirmThenSignIn(guestDecks.length)}
+                {guestTimeLeft <= TWO_DAYS ? ` ${GUEST.keptFor(guestDecks.length, guestTimeLeft)}` : ""}
               </Text>
             )}
             <Link href="/login" replace asChild>

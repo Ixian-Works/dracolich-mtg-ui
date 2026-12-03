@@ -187,7 +187,8 @@ describe('My decks', () => {
     expect(screen.getByRole('button', { name: 'Deck 3' })).toBeTruthy();
     await waitFor(() => expect(screen.queryByRole('button', { name: /^Deck 2/ })).toBeNull());
     expect(screen.getByText('2 decks')).toBeTruthy();
-    expect((await readGuest()).decks.map((d) => d.id)).toEqual(['1', '3']);
+    // The list waits for every deck's answer, and deck 3 is asked twice.
+    await waitFor(async () => expect((await readGuest()).decks.map((d) => d.id)).toEqual(['1', '3']), { timeout: 4000 });
     expect(screen.getByRole('button', { name: 'Sign up to keep them' })).toBeTruthy();
 
     fireEvent.press(screen.getByRole('button', { name: box('1') }));

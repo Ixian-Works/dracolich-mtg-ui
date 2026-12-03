@@ -97,13 +97,17 @@ export const GUEST = {
   empty: "Your hoard is empty. Build your first deck. No account needed.",
   comesWithYou: (names: string[]) =>
     names.length === 1 ? `Your deck ${names[0]} comes with you.` : `Your ${names.length} guest decks come with you.`,
-  confirmThenSignIn: "Confirm from any device. Then sign in here, on this device, to keep your deck.",
-  keptFor: (ms: number) => `It is kept for ${guestTime(ms)}.`,
+  confirmThenSignIn: (decks: number) =>
+    `Confirm from any device. Then sign in here, on this device, to keep your ${decks === 1 ? "deck" : "decks"}.`,
+  keptFor: (decks: number, ms: number) => `${decks === 1 ? "It is" : "They are"} kept for ${guestTime(ms)}.`,
   keepBuilding: "Keep building",
   continueBuilding: "Continue building",
   kept: (names: string[]) =>
     names.length === 1 ? `${names[0]} is now in your decks.` : `${names.length} decks are now in your decks.`,
-  refused: "A guest deck could not be kept.",
+  refused: (decks: number) =>
+    decks === 1 ? "A guest deck could not be kept." : `${decks} guest decks could not be kept.`,
+  gone: (names: string[]) =>
+    names.length === 1 ? `Your guest deck ${names[0]} is gone.` : `Your ${names.length} guest decks are gone.`,
   goneTitle: "This guest deck is gone",
   goneMore: "With an account, your decks stay.",
   startNew: "Start a new deck",

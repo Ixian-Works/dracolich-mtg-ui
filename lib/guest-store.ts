@@ -20,9 +20,14 @@ export interface Guest {
   /** When the guest period began, in milliseconds, or null before any visit. */
   since: number | null;
   decks: GuestDeck[];
+  /** The ids of decks whose time passed, so that their own page can go on saying so. The newest last. */
+  gone: string[];
 }
 
-const NONE: Guest = { since: null, decks: [] };
+export const NO_GUEST: Guest = { since: null, decks: [], gone: [] };
+
+/** Enough to answer for any deck a player may still have a link to, and small in storage. */
+const GONE_KEPT = 50;
 
 export async function readGuest(): Promise<Guest> {
   try {
@@ -30,9 +35,10 @@ export async function readGuest(): Promise<Guest> {
     return {
       since: typeof saved?.since === "number" ? saved.since : null,
       decks: Array.isArray(saved?.decks) ? saved.decks : [],
+      gone: Array.isArray(saved?.gone) ? saved.gone : [],
     };
   } catch {
-    return NONE;
+    return NO_GUEST;
   }
 }
 
@@ -76,6 +82,25 @@ export const forgetGuestDeck = (id: string) =>
       ? { ...guest, decks: guest.decks.filter((deck) => deck.id !== id) }
       : guest
   );
+
+/**
+ * These decks' time has passed. Emits the ones that were still on the list, so that
+ * two screens finding out at once tell the player once.
+ */
+export async function guestDecksGone(ids: string[]): Promise<GuestDeck[]> {
+  let left: GuestDeck[] = [];
+  await change((guest) => {
+    left = guest.decks.filter((deck) => ids.includes(deck.id));
+    return left.length === 0
+      ? guest
+      : {
+          ...guest,
+          decks: guest.decks.filter((deck) => !left.includes(deck)),
+          gone: [...guest.gone, ...left.map((deck) => deck.id)].slice(-GONE_KEPT),
+        };
+  });
+  return left;
+}
 
 /** What is left of the guest period, in milliseconds. Never below zero. */
 export const guestTimeLeft = (guest: Guest, now = Date.now()) =>

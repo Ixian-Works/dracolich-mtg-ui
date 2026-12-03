@@ -2,18 +2,26 @@
 // kept, and keeping them when the player signs in.
 
 import { useQueries, useQuery, useQueryClient } from "@tanstack/react-query";
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 
 import { ApiError, api } from "./api";
 import { useAuth } from "./auth";
 import { GUEST } from "./copy";
 import { showFeedback } from "./feedback";
-import { forgetGuestDeck, guestTimeLeft, onGuestChange, readGuest, type Guest, type GuestDeck } from "./guest-store";
+import {
+  NO_GUEST,
+  forgetGuestDeck,
+  guestDecksGone,
+  guestTimeLeft,
+  onGuestChange,
+  readGuest,
+  type Guest,
+  type GuestDeck,
+} from "./guest-store";
 import { readClaims } from "./jwt";
 import type { DeckDto } from "./queries/decks";
 import { StorageKeys, storage } from "./storage";
 
-const NO_GUEST: Guest = { since: null, decks: [] };
 const KEPT_MS = 4000;
 const REFUSED_MS = 8000;
 
@@ -26,8 +34,12 @@ async function signedInAs(): Promise<string | undefined> {
  * Another tab can have signed in, and this one's request then went with the player's
  * token. Its refusal says nothing about the guest's deck, which is still to be claimed.
  */
-async function forgetIfSignedOut(id: string) {
-  if (!(await signedInAs())) await forgetGuestDeck(id);
+async function dropFromList(refused: { id: string; error: unknown }[]): Promise<GuestDeck[]> {
+  if (refused.length === 0 || (await signedInAs())) return [];
+  // Deleted decks go without a word. The others' time has passed, and the player is told.
+  const deleted = refused.filter(({ error }) => code(error) === "DMD033").map(({ id }) => id);
+  for (const id of deleted) await forgetGuestDeck(id);
+  return guestDecksGone(refused.map(({ id }) => id).filter((id) => !deleted.includes(id)));
 }
 
 /** What this device remembers as a guest. `loaded` is false until it has been read. */
@@ -70,15 +82,30 @@ export function useGuestDecks(): { decks: DeckDto[]; loaded: boolean; refetch: (
       retry: (count: number, error: Error) => count < 1 && !isDeckGone(error),
     })),
   });
-  const gone = remembered.filter((_, i) => isDeckGone(queries[i]?.error)).map((deck) => deck.id);
-  const goneKey = gone.join(" ");
+  const refused = remembered.flatMap(({ id }, i) =>
+    isDeckGone(queries[i]?.error) ? [{ id, error: queries[i].error }] : []
+  );
+  // Once every deck has its answer, so that several make one toast.
+  const answered = queries.every((query) => !query.isPending);
+  const refusedKey = answered ? refused.map(({ id }) => id).join(" ") : "";
+  const latest = useRef(refused);
+  latest.current = refused;
   useEffect(() => {
-    if (goneKey) goneKey.split(" ").forEach((id) => void forgetIfSignedOut(id));
-  }, [goneKey]);
+    if (!refusedKey) return;
+    void dropFromList(latest.current).then((gone) => {
+      if (gone.length > 0)
+        showFeedback({
+          kind: "info",
+          title: GUEST.gone(gone.map((deck) => deck.name)),
+          message: `${GUEST.period} ${GUEST.goneMore}`,
+          autoCloseMs: REFUSED_MS,
+        });
+    });
+  }, [refusedKey]);
   return {
     decks: remembered
       .map((deck, i) => queries[i]?.data ?? (deck as DeckDto))
-      .filter((deck) => !gone.includes(deck.id)),
+      .filter((deck) => !refused.some(({ id }) => id === deck.id)),
     loaded: loaded && !loading,
     refetch: () => queries.forEach((query) => void query.refetch()),
   };
@@ -99,11 +126,15 @@ export function useGuestDeckGone(id: string | undefined, error: unknown): boolea
   const { user, loading } = useAuth();
   const { guest } = useGuest();
   const [goneId, setGoneId] = useState<string | null>(null);
-  const gone = !loading && !user && !!id && isDeckGone(error) && guest.decks.some((deck) => deck.id === id);
+  const known = !!id && (guest.gone.includes(id) || guest.decks.some((deck) => deck.id === id));
+  const gone = !loading && !user && known && isDeckGone(error);
+  const latest = useRef(error);
+  latest.current = error;
   useEffect(() => {
     if (!gone || !id) return;
     setGoneId(id);
-    void forgetIfSignedOut(id);
+    // The screen says it, so there is no toast.
+    void dropFromList([{ id, error: latest.current }]);
   }, [gone, id]);
   return gone || (!user && !!id && goneId === id);
 }
@@ -163,7 +194,7 @@ export function GuestDeckKeeper() {
       if (left) return;
       // One toast shows at a time, so the second waits for the first.
       const sayRefused = () =>
-        showFeedback({ kind: "info", title: GUEST.refused, message: GUEST.period, autoCloseMs: REFUSED_MS });
+        showFeedback({ kind: "info", title: GUEST.refused(refused.length), message: GUEST.period, autoCloseMs: REFUSED_MS });
       if (kept.length > 0)
         showFeedback({ kind: "success", title: GUEST.kept(kept.map((deck) => deck.name)), autoCloseMs: KEPT_MS });
       if (refused.length > 0) {

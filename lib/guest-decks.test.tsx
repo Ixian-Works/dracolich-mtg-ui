@@ -6,7 +6,7 @@ import { ApiError, api } from './api';
 import { AuthProvider, useAuth } from './auth';
 import { GUEST, guestTime, guestTimeShort } from './copy';
 import * as feedback from './feedback';
-import { GuestDeckKeeper, keepGuestDecks } from './guest-decks';
+import { GuestDeckKeeper, keepGuestDecks, useGuestDeckGone, useGuestDecks } from './guest-decks';
 import { guestTimeLeft, noteGuestVisit, readGuest, rememberGuestDeck } from './guest-store';
 import { useCreateDeck } from './queries/decks';
 import { storage } from './storage';
@@ -84,7 +84,7 @@ describe('what the device remembers', () => {
 
   test('something unreadable in storage reads as nothing', async () => {
     await storage.set('dracolich.guest', '{half');
-    expect(await readGuest()).toEqual({ since: null, decks: [] });
+    expect(await readGuest()).toEqual({ since: null, decks: [], gone: [] });
   });
 });
 
@@ -97,6 +97,55 @@ test.each([
   [0, 'less than an hour', '< 1 h'],
 ])('%i ms left reads %s', (ms, sentence, short) => {
   expect([guestTime(ms), guestTimeShort(ms)]).toEqual([sentence, short]);
+});
+
+describe('coming back after the period, through Home or Decks', () => {
+  const list = () => renderHook(() => useGuestDecks(), { wrapper });
+  const refuse = (id: string, code = 'DMD034') =>
+    fakeApi.on('GET', `/decks/${id}`, () => failure(code === 'DMD033' ? 404 : 401, code));
+
+  test('one toast for all of them, once, and their own page still says it', async () => {
+    for (const id of ['1', '2']) await rememberGuestDeck(deck(id));
+    refuse('1');
+    const second = deferred<Reply>();
+    fakeApi.on('GET', '/decks/2', () => second.promise);
+    const first = list();
+    await waitFor(() => expect(first.result.current.decks.map((d) => d.id)).toEqual(['2']));
+    expect(toast).not.toHaveBeenCalled(); // the other deck has no answer yet
+    await act(async () => second.resolve(failure(401, 'DMD034')));
+    await waitFor(() => expect(toast).toHaveBeenCalledTimes(1));
+    expect(toast.mock.calls[0][0]).toMatchObject({
+      kind: 'info', title: 'Your 2 guest decks are gone.',
+      message: 'Guest decks are kept for 24 hours. With an account, your decks stay.',
+    });
+    first.unmount();
+    list();
+    await act(async () => {});
+    expect(toast).toHaveBeenCalledTimes(1);
+
+    const page = renderHook(() => useGuestDeckGone('1', new ApiError(401, 'no', [{ error: 'DMD034' }])), { wrapper });
+    await waitFor(() => expect(page.result.current).toBe(true));
+  });
+
+  test('Home and Decks finding out at once tell it once', async () => {
+    await rememberGuestDeck(deck('1', 'Atraxa'));
+    refuse('1');
+    list();
+    list();
+    await waitFor(() => expect(toast).toHaveBeenCalled());
+    await act(async () => {});
+    expect(toast).toHaveBeenCalledTimes(1);
+    expect(toast.mock.calls[0][0].title).toBe('Your guest deck Atraxa is gone.');
+  });
+
+  test('a deleted deck goes without a word', async () => {
+    await rememberGuestDeck(deck('1'));
+    refuse('1', 'DMD033');
+    list();
+    await waitFor(async () => expect(await ids()).toEqual([]));
+    expect(toast).not.toHaveBeenCalled();
+    expect((await readGuest()).gone).toEqual([]);
+  });
 });
 
 describe('keeping the decks', () => {
@@ -205,12 +254,17 @@ describe('at sign-in', () => {
     render(<GuestDeckKeeper />, { wrapper });
     await waitFor(() => expect(toast).toHaveBeenCalledTimes(1));
     expect(toast.mock.calls[0][0]).toMatchObject({
-      kind: 'info', title: 'A guest deck could not be kept.', message: 'Guest decks are kept for 24 hours.',
+      kind: 'info', title: '2 guest decks could not be kept.', message: 'Guest decks are kept for 24 hours.',
     });
   });
 });
 
 test('the words for several decks', () => {
+  expect(GUEST.confirmThenSignIn(2)).toMatch(/to keep your decks\.$/);
+  expect([GUEST.keptFor(1, 20 * HOUR), GUEST.keptFor(2, 20 * HOUR)]).toEqual([
+    'It is kept for about 20 more hours.', 'They are kept for about 20 more hours.',
+  ]);
+  expect(GUEST.gone(['a', 'b', 'c'])).toBe('Your 3 guest decks are gone.');
   expect(GUEST.kept(['a', 'b', 'c'])).toBe('3 decks are now in your decks.');
   expect(GUEST.comesWithYou(['Atraxa'])).toBe('Your deck Atraxa comes with you.');
   expect(GUEST.comesWithYou(['a', 'b', 'c'])).toBe('Your 3 guest decks come with you.');
