@@ -105,7 +105,7 @@ export function DeckCardSheet({
               ) : (
                 <Ionicons name="trash-outline" size={18} color={palette.danger} />
               )}
-              <Text className="font-semibold text-danger">
+              <Text className="text-danger text-label">
                 {removing ? "Removing…" : "Remove from deck"}
               </Text>
             </Pressable>

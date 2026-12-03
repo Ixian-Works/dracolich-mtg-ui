@@ -54,7 +54,7 @@ import {
 import { ManaCost } from "@/components/mana-cost";
 import { boardOf, removeButtonLabel } from "@/lib/boards";
 import type { CardBoard, DeckCardDto } from "@/lib/queries/decks";
-import { legacy, palette, radii } from "@/lib/tokens";
+import { legacy, palette, radii, tabular } from "@/lib/tokens";
 
 
 // Standard MTG aspect (63 × 88 mm).
@@ -193,11 +193,11 @@ export function StackEditorSheet({
             style={{ gap: 12 }}
           >
             <View style={{ flex: 1 }}>
-              <Text className="text-[10px] uppercase tracking-wider text-bone-dim">
+              <Text className="uppercase tracking-wider text-bone-dim text-caption">
                 Editing
               </Text>
               <Text
-                className="font-brand text-xl text-bone"
+                className="text-bone text-subheading"
                 numberOfLines={1}
               >
                 {pile.title}
@@ -326,7 +326,7 @@ function CardPage({
         ) : (
           <View className="flex-1 items-center justify-center p-4">
             <Text
-              className="text-center font-brand text-lg text-bone"
+              className="text-center text-bone text-label"
               numberOfLines={3}
             >
               {card.name}
@@ -346,8 +346,8 @@ function CardPage({
       >
         <View className="flex-row items-center" style={{ gap: 8 }}>
           <Text
-            className="font-brand text-bone"
-            style={{ fontSize: 18, fontWeight: "700", textAlign: "center" }}
+            className="text-bone text-label"
+            style={{ textAlign: "center" }}
             numberOfLines={2}
           >
             {card.name}
@@ -356,7 +356,7 @@ function CardPage({
         </View>
         {card.type_line && (
           <Text
-            className="mt-1 text-center text-xs text-bone-dim"
+            className="mt-1 text-center text-bone-dim text-caption"
             numberOfLines={1}
           >
             {card.type_line}
@@ -405,7 +405,7 @@ function ActionRow({
           style={{ gap: 8, opacity: busy ? 0.5 : 1 }}
         >
           <Ionicons name="trash-outline" size={18} color={palette.danger} />
-          <Text className="font-semibold text-danger">Remove</Text>
+          <Text className="text-danger text-label">Remove</Text>
         </Pressable>
 
         {/* Count adjuster — disabled if the format caps copies at 1
@@ -428,11 +428,11 @@ function ActionRow({
               <ActivityIndicator size="small" color={palette.hoardGold} />
             ) : (
               <>
-                <Text className="font-brand text-xl text-bone">
+                <Text style={tabular} className="text-bone text-body-lg">
                   {count}
                 </Text>
                 <Text
-                  className="text-[9px] uppercase tracking-wider text-bone-dim"
+                  className="uppercase tracking-wider text-bone-dim text-caption"
                   style={{ marginTop: -2 }}
                 >
                   {count === 1 ? "copy" : "copies"}
@@ -516,21 +516,21 @@ function CountHint({
   const isBasic = !!typeLine?.includes("Basic Land");
   if (max === 1 && !isBasic && format === "COMMANDER") {
     return (
-      <Text className="mt-3 text-center text-[11px] text-bone-dim">
+      <Text className="mt-3 text-center text-bone-dim text-caption">
         Commander is singleton — only basic lands can have multiple copies.
       </Text>
     );
   }
   if (!canIncrement && count >= max && Number.isFinite(max)) {
     return (
-      <Text className="mt-3 text-center text-[11px] text-bone-dim">
+      <Text className="mt-3 text-center text-bone-dim text-caption">
         {max} copies is the maximum for this format.
       </Text>
     );
   }
   if (!canDecrement && count === 1) {
     return (
-      <Text className="mt-3 text-center text-[11px] text-bone-dim">
+      <Text className="mt-3 text-center text-bone-dim text-caption">
         Use Remove to take the last copy out of the deck.
       </Text>
     );
@@ -562,7 +562,7 @@ function PaginationDots({
       style={{ gap: 6 }}
     >
       {start > 0 && (
-        <Text className="text-[10px] text-bone-dim" style={{ marginRight: 2 }}>
+        <Text className="text-bone-dim text-caption" style={{ marginRight: 2 }}>
           …
         </Text>
       )}
@@ -578,13 +578,13 @@ function PaginationDots({
         />
       ))}
       {start + dots.length < count && (
-        <Text className="text-[10px] text-bone-dim" style={{ marginLeft: 2 }}>
+        <Text className="text-bone-dim text-caption" style={{ marginLeft: 2 }}>
           …
         </Text>
       )}
       <Text
-        className="ml-3 text-[11px] text-bone-dim"
-        style={{ minWidth: 48, textAlign: "right" }}
+        className="ml-3 text-bone-dim text-caption"
+        style={{ ...tabular, minWidth: 48, textAlign: "right" }}
       >
         {activeIndex + 1} / {count}
       </Text>

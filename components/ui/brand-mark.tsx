@@ -61,20 +61,15 @@ export function BrandMark({
             justifyContent: "center",
           }}
         >
-          <Text
-            className="font-brand font-bold text-soulfire"
-            style={{ fontSize: size * 0.5, lineHeight: size * 0.6 }}
-          >
-            D
-          </Text>
+          <Text className={`text-soulfire ${size >= 44 ? "text-heading" : "text-subheading"}`}>D</Text>
         </View>
       </View>
       {showWordmark && (
         <Text
           className={
             wordmarkTone === "glow"
-              ? "font-brand text-xl text-soulfire"
-              : "font-brand text-xl text-bone"
+              ? "text-soulfire text-subheading"
+              : "text-bone text-subheading"
           }
           style={
             wordmarkTone === "glow" && Platform.OS === "web"

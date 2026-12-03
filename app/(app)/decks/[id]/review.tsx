@@ -27,7 +27,7 @@ import { useAuth } from "@/lib/auth";
 import { confirmDialog } from "@/lib/dialogs";
 import { showFeedback } from "@/lib/feedback";
 import { useDeckById, useDeleteDeck } from "@/lib/queries/decks";
-import { palette } from "@/lib/tokens";
+import { palette, tabular } from "@/lib/tokens";
 
 const MOBILE_BREAKPOINT = 768;
 
@@ -113,15 +113,15 @@ export default function DeckReviewScreen() {
               onPress={() => router.replace(`/decks/${id}/build` as any)}
               className="rounded-md px-2 py-1 hover:bg-lair-700 active:bg-lair-700"
             >
-              <Text className="text-sm text-hoard-gold">← Back to build</Text>
+              <Text className="text-hoard-gold text-body">← Back to build</Text>
             </Pressable>
 
             <View style={{ flex: 1 }}>
-              <Text className="text-xs uppercase tracking-wider text-bone-dim">
+              <Text className="uppercase tracking-wider text-bone-dim text-caption">
                 Reviewing
               </Text>
               <Text
-                className="font-brand text-2xl text-bone"
+                className="text-bone text-label"
                 numberOfLines={1}
               >
                 {deck?.name ?? "..."}
@@ -148,7 +148,7 @@ export default function DeckReviewScreen() {
               onPress={() => router.push(`/decks/${id}/finalize` as any)}
               className="rounded-md bg-hoard-gold px-4 py-2 hover:bg-hoard-gold/90 active:bg-hoard-gold/80"
             >
-              <Text className="font-semibold text-lair-900">Finish</Text>
+              <Text className="text-lair-900 text-label">Finish</Text>
             </Pressable>
           </View>
 
@@ -185,10 +185,10 @@ export default function DeckReviewScreen() {
 
           {deckQuery.error && !deck && (
             <View className="rounded-md bg-danger/20 p-4">
-              <Text className="font-semibold text-danger">
+              <Text className="text-danger text-label">
                 Couldn&apos;t load deck
               </Text>
-              <Text className="mt-1 text-bone">
+              <Text className="mt-1 text-bone text-body">
                 {(deckQuery.error as Error).message}
               </Text>
             </View>
@@ -220,10 +220,10 @@ export default function DeckReviewScreen() {
 function StatPill({ label, value }: { label: string; value: string }) {
   return (
     <View>
-      <Text className="text-[10px] uppercase tracking-wider text-bone-dim">
+      <Text className="uppercase tracking-wider text-bone-dim text-caption">
         {label}
       </Text>
-      <Text className="mt-0.5 font-brand text-base text-bone">
+      <Text style={tabular} className="mt-0.5 text-bone text-label">
         {value}
       </Text>
     </View>

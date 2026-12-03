@@ -21,7 +21,7 @@ import type { SignInReason } from "@/lib/copy";
 import { showFeedback } from "@/lib/feedback";
 import type { DeckDto } from "@/lib/queries/decks";
 import { useIsFavorite, useToggleFavorite } from "@/lib/queries/favorites";
-import { palette } from "@/lib/tokens";
+import { palette, tabular } from "@/lib/tokens";
 
 
 // The design system's spring-pop. It moves to the shared motion tokens with #32.
@@ -55,7 +55,7 @@ export function FavoriteToggle({
         accessibilityLabel={countLabel(count)}
       >
         <Ionicons name="star-outline" size={16} color={palette.boneDim} />
-        <Text className="text-sm text-bone-dim">{count.toLocaleString()}</Text>
+        <Text style={tabular} className="text-bone-dim text-body">{count.toLocaleString()}</Text>
       </View>
     );
   }
@@ -110,7 +110,7 @@ export function FavoriteToggle({
           color={favorited ? palette.hoardGold : palette.boneDim}
         />
       </Animated.View>
-      <Text className={favorited ? "text-sm text-hoard-gold" : "text-sm text-bone-dim"}>
+      <Text style={tabular} className={favorited ? "text-hoard-gold text-body" : "text-bone-dim text-body"}>
         {count.toLocaleString()}
       </Text>
     </Pressable>

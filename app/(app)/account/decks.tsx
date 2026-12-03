@@ -24,7 +24,7 @@ import { DeckTile } from "@/components/deck-tile";
 import { PageContent } from "@/components/page-content";
 import { useAuth } from "@/lib/auth";
 import { useMyDecks, type DeckDto } from "@/lib/queries/decks";
-import { alpha, palette } from "@/lib/tokens";
+import { alpha, palette, tabular } from "@/lib/tokens";
 
 const TILE_WIDTH = 180;
 
@@ -53,18 +53,12 @@ export default function MyDecksScreen() {
       <PageContent style={{ paddingHorizontal: 24 }}>
         <View className="pt-8" style={{ gap: 8 }}>
           <Text
-            className="font-brand text-bone"
-            style={{
-              fontSize: 32,
-              fontWeight: "700",
-              ...(Platform.OS === "web"
-                ? ({ textShadow: `0 0 22px ${alpha(palette.soulfire, 0.45)}` } as object)
-                : {}),
-            }}
+            className="text-bone text-title"
+            style={Platform.OS === "web" ? ({ textShadow: `0 0 22px ${alpha(palette.soulfire, 0.45)}` } as object) : undefined}
           >
             My decks
           </Text>
-          <Text className="text-bone-dim" style={{ fontSize: 14 }}>
+          <Text className="text-bone-dim text-body">
             Your saved deck collection, including drafts in progress.
           </Text>
         </View>
@@ -129,19 +123,18 @@ function DeckSection({
         <View className="flex-row items-center" style={{ gap: 10 }}>
           <Ionicons name={icon} size={20} color={iconColor} />
           <Text
-            className="font-brand text-bone"
-            style={{ fontSize: 22, fontWeight: "600" }}
+            className="text-bone text-heading"
           >
             {title}
           </Text>
           {data && (
-            <Text className="text-xs text-bone-dim">
+            <Text style={tabular} className="text-bone-dim text-caption">
               ({count.toLocaleString()})
             </Text>
           )}
         </View>
       </View>
-      <Text className="mb-4 text-xs text-bone-dim">{subtitle}</Text>
+      <Text className="mb-4 text-bone-dim text-caption">{subtitle}</Text>
 
       {isLoading && (
         <View className="items-center py-8">
@@ -151,7 +144,7 @@ function DeckSection({
 
       {error && (
         <View className="rounded-md bg-danger/20 p-3">
-          <Text className="text-sm text-danger">
+          <Text className="text-danger text-body">
             {(error as Error).message}
           </Text>
         </View>
@@ -160,7 +153,7 @@ function DeckSection({
       {!isLoading && !error && decks.length === 0 && (
         <View className="items-center justify-center rounded-lg border border-dashed border-hairline py-10">
           <Text
-            className="text-sm text-bone-dim"
+            className="text-bone-dim text-body"
             style={{ textAlign: "center", paddingHorizontal: 16 }}
           >
             {emptyHint}
@@ -189,13 +182,13 @@ function DeckSection({
 function SignInPrompt() {
   return (
     <View className="flex-1 items-center justify-center bg-lair-900 p-6">
-      <Text className="font-brand text-3xl text-hoard-gold">My decks</Text>
-      <Text className="mt-2 text-center text-bone-dim">
+      <Text className="text-hoard-gold text-title">My decks</Text>
+      <Text className="mt-2 text-center text-bone-dim text-body">
         Sign in to see your saved decks and drafts.
       </Text>
       <Link href="/login" asChild>
         <Pressable className="mt-6 rounded-md bg-soulfire px-6 py-3">
-          <Text className="font-semibold text-white">Sign in</Text>
+          <Text className="text-white text-label">Sign in</Text>
         </Pressable>
       </Link>
     </View>

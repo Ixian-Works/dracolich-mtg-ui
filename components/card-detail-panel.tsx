@@ -101,7 +101,7 @@ export function CardDetailPanel({
     >
       {/* Header with close button */}
       <View className="flex-row items-center justify-between border-b border-hairline px-4 py-3">
-        <Text className="text-xs uppercase tracking-wider text-bone-dim">
+        <Text className="uppercase tracking-wider text-bone-dim text-caption">
           Card detail
         </Text>
         <Pressable

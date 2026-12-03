@@ -33,7 +33,7 @@ export function Chip({ label, selected, onPress, swatchColor }: ChipProps) {
         />
       )}
       <Text
-        className={`text-sm ${selected ? "text-hoard-gold" : "text-bone"}`}
+        className={`text-body ${selected ? "text-hoard-gold" : "text-bone"}`}
       >
         {label}
       </Text>

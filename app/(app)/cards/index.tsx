@@ -40,7 +40,7 @@ import {
 import { PageContent } from "@/components/page-content";
 import { useNewestCards, useSearchCards, type CardDto } from "@/lib/queries/cards";
 import { useSearchQuery } from "@/lib/search";
-import { palette } from "@/lib/tokens";
+import { palette, tabular } from "@/lib/tokens";
 
 const WIDE_BREAKPOINT = 768;
 
@@ -123,8 +123,8 @@ export default function CardsSearchScreen() {
         <PageContent>
           <View className="px-6">
             <CardsSetsSwitch current="cards" />
-            <Text className="mb-1 font-brand text-3xl text-hoard-gold">Cards</Text>
-            <Text className="mb-4 text-bone-dim">{subtitle}</Text>
+            <Text className="mb-1 text-hoard-gold text-title">Cards</Text>
+            <Text className="mb-4 text-bone-dim text-body">{subtitle}</Text>
           </View>
 
           {/* Filter chips — horizontal scroll, padded so they don't clip the
@@ -145,8 +145,8 @@ export default function CardsSearchScreen() {
 
             {error && (
               <View className="rounded-md bg-danger/20 p-4">
-                <Text className="font-semibold text-danger">Request failed</Text>
-                <Text className="mt-1 text-bone">
+                <Text className="text-danger text-label">Request failed</Text>
+                <Text className="mt-1 text-bone text-body">
                   {(error as Error).message}
                 </Text>
               </View>
@@ -156,7 +156,7 @@ export default function CardsSearchScreen() {
           {data && (
             <>
               <View className="mb-4 px-6">
-                <Text className="text-sm text-bone-dim">
+                <Text style={tabular} className="text-bone-dim text-body">
                   {data.totalElements.toLocaleString()} cards · page{" "}
                   {data.number + 1} of {data.totalPages.toLocaleString()}
                 </Text>
@@ -164,7 +164,7 @@ export default function CardsSearchScreen() {
 
               {data.content.length === 0 && (
                 <View className="mx-6 rounded-md border border-hairline bg-lair-700 p-4">
-                  <Text className="text-bone">No cards matched.</Text>
+                  <Text className="text-bone text-body">No cards matched.</Text>
                 </View>
               )}
 
@@ -177,7 +177,7 @@ export default function CardsSearchScreen() {
                   />
 
                   <View className="mt-8 px-6">
-                    <Text className="mb-3 text-xs uppercase tracking-wider text-bone-dim">
+                    <Text className="mb-3 uppercase tracking-wider text-bone-dim text-caption">
                       All results
                     </Text>
                     {data.content.map((card) => (

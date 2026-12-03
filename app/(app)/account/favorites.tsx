@@ -48,8 +48,7 @@ export default function FavoritesScreen() {
     <ScrollView className="flex-1" contentContainerStyle={{ paddingBottom: 64 }}>
       <PageContent style={{ paddingHorizontal: 24 }}>
         <Text
-          className="pt-8 font-brand text-bone"
-          style={{ fontSize: 32, fontWeight: "700" }}
+          className="pt-8 text-bone text-title"
           accessibilityRole="header"
         >
           Favorites
@@ -137,12 +136,12 @@ function Message({
       className="mt-4 self-start rounded-md border px-4 py-2"
       style={{ minHeight: 44, justifyContent: "center", borderColor: palette.edge }}
     >
-      <Text className="text-sm text-soulfire">{actionLabel}</Text>
+      <Text className="text-soulfire text-body">{actionLabel}</Text>
     </Pressable>
   );
   return (
     <View>
-      <Text className="text-bone-dim" style={{ fontSize: 15 }}>
+      <Text className="text-bone-dim text-body-lg">
         {text}
       </Text>
       {href ? (

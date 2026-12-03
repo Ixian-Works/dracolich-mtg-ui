@@ -84,7 +84,7 @@ export function DeckTile({ deck, onPress, width = 180, footer }: DeckTileProps) 
         ) : (
           // No usable artwork — solid styled background with the format text.
           <View className="flex-1 items-center justify-center bg-lair-700 p-3">
-            <Text className="text-center text-xs uppercase tracking-widest text-bone-dim">
+            <Text className="text-center uppercase tracking-widest text-bone-dim text-caption">
               {deck.format ?? "Deck"}
             </Text>
           </View>
@@ -108,14 +108,13 @@ export function DeckTile({ deck, onPress, width = 180, footer }: DeckTileProps) 
           }}
         >
           <Text
-            className="font-brand text-bone"
+            className="text-bone text-label"
             numberOfLines={1}
-            style={{ fontSize: 14, fontWeight: "700" }}
           >
             {deck.name}
           </Text>
           <View className="mt-1 flex-row items-center justify-between">
-            <Text className="text-[10px] uppercase tracking-wider text-hoard-gold">
+            <Text className="uppercase tracking-wider text-hoard-gold text-caption">
               {deck.format ?? ""}
             </Text>
             {/* With a strip under the cover, the pips live there instead. */}
@@ -176,7 +175,7 @@ function pickFromImageMap(map?: Record<string, string>): string | undefined {
 function ColorPips({ colors }: { colors?: string[] }) {
   if (!colors || colors.length === 0) {
     return (
-      <Text className="text-[10px] text-bone-dim">Colorless</Text>
+      <Text className="text-bone-dim text-caption">Colorless</Text>
     );
   }
   return (

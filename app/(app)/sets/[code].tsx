@@ -73,7 +73,7 @@ export default function SetScreen() {
       {!LIBRARY_HOLDS_EVERY_PRINTING && (
         <View className="mx-6 mb-4 flex-row items-start" style={{ gap: 8 }}>
           <Ionicons name="information-circle-outline" size={18} color={palette.boneDim} />
-          <Text className="flex-1 text-sm text-bone-dim">
+          <Text className="flex-1 text-bone-dim text-body">
             Some cards from this set may be missing. Dracolich holds one printing of each card for now.
           </Text>
         </View>
@@ -101,7 +101,7 @@ export default function SetScreen() {
   } else if (rows.length === 0) {
     body = (
       <View className="px-6">
-        <Text className="text-bone-dim">No cards from this set yet.</Text>
+        <Text className="text-bone-dim text-body">No cards from this set yet.</Text>
       </View>
     );
   }
@@ -146,10 +146,10 @@ function SetHeader({ set }: { set: SetDto }) {
   return (
     <View className="px-6 pt-6 pb-4" style={{ gap: 8 }}>
       <SetSymbol set={set} size={40} />
-      <Text className="text-bone" style={{ fontSize: 32, fontWeight: "700" }} accessibilityRole="header">
+      <Text className="text-bone text-name" accessibilityRole="header">
         {set.name}
       </Text>
-      <Text className="text-sm text-bone-dim">{details}</Text>
+      <Text className="text-bone-dim text-body">{details}</Text>
     </View>
   );
 }
@@ -157,7 +157,7 @@ function SetHeader({ set }: { set: SetDto }) {
 function Message({ text, action, onAction }: { text: string; action: string; onAction: () => void }) {
   return (
     <View className="px-6 pt-6">
-      <Text className="text-bone-dim" style={{ fontSize: 15 }}>
+      <Text className="text-bone-dim text-body-lg">
         {text}
       </Text>
       <Pressable
@@ -166,7 +166,7 @@ function Message({ text, action, onAction }: { text: string; action: string; onA
         className="mt-4 self-start rounded-md border px-4"
         style={{ minHeight: 44, justifyContent: "center", borderColor: palette.edge }}
       >
-        <Text className="text-sm text-soulfire">{action}</Text>
+        <Text className="text-soulfire text-body">{action}</Text>
       </Pressable>
     </View>
   );

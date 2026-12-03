@@ -32,7 +32,7 @@ import {
   usePopularDecks,
   type DeckDto,
 } from "@/lib/queries/decks";
-import { alpha, palette } from "@/lib/tokens";
+import { alpha, palette, tabular } from "@/lib/tokens";
 
 export default function DecksScreen() {
   const router = useRouter();
@@ -58,17 +58,8 @@ export default function DecksScreen() {
         <View className="mb-6 px-6">
           <View className="flex-row items-center justify-between">
             <Text
-              className="font-brand text-bone"
-              style={{
-                fontSize: 32,
-                fontWeight: "700",
-                // Match the dashboard hero's purple text-shadow on web so
-                // the brand title carries the same mystical glow across
-                // top-level routes.
-                ...(Platform.OS === "web"
-                  ? ({ textShadow: `0 0 22px ${alpha(palette.soulfire, 0.45)}` } as object)
-                  : {}),
-              }}
+              className="text-bone text-title"
+              style={Platform.OS === "web" ? ({ textShadow: `0 0 22px ${alpha(palette.soulfire, 0.45)}` } as object) : undefined}
             >
               Decks
             </Text>
@@ -90,10 +81,10 @@ export default function DecksScreen() {
               }}
             >
               <Ionicons name="add" size={16} color={palette.white} />
-              <Text className="font-semibold text-white">New deck</Text>
+              <Text className="text-white text-label">New deck</Text>
             </Pressable>
           </View>
-          <Text className="mt-1 text-bone-dim">
+          <Text className="mt-1 text-bone-dim text-body">
             Browse community decks and your own collection.
           </Text>
         </View>
@@ -127,11 +118,11 @@ function DeckRow({ title, query, onDeckPress }: DeckRowProps) {
   return (
     <View>
       <View className="mb-3 flex-row items-baseline justify-between px-6">
-        <Text className="text-xs uppercase tracking-wider text-bone-dim">
+        <Text className="uppercase tracking-wider text-bone-dim text-caption">
           {title}
         </Text>
         {data && (
-          <Text className="text-xs text-bone-dim">
+          <Text style={tabular} className="text-bone-dim text-caption">
             {data.totalElements.toLocaleString()} total
           </Text>
         )}
@@ -145,7 +136,7 @@ function DeckRow({ title, query, onDeckPress }: DeckRowProps) {
 
       {error && (
         <View className="mx-6 rounded-md bg-danger/20 p-3">
-          <Text className="text-sm text-danger">
+          <Text className="text-danger text-body">
             Failed to load {title.toLowerCase()} decks.
           </Text>
         </View>
@@ -153,7 +144,7 @@ function DeckRow({ title, query, onDeckPress }: DeckRowProps) {
 
       {data && data.content.length === 0 && !isLoading && (
         <View className="mx-6 rounded-md border border-hairline bg-lair-700 p-3">
-          <Text className="text-sm text-bone-dim">
+          <Text className="text-bone-dim text-body">
             No decks yet — check back once the community has built some.
           </Text>
         </View>
