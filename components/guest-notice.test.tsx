@@ -51,11 +51,23 @@ test('wide: one line with the time left and both ways to keep the deck', async (
 test('phone: a chip with the hours, and a sheet that closes before it leaves', async () => {
   mockWidth = 390;
   await began(3.5 * HOUR);
-  render(<GuestNotice several />, { wrapper });
+  render(<GuestNotice />, { wrapper });
   fireEvent.press(await screen.findByText('Guest deck · 20 h'));
-  fireEvent.press(screen.getByRole('button', { name: 'Sign up to keep them' }));
+  fireEvent.press(screen.getByRole('button', { name: 'Sign up to keep it' }));
   expect(router.push).toHaveBeenCalledWith('/signup');
-  expect(screen.queryByRole('button', { name: 'Sign up to keep them' })).toBeNull();
+  expect(screen.queryByRole('button', { name: 'Sign up to keep it' })).toBeNull();
+});
+
+test.each([
+  [true, 'Guest decks. Kept on this device for about 20 more hours.', 'Sign up to keep them'],
+  [false, 'Guest deck. Kept on this device for about 20 more hours.', 'Sign up to keep it'],
+])('on Decks (several: %s) both actions are in sight on a phone too', async (several, sentence, action) => {
+  mockWidth = 390;
+  await began(3.5 * HOUR);
+  render(<GuestNotice several={several} />, { wrapper });
+  expect((await screen.findAllByText(sentence)).length).toBeGreaterThan(0);
+  fireEvent.press(screen.getByRole('button', { name: action }));
+  expect(router.push).toHaveBeenCalledWith('/signup');
 });
 
 test('under two hours it is a warning', async () => {

@@ -11,6 +11,9 @@ import type { DeckDto } from '@/lib/queries/decks';
 import { failure, fakeApi, ok } from '@/test/fake-api';
 import { accessTokenExpiringIn, storeTokens } from '@/test/tokens';
 
+// A jest.mock factory runs before imports, so it has to require.
+// eslint-disable-next-line @typescript-eslint/no-require-imports
+jest.mock('react-native-safe-area-context', () => require('react-native-safe-area-context/jest/mock').default);
 let mockParams: Record<string, string> = {};
 const mockPush = jest.fn();
 const mockSetParams = jest.fn();
@@ -185,7 +188,7 @@ describe('My decks', () => {
     await waitFor(() => expect(screen.queryByRole('button', { name: /^Deck 2/ })).toBeNull());
     expect(screen.getByText('2 decks')).toBeTruthy();
     expect((await readGuest()).decks.map((d) => d.id)).toEqual(['1', '3']);
-    expect(screen.getAllByText(/Guest decks?( ·|\. Kept)/).length).toBeGreaterThan(0);
+    expect(screen.getByRole('button', { name: 'Sign up to keep them' })).toBeTruthy();
 
     fireEvent.press(screen.getByRole('button', { name: box('1') }));
     expect(mockPush).toHaveBeenCalledWith('/decks/1/build');

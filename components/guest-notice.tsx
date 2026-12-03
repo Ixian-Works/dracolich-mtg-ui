@@ -17,7 +17,8 @@ import { palette } from "@/lib/tokens";
 const WIDE_BREAKPOINT = 768;
 const WARN_UNDER_MS = 2 * 3_600_000;
 
-export function GuestNotice({ several = false }: { several?: boolean }) {
+/** `several` is for the Decks screen: a line at every width, whose two actions are the buttons under it. */
+export function GuestNotice({ several }: { several?: boolean }) {
   const { width } = useWindowDimensions();
   const left = useGuestTimeLeft();
   const [open, setOpen] = useState(false);
@@ -32,6 +33,22 @@ export function GuestNotice({ several = false }: { several?: boolean }) {
     />
   );
   const spoken = <Spoken sentence={sentence} warning={warning} />;
+
+  if (several !== undefined) {
+    return (
+      <View style={{ gap: 12 }}>
+        <View className="flex-row items-center rounded-md bg-lair-700 px-4 py-3" style={{ gap: 12 }}>
+          {icon}
+          <Text className={warning ? "flex-1 text-warning text-body" : "flex-1 text-bone text-body"}>{sentence}</Text>
+        </View>
+        <View className="flex-row flex-wrap" style={{ gap: 12 }}>
+          <PrimaryButton label={signUp} onPress={() => router.push("/signup")} />
+          <SecondaryButton label={GUEST.signIn} onPress={() => router.push("/login")} />
+        </View>
+        {spoken}
+      </View>
+    );
+  }
 
   if (width >= WIDE_BREAKPOINT) {
     return (

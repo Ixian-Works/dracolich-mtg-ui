@@ -2,7 +2,7 @@ import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { act, render, renderHook, waitFor } from '@testing-library/react-native';
 import type { ReactNode } from 'react';
 
-import { api } from './api';
+import { ApiError, api } from './api';
 import { AuthProvider, useAuth } from './auth';
 import { GUEST, guestTime, guestTimeShort } from './copy';
 import * as feedback from './feedback';
@@ -146,6 +146,16 @@ describe('keeping the decks', () => {
     expect((await keeping).refused).toEqual([]);
     expect(await ids()).toEqual(['1', '2', '3']);
     expect(claims()).toEqual(['1']);
+  });
+
+  test('a claim that went out as a guest, because of a sign-out just before it, loses no deck', async () => {
+    const send = jest.spyOn(api, 'deckBuilder').mockImplementation(async () => {
+      await storeTokens('', '');
+      throw new ApiError(401, 'no', [{ error: 'DMD034' }]);
+    });
+    expect((await keepGuestDecks('user-1')).refused).toEqual([]);
+    expect(await ids()).toEqual(['1', '2', '3']);
+    send.mockRestore();
   });
 });
 
