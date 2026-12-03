@@ -7,6 +7,7 @@
 /** Why sign-in was opened, by the key a screen passes as `reason`. */
 export const SIGN_IN_REASONS = {
   favorites: "Sign in to keep favorites.",
+  copy: "Sign in to copy this deck.",
   decks: "Sign in to keep your decks here.",
 } as const;
 
@@ -41,6 +42,43 @@ export const SETTINGS = {
   signIn: "Sign in",
   maker: "An Ixian Works product",
   saveFailed: "That setting didn't save. Try again.",
+} as const;
+
+/**
+ * The deck page's actions (Ixian-Works/dracolich-mtg-ui#35). Each has a label
+ * and the one line the phone's More sheet shows under it.
+ */
+export const DECK_ACTIONS = {
+  edit: { label: "Edit", line: "Change the cards and the details." },
+  copy: { label: "Copy to my decks", line: "Make a private copy that is yours to change." },
+  copying: "Copying",
+  duplicate: { label: "Duplicate", line: "Make a private copy to try a variant." },
+  share: { label: "Share", line: "Send the link to this deck." },
+  signUpToShare: { label: "Sign up to share", line: "Make an account to send this deck to others." },
+  copyLink: "Copy link",
+  export: { label: "Export", line: "The list as text, to paste anywhere." },
+  favorite: { label: "Favorite", line: "Keep this deck in your Favorites." },
+  unfavorite: { label: "Remove favorite", line: "Take this deck out of your Favorites." },
+  more: "More",
+  privateShare: "This deck is private. Only you can open it.",
+  linkCopied: "Link copied",
+  copied: "Copied. This one is yours.",
+  duplicated: "Duplicated. This is the copy.",
+  copyFailed: "This deck didn't copy. Try again.",
+  favoriteFailed: "That didn't save. Try again.",
+  copiedFrom: "Copied from",
+} as const;
+
+export const EXPORT_SHEET = {
+  title: "Export deck",
+  copyText: "Copy text",
+  share: "Share",
+  caption: "Plain text, one card per line.",
+  copied: "Copied",
+  /** What a screen reader hears when the button says "Copied". */
+  copiedSpoken: "Deck list copied",
+  copyFailed: "Couldn't copy. Select the text above instead.",
+  close: "Close",
 } as const;
 
 export const DECKS = {

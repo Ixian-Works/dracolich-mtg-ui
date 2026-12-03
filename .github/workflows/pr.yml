@@ -39,3 +39,16 @@ jobs:
 
       - name: Build for web
         run: npx expo export --platform web --output-dir dist
+
+      # In the Chrome the runner already has. See docs/testing.md.
+      - name: End-to-end flow
+        timeout-minutes: 5
+        run: npm run e2e
+
+      - name: Keep the end-to-end screenshots
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: e2e-failures
+          path: e2e/failures/
+          if-no-files-found: ignore

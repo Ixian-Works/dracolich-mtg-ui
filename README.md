@@ -68,5 +68,8 @@ npm run lint
 npm test
 ```
 
+The end-to-end flow on the web is `npm run e2e`, after a web build. [`docs/testing.md`](./docs/testing.md)
+has how to run everything and what still needs a person with a phone.
+
 Tests never reach the network. See "Tests" in [`CLAUDE.md`](./CLAUDE.md) for where they live and how
 requests are faked.
