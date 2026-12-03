@@ -1,0 +1,194 @@
+import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
+import { act, render, renderHook, waitFor } from '@testing-library/react-native';
+import type { ReactNode } from 'react';
+
+import { api } from './api';
+import { AuthProvider, useAuth } from './auth';
+import { GUEST, guestTime, guestTimeShort } from './copy';
+import * as feedback from './feedback';
+import { GuestDeckKeeper, keepGuestDecks } from './guest-decks';
+import { guestTimeLeft, noteGuestVisit, readGuest, rememberGuestDeck } from './guest-store';
+import { useCreateDeck } from './queries/decks';
+import { storage } from './storage';
+import { deferred, failure, fakeApi, ok, type Reply } from '@/test/fake-api';
+import { accessTokenExpiringIn, storeTokens } from '@/test/tokens';
+
+const HOUR = 3_600_000;
+const deck = (id: string, name = `Deck ${id}`) => ({ id, name });
+const ids = async () => (await readGuest()).decks.map((d) => d.id);
+const claims = () => fakeApi.requests.filter((r) => r.path.endsWith('/claim')).map((r) => r.path.split('/').at(-2));
+const signIn = () => storeTokens(accessTokenExpiringIn(900), 'refresh-1');
+
+let toast: jest.SpyInstance;
+let queryClient: QueryClient;
+beforeEach(() => {
+  toast = jest.spyOn(feedback, 'showFeedback').mockReturnValue({ update: () => {}, close: () => {} });
+  queryClient = new QueryClient({
+    defaultOptions: { queries: { retry: false, gcTime: Infinity }, mutations: { retry: false, gcTime: Infinity } },
+  });
+});
+afterEach(() => {
+  jest.useRealTimers();
+  toast.mockRestore();
+  queryClient.clear();
+});
+const wrapper = ({ children }: { children: ReactNode }) => (
+  <QueryClientProvider client={queryClient}>
+    <AuthProvider>{children}</AuthProvider>
+  </QueryClientProvider>
+);
+
+describe('what the device remembers', () => {
+  test('a deck made without an account, and not a player’s', async () => {
+    const { result } = renderHook(() => useCreateDeck(), { wrapper });
+    fakeApi.on('POST', '/decks/', () => ok({ id: 'g', name: 'Sparks', anon_id: 'anon-1' }));
+    await act(() => result.current.mutateAsync({ name: 'Sparks', format: 'MODERN', cards: [] }));
+    expect(await ids()).toEqual(['g']);
+
+    await signIn();
+    fakeApi.on('POST', '/decks/', () => ok({ id: 'p', name: 'Mine', user_id: 'user-1' }));
+    await act(() => result.current.mutateAsync({ name: 'Mine', format: 'MODERN', cards: [] }));
+    expect(await ids()).toEqual(['g']);
+  });
+
+  test('decks remembered at the same moment are all kept', async () => {
+    await Promise.all(['1', '2', '3'].map((id) => rememberGuestDeck(deck(id))));
+    expect(await ids()).toEqual(['1', '2', '3']);
+  });
+
+  test('the period starts at the first call to the deck service without an account, and only there', async () => {
+    fakeApi.on('GET', '/cards/x', () => ok({}));
+    fakeApi.on('GET', '/decks/popular', () => ok({}));
+    await api.mtgLibrary('/cards/x');
+    await signIn();
+    await api.deckBuilder('/decks/popular');
+    expect((await readGuest()).since).toBeNull();
+
+    await storeTokens('', '');
+    await api.deckBuilder('/decks/popular');
+    await waitFor(async () => expect((await readGuest()).since).not.toBeNull());
+  });
+
+  test('a later visit does not move it, and one after it has passed starts another', async () => {
+    const now = jest.spyOn(Date, 'now').mockReturnValue(1_000_000);
+    await noteGuestVisit();
+    now.mockReturnValue(1_000_000 + 23 * HOUR);
+    await noteGuestVisit();
+    expect((await readGuest()).since).toBe(1_000_000);
+    expect(guestTimeLeft(await readGuest())).toBe(HOUR);
+    now.mockReturnValue(1_000_000 + 25 * HOUR);
+    await noteGuestVisit();
+    expect((await readGuest()).since).toBe(1_000_000 + 25 * HOUR);
+    now.mockRestore();
+  });
+
+  test('something unreadable in storage reads as nothing', async () => {
+    await storage.set('dracolich.guest', '{half');
+    expect(await readGuest()).toEqual({ since: null, decks: [] });
+  });
+});
+
+test.each([
+  [72 * HOUR, 'about 3 more days', '3 d'],
+  [48 * HOUR, 'about 48 more hours', '48 h'],
+  [20.9 * HOUR, 'about 20 more hours', '20 h'],
+  [2 * HOUR, 'about 2 more hours', '2 h'],
+  [1.5 * HOUR, 'less than 2 hours', '< 2 h'],
+  [0, 'less than an hour', '< 1 h'],
+])('%i ms left reads %s', (ms, sentence, short) => {
+  expect([guestTime(ms), guestTimeShort(ms)]).toEqual([sentence, short]);
+});
+
+describe('keeping the decks', () => {
+  beforeEach(async () => {
+    for (const id of ['1', '2', '3']) await rememberGuestDeck(deck(id));
+    await signIn();
+  });
+
+  test('each is claimed and leaves the list', async () => {
+    fakeApi.on('POST', '/claim', () => ok({}));
+    expect((await keepGuestDecks('user-1')).kept.map((d) => d.id)).toEqual(['1', '2', '3']);
+    expect(await ids()).toEqual([]);
+  });
+
+  test('one already claimed or deleted is forgotten without a word; one refused is told', async () => {
+    fakeApi.on('POST', '/1/claim', () => failure(409, 'DMD036'));
+    fakeApi.on('POST', '/2/claim', () => failure(404, 'DMD033'));
+    fakeApi.on('POST', '/3/claim', () => failure(401, 'DMD034'));
+    fakeApi.on('POST', '/auth/refresh', () =>
+      ok({ accessToken: accessTokenExpiringIn(900, 'b'), refreshToken: 'refresh-2' })
+    );
+    expect(await keepGuestDecks('user-1')).toEqual({ kept: [], refused: [deck('3')] });
+    expect(await ids()).toEqual([]);
+  });
+
+  test('with no connection the list stays, and the rest are not tried', async () => {
+    fakeApi.on('POST', '/claim', () => 'network-error');
+    expect(await keepGuestDecks('user-1')).toEqual({ kept: [], refused: [] });
+    expect(await ids()).toEqual(['1', '2', '3']);
+    expect(claims()).toEqual(['1']);
+  });
+
+  test('a service that fails on one deck does not hold the others back', async () => {
+    fakeApi.on('POST', '/claim', () => ok({}));
+    fakeApi.on('POST', '/1/claim', () => failure(503, 'DMD001'));
+    expect((await keepGuestDecks('user-1')).kept.map((d) => d.id)).toEqual(['2', '3']);
+    expect(await ids()).toEqual(['1']);
+  });
+
+  test('signing out meanwhile loses no deck', async () => {
+    const answer = deferred<Reply>();
+    fakeApi.on('POST', '/1/claim', () => answer.promise);
+    const keeping = keepGuestDecks('user-1');
+    await waitFor(() => expect(claims()).toEqual(['1']));
+    await storeTokens('', '');
+    answer.resolve(failure(401, 'DMD034'));
+    expect((await keeping).refused).toEqual([]);
+    expect(await ids()).toEqual(['1', '2', '3']);
+    expect(claims()).toEqual(['1']);
+  });
+});
+
+describe('at sign-in', () => {
+  function Form({ ready }: { ready: (login: () => Promise<void>) => void }) {
+    const { login } = useAuth();
+    ready(() => login('jace', 'secret'));
+    return null;
+  }
+
+  test('sign-in does not wait for the claims, and one toast says what was kept', async () => {
+    await rememberGuestDeck(deck('1', 'Atraxa'));
+    fakeApi.on('POST', '/auth/login', () => ok({ accessToken: accessTokenExpiringIn(900), refreshToken: 'r' }));
+    const answer = deferred<Reply>();
+    fakeApi.on('POST', '/1/claim', () => answer.promise);
+    let login!: () => Promise<void>;
+    render(<><GuestDeckKeeper /><Form ready={(fn) => (login = fn)} /></>, { wrapper });
+
+    await act(() => login()); // done, with the claim unanswered
+    await waitFor(() => expect(claims()).toEqual(['1']));
+    expect(toast).not.toHaveBeenCalled();
+
+    await act(async () => answer.resolve(ok({})));
+    await waitFor(() => expect(toast).toHaveBeenCalledTimes(1));
+    expect(toast.mock.calls[0][0]).toMatchObject({ kind: 'success', title: 'Atraxa is now in your decks.' });
+  });
+
+  test('one plain toast says what could not be kept, with the period', async () => {
+    await rememberGuestDeck(deck('1'));
+    await rememberGuestDeck(deck('2'));
+    await signIn();
+    fakeApi.on('POST', '/claim', () => failure(401, 'DMD034'));
+    fakeApi.on('POST', '/auth/refresh', () => ok({ accessToken: accessTokenExpiringIn(900, 'b'), refreshToken: 'r2' }));
+    render(<GuestDeckKeeper />, { wrapper });
+    await waitFor(() => expect(toast).toHaveBeenCalledTimes(1));
+    expect(toast.mock.calls[0][0]).toMatchObject({
+      kind: 'info', title: 'A guest deck could not be kept.', message: 'Guest decks are kept for 24 hours.',
+    });
+  });
+});
+
+test('the words for several decks', () => {
+  expect(GUEST.kept(['a', 'b', 'c'])).toBe('3 decks are now in your decks.');
+  expect(GUEST.comesWithYou(['Atraxa'])).toBe('Your deck Atraxa comes with you.');
+  expect(GUEST.comesWithYou(['a', 'b', 'c'])).toBe('Your 3 guest decks come with you.');
+});
