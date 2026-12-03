@@ -42,3 +42,6 @@ app-example
 /ios
 /android
 .env
+
+# The end-to-end flow's screenshots
+e2e/failures/
