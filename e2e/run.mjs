@@ -66,6 +66,7 @@ async function flow(address, options, name) {
       return 'block';
     },
   });
+  console.log(`  Chrome started in ${page.startedIn}`);
   try {
     for (const [step, run] of steps) {
       try {

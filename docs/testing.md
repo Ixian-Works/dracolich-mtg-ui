@@ -27,6 +27,8 @@ at "see the card in the deck". If it gets through, the flow proves nothing and t
 - **When it fails,** the step, the page's uncaught exceptions and console errors, and the requests are
   printed, and a screenshot is in `e2e/failures/`. The workflow keeps those as `e2e-failures`.
   `refused.png` is there after every run, since that run fails on purpose.
+- **When Chrome doesn't start,** what Chrome itself printed and how long was waited are in the message.
+  It has a minute. A run says how long it took.
 - **On WSL with Chrome on Windows,** run it with the Windows Node: Chrome listens on Windows' loopback
   address, which WSL may not reach. `node.exe "$(wslpath -w e2e/run.mjs)"`, with Node 22 or later there.
 - **It presses what a person sees,** by its text or a field's placeholder. Renaming a button on its path
