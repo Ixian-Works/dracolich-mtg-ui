@@ -174,7 +174,7 @@ export function DeckActions({ deck }: { deck: DeckDto }) {
         {!isOwner && !isGuestOwner && <FavoriteCount deck={deck} />}
         <SecondaryButton label={DECK_ACTIONS.more} onPress={() => setMoreOpen(true)} />
       </View>
-      <Sheet visible={moreOpen} title={deck.name} onClose={() => setMoreOpen(false)} onDismissed={runChosen}>
+      <Sheet visible={moreOpen} title={DECK_ACTIONS.more} onClose={() => setMoreOpen(false)} onDismissed={runChosen}>
         {others.map((action) => (
           <Pressable
             key={action.key}

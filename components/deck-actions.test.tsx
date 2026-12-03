@@ -278,6 +278,9 @@ describe('on a phone', () => {
     expect(screen.queryByRole('button', { name: 'Export' })).toBeNull();
     fireEvent.press(screen.getByRole('button', { name: 'More' }));
 
+    // Cinzel draws a title in capitals, and a deck's name is never in it.
+    expect(screen.getByRole('header', { name: 'More' })).toBeTruthy();
+    expect(screen.queryByText(theirs.name)).toBeNull();
     expect(screen.getByText('Keep this deck in your Favorites.')).toBeTruthy();
     expect(screen.getByText('Send the link to this deck.')).toBeTruthy();
     expect(screen.getByText('The list as text, to paste anywhere.')).toBeTruthy();
