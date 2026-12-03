@@ -17,6 +17,19 @@ const NO_GUEST: Guest = { since: null, decks: [] };
 const KEPT_MS = 4000;
 const REFUSED_MS = 8000;
 
+async function signedInAs(): Promise<string | undefined> {
+  const token = await storage.get(StorageKeys.accessToken);
+  return token ? readClaims(token)?.sub : undefined;
+}
+
+/**
+ * Another tab can have signed in, and this one's request then went with the player's
+ * token. Its refusal says nothing about the guest's deck, which is still to be claimed.
+ */
+async function forgetIfSignedOut(id: string) {
+  if (!(await signedInAs())) await forgetGuestDeck(id);
+}
+
 /** What this device remembers as a guest. `loaded` is false until it has been read. */
 export function useGuest(): { guest: Guest; loaded: boolean } {
   const queryClient = useQueryClient();
@@ -60,7 +73,7 @@ export function useGuestDecks(): { decks: DeckDto[]; loaded: boolean; refetch: (
   const gone = remembered.filter((_, i) => isDeckGone(queries[i]?.error)).map((deck) => deck.id);
   const goneKey = gone.join(" ");
   useEffect(() => {
-    if (goneKey) goneKey.split(" ").forEach((id) => void forgetGuestDeck(id));
+    if (goneKey) goneKey.split(" ").forEach((id) => void forgetIfSignedOut(id));
   }, [goneKey]);
   return {
     decks: remembered
@@ -71,9 +84,12 @@ export function useGuestDecks(): { decks: DeckDto[]; loaded: boolean; refetch: (
   };
 }
 
-/** The service's plain no: this deck isn't there, or isn't this guest's any more. */
-export const isDeckGone = (error: unknown) =>
-  error instanceof ApiError && (error.status === 404 || (error.status === 401 && code(error) === "DMD034"));
+/**
+ * The service's plain no: this deck isn't there (DMD033), or isn't this guest's any
+ * more (DMD034). Only its own codes count: a 404 from a proxy or a wrong address says
+ * nothing about a deck, and would empty the list.
+ */
+export const isDeckGone = (error: unknown) => code(error) === "DMD033" || code(error) === "DMD034";
 
 /**
  * Whether the guest deck a signed-out visitor opened is gone. It also leaves the
@@ -87,14 +103,9 @@ export function useGuestDeckGone(id: string | undefined, error: unknown): boolea
   useEffect(() => {
     if (!gone || !id) return;
     setGoneId(id);
-    void forgetGuestDeck(id);
+    void forgetIfSignedOut(id);
   }, [gone, id]);
   return gone || (!user && !!id && goneId === id);
-}
-
-async function signedInAs(): Promise<string | undefined> {
-  const token = await storage.get(StorageKeys.accessToken);
-  return token ? readClaims(token)?.sub : undefined;
 }
 
 // "later" leaves the deck on the list and goes on; "stop" leaves the rest too.
@@ -107,12 +118,12 @@ async function keep(deck: GuestDeck, userId: string): Promise<Outcome> {
     return "kept";
   } catch (error) {
     // Already claimed, or deleted: there is nothing left to keep.
-    if (error instanceof ApiError && (code(error) === "DMD036" || error.status === 404)) return "forgotten";
+    if (error instanceof ApiError && (code(error) === "DMD036" || code(error) === "DMD033")) return "forgotten";
     // Signed out meanwhile, the claim went as a guest, and its refusal says nothing about the deck.
     if (isDeckGone(error) && (await signedInAs()) === userId) return "refused";
-    // A failure of the service may be about this deck alone. No connection, or a
-    // session that ended, is not. Either way the app tries again next time.
-    return error instanceof ApiError && error.status >= 500 ? "later" : "stop";
+    // No connection, a session that ended, or too many requests stops the rest too. Any
+    // other answer may be about this deck alone. Either way the app tries again next time.
+    return error instanceof ApiError && ![0, 401, 429].includes(error.status) ? "later" : "stop";
   }
 }
 

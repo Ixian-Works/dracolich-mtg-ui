@@ -93,6 +93,7 @@ describe('a guest deck that is gone', () => {
     ["someone else's private deck", 'other', refused],
     ['no connection', 'g', new ApiError(0, 'Network Error', null)],
     ['a service that is down', 'g', new ApiError(503, 'down', null)],
+    ["a 404 that is not the service's own", 'g', new ApiError(404, 'Not found', null)],
   ])('%s is not one', async (_, id, error) => {
     await rememberGuestDeck({ id: 'g', name: 'Sparks' });
     const { result } = ask(id, error);
@@ -108,6 +109,19 @@ describe('a guest deck that is gone', () => {
     await waitFor(() => expect(queryClient.getQueryState(['guest'])?.status).toBe('success'));
     await act(async () => {});
     expect(result.current).toBe(false);
+    expect((await readGuest()).decks).toHaveLength(1);
+  });
+
+  test('a sign-in in another tab keeps the deck on the list', async () => {
+    await rememberGuestDeck({ id: 'g', name: 'Sparks' });
+    const { result, rerender } = renderHook(({ error }: { error: unknown }) => useGuestDeckGone('g', error), {
+      wrapper, initialProps: { error: null as unknown },
+    });
+    await waitFor(() => expect(queryClient.getQueryState(['guest'])?.status).toBe('success'));
+    await storeTokens(accessTokenExpiringIn(900), 'refresh-1'); // this tab's `user` doesn't know
+    rerender({ error: refused });
+    await waitFor(() => expect(result.current).toBe(true));
+    await act(async () => {});
     expect((await readGuest()).decks).toHaveLength(1);
   });
 

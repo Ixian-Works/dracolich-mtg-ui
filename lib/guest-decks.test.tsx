@@ -129,9 +129,22 @@ describe('keeping the decks', () => {
     expect(claims()).toEqual(['1']);
   });
 
-  test('a service that fails on one deck does not hold the others back', async () => {
+  test('too many requests stops the rest, and the list stays', async () => {
+    fakeApi.on('POST', '/claim', () => failure(429, 'DMD001'));
+    await keepGuestDecks('user-1');
+    expect(claims()).toEqual(['1']);
+    expect(await ids()).toEqual(['1', '2', '3']);
+  });
+
+  test("a 404 that is not the service's own drops no deck", async () => {
+    fakeApi.on('POST', '/claim', () => ({ status: 404, body: '<html>Not found</html>' }));
+    expect(await keepGuestDecks('user-1')).toEqual({ kept: [], refused: [] });
+    expect(await ids()).toEqual(['1', '2', '3']);
+  });
+
+  test.each([403, 503])('a %i on one deck does not hold the others back', async (status) => {
     fakeApi.on('POST', '/claim', () => ok({}));
-    fakeApi.on('POST', '/1/claim', () => failure(503, 'DMD001'));
+    fakeApi.on('POST', '/1/claim', () => failure(status, 'DMD001'));
     expect((await keepGuestDecks('user-1')).kept.map((d) => d.id)).toEqual(['2', '3']);
     expect(await ids()).toEqual(['1']);
   });
