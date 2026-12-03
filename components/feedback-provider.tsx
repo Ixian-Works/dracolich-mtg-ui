@@ -144,7 +144,8 @@ export function FeedbackProvider({ children }: { children: ReactNode }) {
             <View style={{ flex: 1 }}>
               <Text
                 className="text-bone text-label"
-                numberOfLines={1}
+                // A deck's name can be long, and what happened to it comes after the name.
+                numberOfLines={3}
               >
                 {active.title}
               </Text>
