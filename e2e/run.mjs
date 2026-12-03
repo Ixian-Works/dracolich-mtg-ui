@@ -77,7 +77,8 @@ async function flow(address, options, name) {
         mkdirSync(path.dirname(shot), { recursive: true });
         // With Chrome gone there is no picture, and the step's own reason still counts.
         await page.screenshot().then((png) => writeFileSync(shot, png), () => {});
-        return { step, why: error.message, seen };
+        const alsoSaid = [...new Set([...page.problems, ...page.consoleErrors])].filter((said) => !error.message.includes(said));
+        return { step, why: [error.message, ...alsoSaid.map((said) => `The page said: ${said}`)].join('\n  '), seen };
       }
     }
     return null;

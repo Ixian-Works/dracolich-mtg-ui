@@ -24,9 +24,9 @@ at "see the card in the deck". If it gets through, the flow proves nothing and t
 - **The services are invented.** `e2e/stand-in.mjs` answers the app's requests inside the browser, so
   the API address the build was made with doesn't matter. A request it has no answer for fails the
   flow and names the request. Anything else that isn't the app is blocked and listed.
-- **When it fails,** the step and the requests are printed, and a screenshot is in `e2e/failures/`. The
-  workflow keeps those as `e2e-failures`. `refused.png` is there after every run, since that run fails
-  on purpose.
+- **When it fails,** the step, the page's uncaught exceptions and console errors, and the requests are
+  printed, and a screenshot is in `e2e/failures/`. The workflow keeps those as `e2e-failures`.
+  `refused.png` is there after every run, since that run fails on purpose.
 - **On WSL with Chrome on Windows,** run it with the Windows Node: Chrome listens on Windows' loopback
   address, which WSL may not reach. `node.exe "$(wslpath -w e2e/run.mjs)"`, with Node 22 or later there.
 - **It presses what a person sees,** by its text or a field's placeholder. Renaming a button on its path

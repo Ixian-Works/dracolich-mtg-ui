@@ -68,7 +68,9 @@ export async function openPage({ width, height, answer }) {
       socket.send(JSON.stringify({ id, method, params }));
     });
 
+  // A problem fails the flow. A console error doesn't: it only helps explain a step that failed.
   const problems = [];
+  const consoleErrors = [];
   const onRequest = async ({ requestId, request }) => {
     try {
       const reply = await answer(request);
@@ -95,6 +97,8 @@ export async function openPage({ width, height, answer }) {
     } else if (message.method === 'Fetch.requestPaused') onRequest(message.params);
     else if (message.method === 'Runtime.exceptionThrown')
       problems.push(message.params.exceptionDetails.exception?.description ?? 'An exception in the page');
+    else if (message.method === 'Runtime.consoleAPICalled' && message.params.type === 'error')
+      consoleErrors.push(message.params.args.map((arg) => String(arg.value ?? arg.description ?? arg.type)).join(' '));
   };
   // Nothing answers once Chrome is gone, so what waits for it fails instead.
   socket.onclose = () => {
@@ -140,6 +144,7 @@ export async function openPage({ width, height, answer }) {
 
   return {
     problems,
+    consoleErrors,
     evaluate,
     waitFor,
     goTo: (url) => send('Page.navigate', { url }),
