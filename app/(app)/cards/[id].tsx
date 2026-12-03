@@ -19,7 +19,7 @@ export default function CardDetailScreen() {
   if (!id) {
     return (
       <View className="flex-1 items-center justify-center bg-lair-900 p-6">
-        <Text className="text-bone">No card id provided.</Text>
+        <Text className="text-bone text-body">No card id provided.</Text>
       </View>
     );
   }
@@ -31,7 +31,7 @@ export default function CardDetailScreen() {
           onPress={() => router.back()}
           className="self-start rounded-md px-3 py-1.5 hover:bg-lair-700 active:bg-lair-700"
         >
-          <Text className="text-sm text-hoard-gold">← Back</Text>
+          <Text className="text-hoard-gold text-body">← Back</Text>
         </Pressable>
       </View>
 

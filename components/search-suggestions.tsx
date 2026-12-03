@@ -33,7 +33,7 @@ import {
 import { ManaCost } from "@/components/mana-cost";
 import { useSearchCards, type CardDto } from "@/lib/queries/cards";
 import { useSearchControls } from "@/lib/search";
-import { alpha, palette, radii } from "@/lib/tokens";
+import { alpha, palette, radii, tabular } from "@/lib/tokens";
 
 const MAX_RESULTS = 6;
 const WIDE_BREAKPOINT = 768;
@@ -175,7 +175,7 @@ function SuggestionsBody({
       <View className="px-4 py-5">
         <View className="flex-row items-center" style={{ gap: 8 }}>
           <ActivityIndicator size="small" color={palette.hoardGold} />
-          <Text className="text-xs text-bone-dim">Searching…</Text>
+          <Text className="text-bone-dim text-caption">Searching…</Text>
         </View>
       </View>
     );
@@ -192,7 +192,7 @@ function SuggestionsBody({
   if (error) {
     return (
       <View className="px-4 py-5">
-        <Text className="text-xs text-danger">
+        <Text className="text-danger text-caption">
           {(error as Error).message}
         </Text>
       </View>
@@ -202,7 +202,7 @@ function SuggestionsBody({
   if (cards.length === 0) {
     return (
       <View className="px-4 py-6">
-        <Text className="text-sm text-bone-dim">
+        <Text className="text-bone-dim text-body">
           No cards match “{query}”.
         </Text>
       </View>
@@ -215,7 +215,7 @@ function SuggestionsBody({
         className="border-b border-hairline px-4 py-2"
         style={{ backgroundColor: alpha(palette.lair700, 0.6) }}
       >
-        <Text className="text-[10px] uppercase tracking-wider text-bone-dim">
+        <Text style={tabular} className="uppercase tracking-wider text-bone-dim text-caption">
           {cards.length === MAX_RESULTS
             ? `Top ${MAX_RESULTS} matches`
             : `${cards.length} match${cards.length === 1 ? "" : "es"}`}
@@ -278,8 +278,8 @@ function SuggestionRow({
           style={{ gap: 8 }}
         >
           <Text
-            className="font-semibold text-bone"
-            style={{ flex: 1, fontSize: 14 }}
+            className="text-bone text-label"
+            style={{ flex: 1 }}
             numberOfLines={1}
           >
             {card.name}
@@ -287,7 +287,7 @@ function SuggestionRow({
           {manaCost && <ManaCost cost={manaCost} size={12} />}
         </View>
         {typeLine && (
-          <Text className="text-[11px] text-bone-dim" numberOfLines={1}>
+          <Text className="text-bone-dim text-caption" numberOfLines={1}>
             {typeLine}
           </Text>
         )}

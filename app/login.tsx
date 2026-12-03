@@ -104,18 +104,12 @@ export default function LoginScreen() {
           <BrandMark size={48} />
         </View>
         <Text
-          className="mb-2 text-center font-brand text-bone"
-          style={{
-            fontSize: 28,
-            fontWeight: "700",
-            ...(Platform.OS === "web"
-              ? ({ textShadow: `0 0 20px ${alpha(palette.soulfire, 0.4)}` } as object)
-              : {}),
-          }}
+          className="mb-2 text-center text-bone text-title"
+          style={Platform.OS === "web" ? ({ textShadow: `0 0 20px ${alpha(palette.soulfire, 0.4)}` } as object) : undefined}
         >
           Sign in
         </Text>
-        <Text className="mb-8 text-center text-bone-dim">
+        <Text className="mb-8 text-center text-bone-dim text-body">
           {signInLine(reason)}
         </Text>
 
@@ -148,7 +142,7 @@ export default function LoginScreen() {
 
         {serverError && (
           <View className="mb-4 rounded-md bg-danger/20 p-3">
-            <Text className="text-sm text-danger">{serverError}</Text>
+            <Text className="text-danger text-body">{serverError}</Text>
           </View>
         )}
 
@@ -174,15 +168,15 @@ export default function LoginScreen() {
           {isSubmitting ? (
             <ActivityIndicator color={palette.white} />
           ) : (
-            <Text className="font-semibold text-white">Sign in</Text>
+            <Text className="text-white text-label">Sign in</Text>
           )}
         </Pressable>
 
         <View className="mt-6 flex-row justify-center">
-          <Text className="text-bone-dim">Don&apos;t have an account? </Text>
+          <Text className="text-bone-dim text-body">Don&apos;t have an account? </Text>
           <Link href="/signup" replace asChild>
             <Pressable>
-              <Text className="text-hoard-gold">Sign up</Text>
+              <Text className="text-hoard-gold text-body">Sign up</Text>
             </Pressable>
           </Link>
         </View>
@@ -191,7 +185,7 @@ export default function LoginScreen() {
           onPress={() => router.back()}
           className="mt-8 items-center"
         >
-          <Text className="text-sm text-bone-dim">Cancel</Text>
+          <Text className="text-bone-dim text-body">Cancel</Text>
         </Pressable>
         </View>
       </ScrollView>

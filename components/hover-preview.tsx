@@ -303,7 +303,7 @@ function PreviewOverlay({
         ) : (
           <View className="flex-1 items-center justify-center p-6">
             <Text
-              className="text-center font-brand text-2xl text-bone"
+              className="text-center text-bone text-label"
               numberOfLines={3}
             >
               {card.name}
@@ -314,7 +314,7 @@ function PreviewOverlay({
               </View>
             )}
             {card.typeLine && (
-              <Text className="mt-2 text-center text-sm text-bone-dim">
+              <Text className="mt-2 text-center text-bone-dim text-body">
                 {card.typeLine}
               </Text>
             )}

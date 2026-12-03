@@ -97,7 +97,7 @@ function CarouselTile({
           // Fallback when no art — shows a styled "card back" with the name
           <View className="flex-1 items-center justify-center bg-lair-700 p-4">
             <Text
-              className="text-center font-brand text-lg text-bone"
+              className="text-center text-bone text-label"
               numberOfLines={3}
             >
               {card.name}
@@ -201,7 +201,7 @@ function ListTile({
           />
         ) : (
           <View className="flex-1 items-center justify-center bg-lair-800">
-            <Text className="text-[10px] text-bone-dim">No art</Text>
+            <Text className="text-bone-dim text-caption">No art</Text>
           </View>
         )}
       </View>
@@ -210,7 +210,7 @@ function ListTile({
       <View className="flex-1">
         <View className="flex-row items-baseline justify-between gap-2">
           <Text
-            className="flex-1 font-semibold text-bone"
+            className="flex-1 text-bone text-label"
             numberOfLines={1}
           >
             {card.name}
@@ -218,13 +218,13 @@ function ListTile({
           {manaCost && <ManaCost cost={manaCost} size={14} />}
         </View>
         {typeLine && (
-          <Text className="mt-0.5 text-xs text-bone-dim" numberOfLines={1}>
+          <Text className="mt-0.5 text-bone-dim text-caption" numberOfLines={1}>
             {typeLine}
           </Text>
         )}
         {oracleText && (
           <Text
-            className="mt-1 text-xs text-bone/80"
+            className="mt-1 text-bone/80 text-caption"
             numberOfLines={2}
           >
             {oracleText}

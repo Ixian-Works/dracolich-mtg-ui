@@ -23,7 +23,7 @@ import Animated, {
   withTiming,
   type SharedValue,
 } from "react-native-reanimated";
-import { palette, radii } from "@/lib/tokens";
+import { palette, radii, tabular } from "@/lib/tokens";
 
 interface CarouselIndicatorProps {
   currentIndex: number; // JS state — drives fade timer + counter text
@@ -198,7 +198,7 @@ function ProgressBar({
         containerStyle,
       ]}
     >
-      <Text style={{ minWidth: 56, fontSize: 12, color: COLOR_MUTED }}>
+      <Text className="text-caption" style={{ ...tabular, minWidth: 56, color: COLOR_MUTED }}>
         {currentIndex + 1} / {total}
       </Text>
       <View

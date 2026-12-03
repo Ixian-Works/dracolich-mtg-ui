@@ -6,9 +6,9 @@
 // printing (Ixian-Works/dracolich-mtg-library-api#12).
 
 import { Ionicons } from "@expo/vector-icons";
-import { useLocalSearchParams } from "expo-router";
+import { router, useLocalSearchParams } from "expo-router";
 import { useCallback, useMemo, useState } from "react";
-import { ActivityIndicator, FlatList, Pressable, Text, View, useWindowDimensions } from "react-native";
+import { FlatList, Pressable, Text, View, useWindowDimensions } from "react-native";
 
 import { CardDetailPanel } from "@/components/card-detail-panel";
 import { CardDetailSheet } from "@/components/card-detail-sheet";
@@ -16,6 +16,7 @@ import { CardTile } from "@/components/card-tile";
 import { ColorFilterChips, TypeFilterChips, toggleSetKey } from "@/components/filter-chips";
 import { PageContent } from "@/components/page-content";
 import { SetSymbol } from "@/components/set-row";
+import { ApiError } from "@/lib/api";
 import { useInfiniteSearchCards } from "@/lib/queries/cards";
 import { LIBRARY_HOLDS_EVERY_PRINTING, setTypeLabel, useSetByCode, type SetDto } from "@/lib/queries/sets";
 import { palette } from "@/lib/tokens";
@@ -52,12 +53,9 @@ export default function SetScreen() {
   const rows = useMemo(() => cards.data?.pages.flatMap((page) => page.content) ?? [], [cards.data]);
   const closeDetail = useCallback(() => setSelectedCardId(null), []);
 
-  if (set.isLoading) {
-    return (
-      <View className="flex-1 items-center justify-center" accessibilityLabel="Loading the set">
-        <ActivityIndicator size="large" color={palette.soulfire} />
-      </View>
-    );
+  if (set.isLoading) return <SetPagePlaceholder />;
+  if (set.error instanceof ApiError && set.error.status === 404) {
+    return <Message text="No set with that code." action="Browse sets" onAction={() => router.replace("/sets")} />;
   }
   if (set.error || !set.data) {
     return (
@@ -75,7 +73,7 @@ export default function SetScreen() {
       {!LIBRARY_HOLDS_EVERY_PRINTING && (
         <View className="mx-6 mb-4 flex-row items-start" style={{ gap: 8 }}>
           <Ionicons name="information-circle-outline" size={18} color={palette.boneDim} />
-          <Text className="flex-1 text-sm text-bone-dim">
+          <Text className="flex-1 text-bone-dim text-body">
             Some cards from this set may be missing. Dracolich holds one printing of each card for now.
           </Text>
         </View>
@@ -91,11 +89,7 @@ export default function SetScreen() {
 
   let body: React.ReactElement | null = null;
   if (cards.isLoading) {
-    body = (
-      <View className="items-center py-8" accessibilityLabel="Loading cards">
-        <ActivityIndicator size="large" color={palette.soulfire} />
-      </View>
-    );
+    body = <RowPlaceholders label="Loading cards" />;
   } else if (cards.error) {
     body = (
       <Message
@@ -107,7 +101,7 @@ export default function SetScreen() {
   } else if (rows.length === 0) {
     body = (
       <View className="px-6">
-        <Text className="text-bone-dim">No cards from this set yet.</Text>
+        <Text className="text-bone-dim text-body">No cards from this set yet.</Text>
       </View>
     );
   }
@@ -152,10 +146,10 @@ function SetHeader({ set }: { set: SetDto }) {
   return (
     <View className="px-6 pt-6 pb-4" style={{ gap: 8 }}>
       <SetSymbol set={set} size={40} />
-      <Text className="text-bone" style={{ fontSize: 32, fontWeight: "700" }} accessibilityRole="header">
+      <Text className="text-bone text-name" accessibilityRole="header">
         {set.name}
       </Text>
-      <Text className="text-sm text-bone-dim">{details}</Text>
+      <Text className="text-bone-dim text-body">{details}</Text>
     </View>
   );
 }
@@ -163,7 +157,7 @@ function SetHeader({ set }: { set: SetDto }) {
 function Message({ text, action, onAction }: { text: string; action: string; onAction: () => void }) {
   return (
     <View className="px-6 pt-6">
-      <Text className="text-bone-dim" style={{ fontSize: 15 }}>
+      <Text className="text-bone-dim text-body-lg">
         {text}
       </Text>
       <Pressable
@@ -172,8 +166,46 @@ function Message({ text, action, onAction }: { text: string; action: string; onA
         className="mt-4 self-start rounded-md border px-4"
         style={{ minHeight: 44, justifyContent: "center", borderColor: palette.edge }}
       >
-        <Text className="text-sm text-soulfire">{action}</Text>
+        <Text className="text-soulfire text-body">{action}</Text>
       </Pressable>
+    </View>
+  );
+}
+
+const PLACEHOLDER_ROWS = 8;
+const CARD_ROW_HEIGHT = 72;
+
+/** The page's shape while the set loads: its header, then eight rows. */
+function SetPagePlaceholder() {
+  const block = (width: number | `${number}%`, height: number) => (
+    <View style={{ width, height, borderRadius: 6, backgroundColor: palette.lair700 }} />
+  );
+  return (
+    <View className="flex-1" accessible accessibilityLabel="Loading the set">
+      <PageContent>
+        <View className="px-6 pt-6 pb-4" style={{ gap: 12 }}>
+          {block(40, 40)}
+          {block("60%", 32)}
+          {block("45%", 14)}
+        </View>
+        <RowPlaceholders />
+      </PageContent>
+    </View>
+  );
+}
+
+function RowPlaceholders({ label }: { label?: string }) {
+  return (
+    <View accessible={!!label} accessibilityLabel={label}>
+      {Array.from({ length: PLACEHOLDER_ROWS }, (_, i) => (
+        <View key={i} testID="row-placeholder" className="flex-row items-center px-6" style={{ height: CARD_ROW_HEIGHT, gap: 14 }}>
+          <View style={{ width: 40, height: 56, borderRadius: 4, backgroundColor: palette.lair700 }} />
+          <View style={{ flex: 1, gap: 8 }}>
+            <View style={{ width: "55%", height: 14, borderRadius: 4, backgroundColor: palette.lair700 }} />
+            <View style={{ width: "35%", height: 12, borderRadius: 4, backgroundColor: palette.lair700 }} />
+          </View>
+        </View>
+      ))}
     </View>
   );
 }

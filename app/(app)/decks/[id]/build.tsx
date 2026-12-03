@@ -68,7 +68,8 @@ import {
   type DeckCardDto,
   type DeckDto,
 } from "@/lib/queries/decks";
-import { alpha, palette, radii } from "@/lib/tokens";
+import { targetDeckSize } from "@/lib/formats";
+import { alpha, inputType, palette, radii, tabular } from "@/lib/tokens";
 import { useAssistantForThisDeck } from "@/lib/preferences";
 
 const WIDE_BREAKPOINT = 768;
@@ -107,23 +108,6 @@ interface CardLimitInfo {
   current: number;
   max: number;
   atLimit: boolean;
-}
-
-// Format-aware "deck is complete" target. For Commander that's the exact
-// 100; for 60-card formats it's the legal minimum. Returns null for
-// formats we don't auto-analyze.
-function targetDeckSize(format?: string): number | null {
-  switch (format) {
-    case "COMMANDER":
-      return 100;
-    case "STANDARD":
-    case "MODERN":
-    case "PIONEER":
-    case "PAUPER":
-      return 60;
-    default:
-      return null;
-  }
 }
 
 function mainboardCount(deck?: DeckDto): number {
@@ -195,7 +179,7 @@ export default function DeckBuildScreen() {
         title: "Deck deleted",
         autoCloseMs: 1200,
       });
-      router.replace("/account/decks" as any);
+      router.replace("/decks?view=mine" as any);
     } catch (e) {
       const msg =
         e instanceof Error ? e.message : "Couldn't delete this deck.";
@@ -500,15 +484,15 @@ export default function DeckBuildScreen() {
               onPress={() => router.back()}
               className="rounded-md px-2 py-1 hover:bg-lair-700 active:bg-lair-700"
             >
-              <Text className="text-sm text-hoard-gold">← Back</Text>
+              <Text className="text-hoard-gold text-body">← Back</Text>
             </Pressable>
 
             <View style={{ flex: 1 }}>
-              <Text className="text-xs uppercase tracking-wider text-bone-dim">
+              <Text className="uppercase tracking-wider text-bone-dim text-caption">
                 Building
               </Text>
               <Text
-                className="font-brand text-xl text-bone"
+                className="text-bone text-label"
                 numberOfLines={1}
               >
                 {deck?.name ?? "..."}
@@ -535,7 +519,7 @@ export default function DeckBuildScreen() {
               onPress={() => router.push(`/decks/${id}/review` as any)}
               className="rounded-md bg-hoard-gold px-4 py-2 hover:bg-hoard-gold/90 active:bg-hoard-gold/80"
             >
-              <Text className="font-semibold text-lair-900">Review</Text>
+              <Text className="text-lair-900 text-label">Review</Text>
             </Pressable>
           </View>
 
@@ -549,10 +533,10 @@ export default function DeckBuildScreen() {
           {/* ---- Error state ---- */}
           {deckQuery.error && !deck && (
             <View className="rounded-md bg-danger/20 p-4">
-              <Text className="font-semibold text-danger">
+              <Text className="text-danger text-label">
                 Couldn&apos;t load deck
               </Text>
-              <Text className="mt-1 text-bone">
+              <Text className="mt-1 text-bone text-body">
                 {(deckQuery.error as Error).message}
               </Text>
             </View>
@@ -626,7 +610,7 @@ export default function DeckBuildScreen() {
 
           {addCard.error && (
             <View className="mt-4 rounded-md bg-danger/20 p-3">
-              <Text className="text-sm text-danger">
+              <Text className="text-danger text-body">
                 Couldn&apos;t add card: {(addCard.error as Error).message}
               </Text>
             </View>
@@ -634,7 +618,7 @@ export default function DeckBuildScreen() {
 
           {removeCard.error && (
             <View className="mt-4 rounded-md bg-danger/20 p-3">
-              <Text className="text-sm text-danger">
+              <Text className="text-danger text-body">
                 Couldn&apos;t remove card: {(removeCard.error as Error).message}
               </Text>
             </View>
@@ -784,10 +768,10 @@ function SearchPanel({
   return (
     <View>
       <View className="mb-3 flex-row items-baseline justify-between">
-        <Text className="text-xs uppercase tracking-wider text-bone-dim">
+        <Text className="uppercase tracking-wider text-bone-dim text-caption">
           Find cards
         </Text>
-        <Text className="text-[11px] text-bone-dim">Tap a card to add</Text>
+        <Text className="text-bone-dim text-caption">Tap a card to add</Text>
       </View>
 
       <SearchInput
@@ -835,7 +819,7 @@ function SearchPanel({
           sanity check on filter narrowness. */}
       {data && (
         <View className="mt-3 flex-row items-center">
-          <Text className="text-[11px] text-bone-dim">
+          <Text style={tabular} className="text-bone-dim text-caption">
             {totalCount.toLocaleString()} card{totalCount === 1 ? "" : "s"}
             {hasInput ? " match" : ""}
           </Text>
@@ -850,13 +834,13 @@ function SearchPanel({
 
       {error && (
         <View className="mt-3 rounded-md bg-danger/20 p-3">
-          <Text className="text-sm text-danger">{(error as Error).message}</Text>
+          <Text className="text-danger text-body">{(error as Error).message}</Text>
         </View>
       )}
 
       {!isLoading && !error && cards.length === 0 && hasInput && (
         <View className="mt-4 rounded-md border border-hairline bg-lair-700 p-3">
-          <Text className="text-sm text-bone-dim">No cards matched.</Text>
+          <Text className="text-bone-dim text-body">No cards matched.</Text>
         </View>
       )}
 
@@ -939,10 +923,10 @@ function SearchInput({
         autoCorrect={false}
         returnKeyType="search"
         style={{
+          ...inputType,
           flex: 1,
           marginLeft: 10,
           color: palette.bone,
-          fontSize: 15,
           paddingVertical: 0,
           ...(Platform.OS === "web"
             ? ({ outlineStyle: "none" } as object)
@@ -1090,7 +1074,7 @@ function CardSelectTile({
           ) : (
             <View className="flex-1 items-center justify-center p-3">
               <Text
-                className="text-center font-brand text-sm text-bone"
+                className="text-center text-bone text-label"
                 numberOfLines={3}
               >
                 {card.name}
@@ -1125,7 +1109,7 @@ function CardSelectTile({
           {loading ? (
             <ActivityIndicator size="small" color={palette.lair900} />
           ) : limit.atLimit ? (
-            <Text className="text-xs font-bold text-bone">
+            <Text style={tabular} className="text-bone text-caption">
               ×{limit.current}
             </Text>
           ) : (
@@ -1151,7 +1135,7 @@ function CardSelectTile({
               borderColor: alpha(palette.hoardGold, 0.5),
             }}
           >
-            <Text className="text-[10px] font-semibold text-hoard-gold">
+            <Text style={tabular} className="text-hoard-gold text-caption">
               {limit.current}
               {Number.isFinite(limit.max) ? `/${limit.max}` : ""} in deck
             </Text>
@@ -1200,7 +1184,7 @@ function CardSelectTile({
             ) : (
               <View className="flex-1 items-center justify-center p-6">
                 <Text
-                  className="text-center font-brand text-2xl text-bone"
+                  className="text-center text-bone text-label"
                   numberOfLines={3}
                 >
                   {card.name}
@@ -1209,7 +1193,7 @@ function CardSelectTile({
             )}
           </View>
           <Text
-            className="mt-4 text-center text-xs uppercase tracking-wider text-bone-dim"
+            className="mt-4 text-center uppercase tracking-wider text-bone-dim text-caption"
             style={{ opacity: 0.7 }}
           >
             Release to dismiss
@@ -1301,7 +1285,7 @@ function AiSuggestionsPanel({
       >
         <View className="flex-row items-center" style={{ gap: 6 }}>
           <Ionicons name="sparkles" size={16} color={palette.hoardGold} />
-          <Text className="text-xs uppercase tracking-wider text-hoard-gold">
+          <Text className="uppercase tracking-wider text-hoard-gold text-caption">
             AI suggestions
           </Text>
         </View>
@@ -1334,14 +1318,14 @@ function AiSuggestionsPanel({
       </View>
 
       {!enabled && (
-        <Text className="mt-2 text-xs text-bone-dim">
+        <Text className="mt-2 text-bone-dim text-caption">
           Turn on to get AI recommendations based on what&apos;s already in
           your deck.
         </Text>
       )}
 
       {enabled && !deckHasContent && (
-        <Text className="mt-3 text-sm text-bone-dim">
+        <Text className="mt-3 text-bone-dim text-body">
           Add a few cards first — the AI needs something to riff on.
         </Text>
       )}
@@ -1349,7 +1333,7 @@ function AiSuggestionsPanel({
       {enabled && deckHasContent && suggestLoading && (
         <View className="mt-3 items-center py-4">
           <ActivityIndicator size="small" color={palette.hoardGold} />
-          <Text className="mt-2 text-xs text-bone-dim">
+          <Text className="mt-2 text-bone-dim text-caption">
             Thinking… this can take a few seconds.
           </Text>
         </View>
@@ -1357,7 +1341,7 @@ function AiSuggestionsPanel({
 
       {enabled && unauthorized && (
         <View className="mt-3 rounded-md border border-hairline bg-lair-700 p-3">
-          <Text className="text-sm text-bone">
+          <Text className="text-bone text-body">
             Sign in to enable AI suggestions on your deck.
           </Text>
         </View>
@@ -1365,7 +1349,7 @@ function AiSuggestionsPanel({
 
       {enabled && suggestError && !unauthorized && (
         <View className="mt-3 rounded-md bg-danger/20 p-3">
-          <Text className="text-sm text-danger">
+          <Text className="text-danger text-body">
             {(suggestError as Error).message}
           </Text>
         </View>
@@ -1373,7 +1357,7 @@ function AiSuggestionsPanel({
 
       {enabled && suggestData?.summary && (
         <View className="mt-4 rounded-md border border-hoard-gold/40 bg-hoard-gold/5 p-3">
-          <Text className="text-sm text-bone">{suggestData.summary}</Text>
+          <Text className="text-bone text-body">{suggestData.summary}</Text>
         </View>
       )}
 
@@ -1391,10 +1375,10 @@ function AiSuggestionsPanel({
 
       {enabled && allHidden && !refreshing && (
         <View className="mt-4 rounded-md border border-hairline bg-lair-700 p-3">
-          <Text className="text-sm text-bone">
+          <Text className="text-bone text-body">
             All suggestions added.
           </Text>
-          <Text className="mt-1 text-xs text-bone-dim">
+          <Text className="mt-1 text-bone-dim text-caption">
             Tap refresh for a fresh batch.
           </Text>
         </View>
@@ -1407,7 +1391,7 @@ function AiSuggestionsPanel({
       {enabled && deckHasContent && targetSize != null && !atTargetSize && (
         <View className="mt-4 flex-row items-center" style={{ gap: 8 }}>
           <Ionicons name="information-circle-outline" size={14} color={palette.boneDim} />
-          <Text className="text-[11px] text-bone-dim">
+          <Text className="text-bone-dim text-caption">
             Full deck review unlocks at {targetSize} cards.
           </Text>
         </View>
@@ -1423,18 +1407,18 @@ function AiSuggestionsPanel({
             className="mb-2 flex-row items-baseline justify-between"
             style={{ gap: 8 }}
           >
-            <Text className="text-[11px] uppercase tracking-wider text-bone-dim">
+            <Text className="uppercase tracking-wider text-bone-dim text-caption">
               Findings
             </Text>
             {analyzeData?.summary && (
-              <Text className="text-[10px] text-bone-dim">Overall review</Text>
+              <Text className="text-bone-dim text-caption">Overall review</Text>
             )}
           </View>
 
           {analyzeFetching && !analyzeData && (
             <View className="items-center py-4">
               <ActivityIndicator size="small" color={palette.hoardGold} />
-              <Text className="mt-2 text-xs text-bone-dim">
+              <Text className="mt-2 text-bone-dim text-caption">
                 Reviewing your deck…
               </Text>
             </View>
@@ -1442,7 +1426,7 @@ function AiSuggestionsPanel({
 
           {analyzeError && (
             <View className="rounded-md bg-danger/20 p-3">
-              <Text className="text-sm text-danger">
+              <Text className="text-danger text-body">
                 {(analyzeError as Error).message}
               </Text>
             </View>
@@ -1450,7 +1434,7 @@ function AiSuggestionsPanel({
 
           {analyzeData?.summary && (
             <View className="mb-2 rounded-md border border-hoard-gold/40 bg-hoard-gold/5 p-3">
-              <Text className="text-sm text-bone">
+              <Text className="text-bone text-body">
                 {analyzeData.summary}
               </Text>
             </View>
@@ -1469,7 +1453,7 @@ function AiSuggestionsPanel({
             analyzeData &&
             findings.length === 0 && (
               <View className="rounded-md border border-hairline bg-lair-700 p-3">
-                <Text className="text-sm text-bone">
+                <Text className="text-bone text-body">
                   No issues spotted. Looks solid.
                 </Text>
               </View>
@@ -1493,7 +1477,7 @@ function SuggestionRow({
       className="rounded-md border border-hairline bg-lair-700 p-3 hover:bg-hairline/30 active:bg-hairline/30"
     >
       <View className="flex-row items-center justify-between">
-        <Text className="flex-1 font-semibold text-bone">
+        <Text className="flex-1 text-bone text-label">
           {suggestion.card_name}
         </Text>
         {suggestion.synergy_score != null && (
@@ -1505,14 +1489,14 @@ function SuggestionRow({
               backgroundColor: alpha(palette.hoardGold, 0.18),
             }}
           >
-            <Text className="text-[10px] font-semibold text-hoard-gold">
+            <Text style={tabular} className="text-hoard-gold text-caption">
               {suggestion.synergy_score}
             </Text>
           </View>
         )}
       </View>
       {suggestion.reason && (
-        <Text className="mt-1 text-xs leading-4 text-bone-dim">
+        <Text className="mt-1 text-bone-dim text-caption">
           {suggestion.reason}
         </Text>
       )}
@@ -1540,11 +1524,11 @@ function IssueRow({
         <View
           style={{ width: 6, height: 6, borderRadius: radii.full, backgroundColor: dotColor }}
         />
-        <Text className="text-xs uppercase tracking-wider text-bone">
+        <Text className="uppercase tracking-wider text-bone text-caption">
           {issue.topic.replace(/_/g, " ")}
         </Text>
       </View>
-      <Text className="mt-1 text-sm text-bone">{issue.reason}</Text>
+      <Text className="mt-1 text-bone text-body">{issue.reason}</Text>
     </View>
   );
 }
@@ -1622,10 +1606,10 @@ function CurrentDeckPanel({
       style={{ backgroundColor: palette.lair800, padding: 16 }}
     >
       <View className="mb-3 flex-row items-baseline justify-between">
-        <Text className="text-xs uppercase tracking-wider text-bone-dim">
+        <Text className="uppercase tracking-wider text-bone-dim text-caption">
           Your deck
         </Text>
-        <Text className="text-xs text-hoard-gold">
+        <Text style={tabular} className="text-hoard-gold text-caption">
           {totalCount} card{totalCount === 1 ? "" : "s"}
         </Text>
       </View>
@@ -1638,7 +1622,7 @@ function CurrentDeckPanel({
 
       {isEmpty && (
         <View className="rounded-md bg-lair-700 p-3">
-          <Text className="text-sm text-bone-dim">
+          <Text className="text-bone-dim text-body">
             Tap a card on the left to add it to your deck.
           </Text>
         </View>

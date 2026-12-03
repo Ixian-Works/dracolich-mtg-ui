@@ -26,7 +26,7 @@ export default function SettingsScreen() {
   return (
     <ScrollView contentContainerStyle={{ padding: 24, alignItems: "center" }}>
       <View style={{ width: "100%", maxWidth: 640 }}>
-        <Text accessibilityRole="header" className="font-brand text-bone" style={{ fontSize: 32 }}>
+        <Text accessibilityRole="header" className="text-bone text-title">
           {SETTINGS.title}
         </Text>
 
@@ -62,11 +62,11 @@ export default function SettingsScreen() {
             className="mt-8 items-center justify-center rounded-md px-6 hover:opacity-90 active:opacity-80"
             style={{ minHeight: 44, backgroundColor: palette.soulfireDeep }}
           >
-            <Text className="font-semibold text-bone">{SETTINGS.signIn}</Text>
+            <Text className="text-bone text-label">{SETTINGS.signIn}</Text>
           </Pressable>
         )}
 
-        <Text className="mt-10 text-xs text-bone-faint">
+        <Text className="mt-10 text-bone-faint text-caption">
           {`${Constants.expoConfig?.version ?? ""} · ${SETTINGS.maker}`}
         </Text>
       </View>
@@ -79,7 +79,7 @@ function Group({ title, children }: { title: string; children: ReactNode }) {
     <View className="mt-8">
       <Text
         accessibilityRole="header"
-        className="mb-2 text-xs uppercase tracking-widest text-bone-dim"
+        className="mb-2 uppercase tracking-widest text-bone-dim text-caption"
       >
         {title}
       </Text>
@@ -108,8 +108,8 @@ function Row({
   const body = (
     <>
       <View className="flex-1 pr-4">
-        <Text className="text-base text-bone">{label}</Text>
-        {hint && <Text className="mt-1 text-sm text-bone-dim">{hint}</Text>}
+        <Text className="text-bone text-body-lg">{label}</Text>
+        {hint && <Text className="mt-1 text-bone-dim text-body">{hint}</Text>}
       </View>
       {right}
     </>
@@ -137,5 +137,5 @@ function Row({
 }
 
 function Value({ text }: { text: string }) {
-  return <Text className="text-base text-bone-dim">{text}</Text>;
+  return <Text className="text-bone-dim text-body-lg">{text}</Text>;
 }

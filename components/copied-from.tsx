@@ -13,7 +13,7 @@ export function CopiedFrom({ copiedFromId }: { copiedFromId: string | undefined 
   if (!origin.data) return null;
   return (
     <Text
-      className="mt-1 text-sm text-bone-dim"
+      className="mt-1 text-bone-dim text-body"
       style={{ textShadowColor: alpha(palette.black, 0.6), textShadowRadius: 6 }}
     >
       {`${DECK_ACTIONS.copiedFrom} `}

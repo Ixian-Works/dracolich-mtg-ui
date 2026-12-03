@@ -13,8 +13,9 @@
 import type React from "react";
 import { Image } from "expo-image";
 import { LinearGradient } from "expo-linear-gradient";
-import { Platform, Pressable, Text, View } from "react-native";
+import { Pressable, Text, View } from "react-native";
 
+import { formatLabel } from "@/lib/formats";
 import type { DeckCardDto, DeckDto } from "@/lib/queries/decks";
 import { alpha, palette, radii } from "@/lib/tokens";
 
@@ -47,21 +48,8 @@ export function DeckTile({ deck, onPress, width = 180, footer }: DeckTileProps) 
     <Pressable
       onPress={onPress}
       accessibilityRole="button"
-      accessibilityLabel={deck.name}
-      style={{
-        width,
-        // Mystical purple halo. Tinted to the accent color when the deck is
-        // multi-color so the highlight matches the border.
-        shadowColor: accent === palette.hoardGold ? palette.hoardGold : palette.soulfire,
-        shadowOffset: { width: 0, height: 0 },
-        shadowOpacity: 0.3,
-        shadowRadius: 14,
-        ...(Platform.OS === "web"
-          ? ({
-              boxShadow: `0 0 22px ${accent === palette.hoardGold ? alpha(palette.hoardGold, 0.30) : alpha(palette.soulfire, 0.30)}`,
-            } as object)
-          : {}),
-      }}
+      accessibilityLabel={deck.format ? `${deck.name}, ${formatLabel(deck.format) ?? deck.format}` : deck.name}
+      style={{ width }}
     >
       <View
         style={{
@@ -84,7 +72,7 @@ export function DeckTile({ deck, onPress, width = 180, footer }: DeckTileProps) 
         ) : (
           // No usable artwork — solid styled background with the format text.
           <View className="flex-1 items-center justify-center bg-lair-700 p-3">
-            <Text className="text-center text-xs uppercase tracking-widest text-bone-dim">
+            <Text className="text-center uppercase tracking-widest text-bone-dim text-caption">
               {deck.format ?? "Deck"}
             </Text>
           </View>
@@ -108,14 +96,13 @@ export function DeckTile({ deck, onPress, width = 180, footer }: DeckTileProps) 
           }}
         >
           <Text
-            className="font-brand text-bone"
+            className="text-bone text-label"
             numberOfLines={1}
-            style={{ fontSize: 14, fontWeight: "700" }}
           >
             {deck.name}
           </Text>
           <View className="mt-1 flex-row items-center justify-between">
-            <Text className="text-[10px] uppercase tracking-wider text-hoard-gold">
+            <Text className="uppercase tracking-wider text-hoard-gold text-caption">
               {deck.format ?? ""}
             </Text>
             {/* With a strip under the cover, the pips live there instead. */}
@@ -176,7 +163,7 @@ function pickFromImageMap(map?: Record<string, string>): string | undefined {
 function ColorPips({ colors }: { colors?: string[] }) {
   if (!colors || colors.length === 0) {
     return (
-      <Text className="text-[10px] text-bone-dim">Colorless</Text>
+      <Text className="text-bone-dim text-caption">Colorless</Text>
     );
   }
   return (

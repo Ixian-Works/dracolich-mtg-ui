@@ -12,7 +12,7 @@ import { Sheet } from "@/components/sheet";
 import { EXPORT_SHEET } from "@/lib/copy";
 import { deckExportText } from "@/lib/deck-export";
 import type { DeckDto } from "@/lib/queries/decks";
-import { palette } from "@/lib/tokens";
+import { palette, tabular } from "@/lib/tokens";
 
 const COPIED_MS = 2000;
 
@@ -50,11 +50,11 @@ export function ExportDeckSheet({ deck, visible, onClose }: { deck: DeckDto; vis
         style={{ maxHeight: 320, borderWidth: 1, borderColor: palette.edge, borderRadius: 8, backgroundColor: palette.lair900 }}
         contentContainerStyle={{ padding: 12 }}
       >
-        <Text selectable testID="export-text" className="text-sm text-bone" style={{ fontVariant: ["tabular-nums"] }}>
+        <Text selectable testID="export-text" className="text-bone text-body" style={tabular}>
           {text}
         </Text>
       </ScrollView>
-      <Text className="mt-2 text-xs text-bone-faint">{EXPORT_SHEET.caption}</Text>
+      <Text className="mt-2 text-bone-faint text-caption">{EXPORT_SHEET.caption}</Text>
 
       <View className="mt-4 flex-row flex-wrap" style={{ gap: 12 }}>
         <View
@@ -76,13 +76,14 @@ export function ExportDeckSheet({ deck, visible, onClose }: { deck: DeckDto; vis
         {answer === "failed" && (
           <View className="mt-3 flex-row items-center" style={{ gap: 6 }}>
             <Ionicons name="alert-circle" size={16} color={palette.danger} />
-            <Text className="flex-1 text-sm text-danger">{EXPORT_SHEET.copyFailed}</Text>
+            <Text className="flex-1 text-danger text-body">{EXPORT_SHEET.copyFailed}</Text>
           </View>
         )}
       </View>
       {/* Only for a screen reader. Not transparent: Android skips what is. */}
       <Text
         testID="copy-spoken"
+        className="text-caption"
         accessibilityLiveRegion="polite"
         style={{ position: "absolute", width: 1, height: 1, overflow: "hidden", color: palette.lair800 }}
       >

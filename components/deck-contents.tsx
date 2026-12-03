@@ -15,7 +15,7 @@ import { CardTile } from "@/components/card-tile";
 import { DeckArtMosaic } from "@/components/deck-art-mosaic";
 import type { CardDto } from "@/lib/queries/cards";
 import type { DeckCardDto, DeckDto } from "@/lib/queries/decks";
-import { palette, radii } from "@/lib/tokens";
+import { palette, radii, tabular } from "@/lib/tokens";
 
 interface DeckContentsProps {
   deck: DeckDto;
@@ -160,10 +160,10 @@ function TypeBlock({
         className="mb-3 flex-row items-baseline"
         style={{ gap: 8 }}
       >
-        <Text className="font-brand text-xl text-hoard-gold">
+        <Text className="text-hoard-gold text-subheading">
           {pluralize(type, count)}
         </Text>
-        <Text className="text-sm text-bone-dim">{count}</Text>
+        <Text style={tabular} className="text-bone-dim text-body">{count}</Text>
       </View>
       <DeckArtMosaic
         cards={cards}
@@ -181,9 +181,9 @@ function SectionTitle({ text, count }: { text: string; count?: number }) {
         className="flex-row items-baseline"
         style={{ gap: 10 }}
       >
-        <Text className="font-brand text-2xl text-bone">{text}</Text>
+        <Text className="text-bone text-heading">{text}</Text>
         {count != null && (
-          <Text className="font-brand text-base text-hoard-gold">{count}</Text>
+          <Text style={tabular} className="text-hoard-gold text-body-lg">{count}</Text>
         )}
       </View>
       {/* Thin gold accent rule under the section title — gives the page

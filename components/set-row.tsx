@@ -8,7 +8,7 @@ import { setTypeLabel, type SetDto } from "@/lib/queries/sets";
 import { palette } from "@/lib/tokens";
 
 /** The height of a row, the design's strip-height. */
-export const SET_ROW_HEIGHT = 64;
+export const SET_ROW_HEIGHT = 56;
 
 /** "June 2024" from "2024-06-14". Read as a date, never shifted by the time zone. */
 export function releaseMonth(isoDate: string | undefined): string {
@@ -47,7 +47,7 @@ export function SetSymbol({ set, size }: { set: SetDto; size: number }) {
       className="items-center justify-center rounded border"
       style={{ minWidth: size, height: size, paddingHorizontal: 4, borderColor: palette.edge }}
     >
-      <Text className="text-xs font-semibold text-bone-dim">{set.code.toUpperCase()}</Text>
+      <Text className="text-bone-dim text-caption">{set.code.toUpperCase()}</Text>
     </View>
   );
 }
@@ -64,10 +64,10 @@ export function SetRow({ set, onPress }: { set: SetDto; onPress: () => void }) {
     >
       <SetSymbol set={set} size={28} />
       <View className="flex-1">
-        <Text className="text-base text-bone" numberOfLines={1}>
+        <Text className="text-bone text-body-lg" numberOfLines={1}>
           {set.name}
         </Text>
-        <Text className="text-xs text-bone-dim" numberOfLines={1}>
+        <Text className="text-bone-dim text-caption" numberOfLines={1}>
           {caption}
         </Text>
       </View>

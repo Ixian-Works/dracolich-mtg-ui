@@ -61,22 +61,16 @@ export function UnderConstruction({
         </View>
 
         <Text
-          className="text-center font-brand text-bone"
-          style={{
-            fontSize: 26,
-            fontWeight: "700",
-            ...(Platform.OS === "web"
-              ? ({ textShadow: `0 0 16px ${alpha(palette.soulfire, 0.4)}` } as object)
-              : {}),
-          }}
+          className="text-center text-bone text-title"
+          style={Platform.OS === "web" ? ({ textShadow: `0 0 16px ${alpha(palette.soulfire, 0.4)}` } as object) : undefined}
         >
           {title}
         </Text>
-        <Text className="mt-2 text-center text-sm uppercase tracking-wider text-hoard-gold">
+        <Text className="mt-2 text-center text-hoard-gold text-body">
           Under construction
         </Text>
 
-        <Text className="mt-4 text-center text-bone-dim">
+        <Text className="mt-4 text-center text-bone-dim text-body">
           {message ?? "This corner of Dracolich is still being built. Check back soon — it'll be here."}
         </Text>
 
@@ -86,13 +80,13 @@ export function UnderConstruction({
         >
           <Link href={"/" as any} asChild>
             <Pressable className="rounded-md bg-soulfire px-5 py-2.5 hover:bg-soulfire/90 active:bg-soulfire/80">
-              <Text className="font-semibold text-white">Back to home</Text>
+              <Text className="text-white text-label">Back to home</Text>
             </Pressable>
           </Link>
           {secondaryHref && secondaryLabel && (
             <Link href={secondaryHref as any} asChild>
               <Pressable className="rounded-md border border-hairline px-5 py-2.5 hover:bg-lair-700 active:bg-lair-700/80">
-                <Text className="text-bone">{secondaryLabel}</Text>
+                <Text className="text-bone text-body">{secondaryLabel}</Text>
               </Pressable>
             </Link>
           )}

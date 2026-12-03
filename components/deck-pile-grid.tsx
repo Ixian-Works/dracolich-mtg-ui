@@ -23,7 +23,7 @@ import Animated, {
 
 import { useHoverPreviewWithCleanup } from "@/components/hover-preview";
 import type { CardBoard, DeckCardDto, DeckDto } from "@/lib/queries/decks";
-import { palette, radii } from "@/lib/tokens";
+import { palette, radii, tabular } from "@/lib/tokens";
 
 // Standard MTG card aspect (63mm × 88mm).
 const CARD_ASPECT = 63 / 88;
@@ -172,8 +172,8 @@ function CommanderHero({
         className="mb-4 flex-row items-baseline"
         style={{ gap: 10 }}
       >
-        <Text className="font-brand text-3xl text-bone">Commander</Text>
-        <Text className="font-brand text-xl text-hoard-gold">{cards.length}</Text>
+        <Text className="text-bone text-heading">Commander</Text>
+        <Text style={tabular} className="text-hoard-gold text-body-lg">{cards.length}</Text>
       </View>
       <View
         style={{ height: 2, width: 48, backgroundColor: palette.hoardGold, borderRadius: radii.full, marginBottom: 16 }}
@@ -274,7 +274,7 @@ function CommanderCard({
         ) : (
           <View className="flex-1 items-center justify-center p-4">
             <Text
-              className="text-center font-brand text-lg text-bone"
+              className="text-center text-bone text-label"
               numberOfLines={3}
             >
               {card.name}
@@ -319,8 +319,8 @@ function PileSection({
         className="mb-5"
       >
         <View className="flex-row items-baseline" style={{ gap: 10 }}>
-          <Text className="font-brand text-3xl text-bone">{title}</Text>
-          <Text className="font-brand text-xl text-hoard-gold">{total}</Text>
+          <Text className="text-bone text-heading">{title}</Text>
+          <Text style={tabular} className="text-hoard-gold text-body-lg">{total}</Text>
         </View>
         <View
           className="mt-2"
@@ -441,12 +441,12 @@ function TypePile({
           style={{ gap: 8 }}
         >
           <Text
-            className="font-brand text-lg text-hoard-gold"
+            className="text-hoard-gold text-subheading"
             numberOfLines={1}
           >
             {pluralize(type, total)}
           </Text>
-          <Text className="text-xs text-bone-dim">{total}</Text>
+          <Text style={tabular} className="text-bone-dim text-caption">{total}</Text>
         </View>
 
         <Animated.View style={[{ position: "relative" }, containerHeightStyle]}>
@@ -556,7 +556,7 @@ function PileCard({
         ) : (
           <View className="flex-1 items-center justify-center p-2">
             <Text
-              className="text-center text-xs text-bone"
+              className="text-center text-bone text-caption"
               numberOfLines={2}
             >
               {card.name}

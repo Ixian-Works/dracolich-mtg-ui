@@ -38,46 +38,10 @@ import { FormField } from "@/components/form-field";
 import { PageContent } from "@/components/page-content";
 import { useSearchCards, type CardDto } from "@/lib/queries/cards";
 import { useCreateDeck, useImportDeck } from "@/lib/queries/decks";
-import { alpha, palette, radii } from "@/lib/tokens";
+import { OTHER_FORMATS, POPULAR_FORMATS, type FormatOption } from "@/lib/formats";
+import { alpha, inputType, palette, radii } from "@/lib/tokens";
 
 // ---------- Format options ----------
-//
-// Popular formats shown first; the rest hide behind a "More formats"
-// toggle so the picker doesn't dump 23 options on the user up front.
-
-interface FormatOption {
-  code: string;
-  label: string;
-}
-
-const POPULAR_FORMATS: FormatOption[] = [
-  { code: "COMMANDER", label: "Commander" },
-  { code: "STANDARD", label: "Standard" },
-  { code: "MODERN", label: "Modern" },
-  { code: "PAUPER", label: "Pauper" },
-  { code: "LEGACY", label: "Legacy" },
-];
-
-const OTHER_FORMATS: FormatOption[] = [
-  { code: "PIONEER", label: "Pioneer" },
-  { code: "VINTAGE", label: "Vintage" },
-  { code: "BRAWL", label: "Brawl" },
-  { code: "STANDARD_BRAWL", label: "Standard Brawl" },
-  { code: "HISTORIC_BRAWL", label: "Historic Brawl" },
-  { code: "PAUPER_COMMANDER", label: "Pauper Commander" },
-  { code: "HISTORIC", label: "Historic" },
-  { code: "ALCHEMY", label: "Alchemy" },
-  { code: "EXPLORER", label: "Explorer" },
-  { code: "TIMELESS", label: "Timeless" },
-  { code: "PENNY", label: "Penny" },
-  { code: "GLADIATOR", label: "Gladiator" },
-  { code: "OATHBREAKER", label: "Oathbreaker" },
-  { code: "DUEL", label: "Duel Commander" },
-  { code: "OLDSCHOOL", label: "Old School" },
-  { code: "PREMODERN", label: "Premodern" },
-  { code: "FUTURE", label: "Future Standard" },
-  { code: "PRE_DH", label: "Pre-DH" },
-];
 
 // Formats that need a commander/face card.
 const COMMANDER_FORMATS = new Set([
@@ -200,11 +164,11 @@ export default function NewDeckScreen() {
             onPress={() => router.back()}
             className="mb-3 self-start rounded-md px-2 py-1 hover:bg-lair-700 active:bg-lair-700"
           >
-            <Text className="text-sm text-hoard-gold">← Back</Text>
+            <Text className="text-hoard-gold text-body">← Back</Text>
           </Pressable>
 
-          <Text className="font-brand text-3xl text-hoard-gold">New deck</Text>
-          <Text className="mt-1 mb-6 text-bone-dim">
+          <Text className="text-hoard-gold text-title">New deck</Text>
+          <Text className="mt-1 mb-6 text-bone-dim text-body">
             Pick a format and give it a name. You can paste a decklist now
             or start empty and add cards later.
           </Text>
@@ -225,7 +189,7 @@ export default function NewDeckScreen() {
                   onPress={() => setShowMoreFormats((o) => !o)}
                   className="mt-3 self-start"
                 >
-                  <Text className="text-xs text-hoard-gold">
+                  <Text className="text-hoard-gold text-caption">
                     {showMoreFormats ? "Show fewer" : "More formats →"}
                   </Text>
                 </Pressable>
@@ -242,7 +206,7 @@ export default function NewDeckScreen() {
             )}
           />
           {errors.format && (
-            <Text className="mt-2 text-sm text-danger">
+            <Text className="mt-2 text-danger text-body">
               {errors.format.message}
             </Text>
           )}
@@ -291,17 +255,17 @@ export default function NewDeckScreen() {
             onPress={() => setShowImport((o) => !o)}
             className="mt-2 flex-row items-center rounded-md border border-hairline bg-lair-700 px-4 py-3 hover:bg-hairline/30 active:bg-hairline/30"
           >
-            <Text className="flex-1 text-bone">
+            <Text className="flex-1 text-bone text-body">
               Import an existing decklist
             </Text>
-            <Text className="text-xs text-hoard-gold">
+            <Text className="text-hoard-gold text-caption">
               {showImport ? "Hide" : "Show"}
             </Text>
           </Pressable>
 
           {showImport && (
             <View className="mt-3">
-              <Text className="mb-2 text-xs text-bone-dim">
+              <Text className="mb-2 text-bone-dim text-caption">
                 Paste a list in Moxfield / Scryfall format. Use{" "}
                 <Text className="text-bone">{"// Sideboard"}</Text> /{" "}
                 <Text className="text-bone">{"// Commander"}</Text>{" "}
@@ -319,16 +283,7 @@ export default function NewDeckScreen() {
                 numberOfLines={10}
                 autoCapitalize="none"
                 autoCorrect={false}
-                style={{
-                  minHeight: 200,
-                  textAlignVertical: "top",
-                  paddingTop: 12,
-                  fontFamily: Platform.select({
-                    web: "ui-monospace, SFMono-Regular, Menlo, monospace",
-                    default: "Courier",
-                  }),
-                  fontSize: 13,
-                }}
+                style={{ ...inputType, minHeight: 200, textAlignVertical: "top", paddingTop: 12 }}
                 error={errors.deckText?.message}
               />
             </View>
@@ -337,7 +292,7 @@ export default function NewDeckScreen() {
           {/* ---------- Submit ---------- */}
           {submitError && (
             <View className="mt-4 rounded-md bg-danger/20 p-3">
-              <Text className="text-sm text-danger">{submitError}</Text>
+              <Text className="text-danger text-body">{submitError}</Text>
             </View>
           )}
 
@@ -351,14 +306,14 @@ export default function NewDeckScreen() {
             {submitting ? (
               <ActivityIndicator color={palette.lair900} />
             ) : (
-              <Text className="font-semibold text-lair-900">
+              <Text className="text-lair-900 text-label">
                 {hasImportText ? "Import deck" : "Create deck"}
               </Text>
             )}
           </Pressable>
 
           {needsCommander && !commander && (
-            <Text className="mt-2 text-center text-xs text-bone-dim">
+            <Text className="mt-2 text-center text-bone-dim text-caption">
               Pick a commander above to enable creation.
             </Text>
           )}
@@ -404,13 +359,13 @@ function CommanderPicker({
           <CardTile card={selected} mode="carousel" width={88} />
           <View style={{ flex: 1 }}>
             <Text
-              className="font-semibold text-bone"
+              className="text-bone text-label"
               numberOfLines={1}
             >
               {selected.name}
             </Text>
             {selected.default_face?.full_type && (
-              <Text className="mt-0.5 text-xs text-bone-dim" numberOfLines={1}>
+              <Text className="mt-0.5 text-bone-dim text-caption" numberOfLines={1}>
                 {selected.default_face.full_type}
               </Text>
             )}
@@ -418,7 +373,7 @@ function CommanderPicker({
               onPress={onClear}
               className="mt-2 self-start rounded-md border border-hairline px-3 py-1 hover:bg-lair-700 active:bg-lair-700"
             >
-              <Text className="text-xs text-hoard-gold">Change</Text>
+              <Text className="text-hoard-gold text-caption">Change</Text>
             </Pressable>
           </View>
         </View>
@@ -430,7 +385,7 @@ function CommanderPicker({
   return (
     <View>
       <SectionHeader title="Commander" required />
-      <Text className="mb-3 text-xs text-bone-dim">
+      <Text className="mb-3 text-bone-dim text-caption">
         Pick a legendary creature (or any &quot;can be your commander&quot;
         card) to lead the deck.
       </Text>
@@ -453,10 +408,10 @@ function CommanderPicker({
           autoCorrect={false}
           returnKeyType="search"
           style={{
+            ...inputType,
             flex: 1,
             marginLeft: 10,
             color: palette.bone,
-            fontSize: 15,
             paddingVertical: 0,
             ...(Platform.OS === "web"
               ? ({ outlineStyle: "none" } as object)
@@ -478,7 +433,7 @@ function CommanderPicker({
 
       {!search.isLoading && query.length > 0 && cards.length === 0 && (
         <View className="mt-3 rounded-md border border-hairline bg-lair-700 p-3">
-          <Text className="text-sm text-bone-dim">No cards matched.</Text>
+          <Text className="text-bone-dim text-body">No cards matched.</Text>
         </View>
       )}
 
@@ -536,10 +491,10 @@ function SectionHeader({
 }) {
   return (
     <View className="mb-3 flex-row items-baseline" style={{ gap: 6 }}>
-      <Text className="text-xs uppercase tracking-wider text-bone-dim">
+      <Text className="uppercase tracking-wider text-bone-dim text-caption">
         {title}
       </Text>
-      {required && <Text className="text-xs text-danger">*</Text>}
+      {required && <Text className="text-danger text-caption">*</Text>}
     </View>
   );
 }

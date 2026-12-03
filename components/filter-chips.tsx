@@ -6,6 +6,7 @@
 // take the accent color; unselected get a subtle border/elevated bg.
 
 import { Pressable, ScrollView, Text, View } from "react-native";
+import { toggleState } from "@/lib/a11y";
 import { palette } from "@/lib/tokens";
 
 interface ChipProps {
@@ -20,6 +21,9 @@ export function Chip({ label, selected, onPress, swatchColor }: ChipProps) {
   return (
     <Pressable
       onPress={onPress}
+      accessibilityRole="button"
+      {...toggleState(selected)}
+      hitSlop={6}
       className={`flex-row items-center rounded-full border px-3 py-1.5 ${
         selected
           ? "border-hoard-gold bg-hoard-gold/20"
@@ -33,7 +37,7 @@ export function Chip({ label, selected, onPress, swatchColor }: ChipProps) {
         />
       )}
       <Text
-        className={`text-sm ${selected ? "text-hoard-gold" : "text-bone"}`}
+        className={`text-body ${selected ? "text-hoard-gold" : "text-bone"}`}
       >
         {label}
       </Text>

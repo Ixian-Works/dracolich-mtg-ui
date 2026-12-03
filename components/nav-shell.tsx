@@ -148,7 +148,7 @@ function useAccountMenuItems(): AccountMenuItem[] {
   if (user) {
     return [
       { label: "Profile", href: "/account" },
-      { label: "My decks", href: "/account/decks" },
+      { label: "My decks", href: "/decks?view=mine" },
       { label: "Favorites", href: "/account/favorites" },
       { label: "Settings", href: "/account/settings" },
       { label: "Sign out", action: confirmLogout, variant: "danger" },
@@ -188,7 +188,7 @@ function AccountMenuRow({
         onClose();
       }}
     >
-      <Text className={colorClass}>{item.label}</Text>
+      <Text className={`text-body ${colorClass}`}>{item.label}</Text>
     </Pressable>
   );
 }
@@ -301,7 +301,7 @@ function NavLink({ item, active }: { item: NavItem; active: boolean }) {
         style={{ gap: 8 }}
       >
         <Ionicons name={item.icon} size={16} color={iconColor} />
-        <Text className={labelColor}>{item.label}</Text>
+        <Text className={`text-body ${labelColor}`}>{item.label}</Text>
       </Pressable>
     </Link>
   );
@@ -345,7 +345,7 @@ function TopBarAccountMenu({
               end={{ x: 1, y: 1 }}
               style={{ position: "absolute", inset: 0 }}
             />
-            <Text className="font-bold text-white" style={{ fontSize: 14 }}>
+            <Text className="text-white text-label">
               {user.username.charAt(0).toUpperCase()}
             </Text>
           </View>
@@ -380,10 +380,10 @@ function TopBarAccountMenu({
         >
           {user && (
             <View className="border-b border-hairline px-4 py-3">
-              <Text className="text-xs uppercase tracking-wider text-bone-dim">
+              <Text className="uppercase tracking-wider text-bone-dim text-caption">
                 Signed in as
               </Text>
-              <Text className="mt-0.5 font-semibold text-bone">
+              <Text className="mt-0.5 text-bone text-label">
                 {user.username}
               </Text>
             </View>
@@ -526,7 +526,7 @@ function MobileDrawer({ onClose }: { onClose: () => void }) {
                 style={{ gap: 14 }}
               >
                 <Ionicons name={item.icon} size={20} color={palette.hoardGold} />
-                <Text className="text-xl text-bone">{item.label}</Text>
+                <Text className="text-bone text-body-lg">{item.label}</Text>
               </Pressable>
             </Link>
           ))}

@@ -97,7 +97,7 @@ export default function DeckDetailScreen() {
               onPress={() => router.back()}
               className="self-start rounded-md px-2 py-1 hover:bg-lair-700 active:bg-lair-700"
             >
-              <Text className="text-sm text-hoard-gold">← Back</Text>
+              <Text className="text-hoard-gold text-body">← Back</Text>
             </Pressable>
           </View>
 
@@ -109,8 +109,8 @@ export default function DeckDetailScreen() {
 
           {deckQuery.error && (
             <View className="rounded-md bg-danger/20 p-4">
-              <Text className="font-semibold text-danger">Failed to load deck</Text>
-              <Text className="mt-1 text-bone">
+              <Text className="text-danger text-label">Failed to load deck</Text>
+              <Text className="mt-1 text-bone text-body">
                 {(deckQuery.error as Error).message}
               </Text>
             </View>
@@ -142,7 +142,7 @@ export default function DeckDetailScreen() {
                 </View>
 
                 <View style={{ width: statsColumnWidth }}>
-                  <Text className="mb-3 font-brand text-base text-hoard-gold">
+                  <Text className="mb-3 text-hoard-gold text-subheading">
                     Stats
                   </Text>
                   {statsQuery.isLoading && (
@@ -152,7 +152,7 @@ export default function DeckDetailScreen() {
                   )}
                   {statsQuery.error && (
                     <View className="rounded-md bg-danger/20 p-3">
-                      <Text className="text-sm text-danger">
+                      <Text className="text-danger text-body">
                         Couldn&apos;t load stats:{" "}
                         {(statsQuery.error as Error).message}
                       </Text>

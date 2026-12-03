@@ -29,10 +29,8 @@ body {
     );
   background-attachment: fixed;
   color: theme("colors.bone");
-  /* Cinzel everywhere — matches the v0 design exploration. Loaded font
-     names from @expo-google-fonts/cinzel resolve first; serif is the
-     pre-load fallback so headings don't pop in. */
-  font-family: "Cinzel_400Regular", "Cinzel", serif;
+  /* The text face. Cinzel is only on titles, headings and the wordmark. */
+  font-family: "SourceSans3_400Regular", system-ui, sans-serif;
 }
 
 /* Web-only gesture hardening.

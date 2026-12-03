@@ -2,7 +2,7 @@
 // Mirrors the Spring DeckDto shape from the backend, with the field-name
 // translations Jackson applies (camelCase Java → snake_case JSON).
 
-import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import { useInfiniteQuery, useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 
 import { ApiError, api } from "../api";
 import { BOARD_IN_SENTENCE } from "../boards";
@@ -80,21 +80,65 @@ export function usePopularDecks({
   });
 }
 
-/**
- * Public decks sorted by audit.created_at DESC. Backed by GET /decks/latest.
- */
-export function useLatestDecks({
-  format,
-  page = 0,
-  size = 10,
-}: DeckListArgs = {}) {
-  return useQuery({
-    queryKey: ["decks", "latest", { format, page, size }],
-    queryFn: () =>
-      api.deckBuilder<PageRecord<DeckDto>>("/decks/latest", {
-        params: { format, page, size },
+export type BrowseSort = "popular" | "newest";
+
+export const DECK_PAGE_SIZE = 24;
+const MY_DECK_PAGE_SIZE = 50;
+
+const nextPage = (last: PageRecord<DeckDto>) => (last.last ? undefined : last.number + 1);
+
+/** Every player's public decks, a page at a time, by favorites or newest first. */
+export function useBrowseDecks({ sort, format, enabled }: { sort: BrowseSort; format?: string; enabled: boolean }) {
+  return useInfiniteQuery({
+    queryKey: ["decks", "browse", { sort, format }],
+    enabled,
+    initialPageParam: 0,
+    queryFn: ({ pageParam }) =>
+      api.deckBuilder<PageRecord<DeckDto>>(sort === "newest" ? "/decks/latest" : "/decks/popular", {
+        params: { format, page: pageParam, size: DECK_PAGE_SIZE },
       }),
+    getNextPageParam: nextPage,
   });
+}
+
+/** The signed-in player's own decks, a page at a time, most recently changed first. */
+export function useMyDeckPages({ format, enabled = true }: { format?: string; enabled?: boolean } = {}) {
+  const { user } = useAuth();
+  return useInfiniteQuery({
+    queryKey: ["decks", "mine", user?.userId, "pages", { format }],
+    enabled: !!user && enabled,
+    initialPageParam: 0,
+    queryFn: ({ pageParam }) =>
+      api.deckBuilder<PageRecord<DeckDto>>("/decks/", {
+        params: { format, page: pageParam, size: MY_DECK_PAGE_SIZE },
+      }),
+    getNextPageParam: nextPage,
+  });
+}
+
+/**
+ * Applies `change` to every page of decks in a cached value, whether it holds
+ * one page or a list of them. Anything else comes back as it was.
+ */
+export function mapDeckPages(
+  value: unknown,
+  change: (page: PageRecord<DeckDto>) => PageRecord<DeckDto>
+): unknown {
+  if (!value || typeof value !== "object") return value;
+  if ("content" in value && Array.isArray(value.content)) return change(value as PageRecord<DeckDto>);
+  if ("pages" in value && Array.isArray(value.pages)) return { ...value, pages: value.pages.map(change) };
+  return value;
+}
+
+/** Whether a cached value is this deck, or a list that holds it. */
+export function holdsDeck(value: unknown, deckId: string): boolean {
+  if (value && typeof value === "object" && "id" in value) return value.id === deckId;
+  let found = false;
+  mapDeckPages(value, (page) => {
+    found ||= page.content.some((deck) => deck.id === deckId);
+    return page;
+  });
+  return found;
 }
 
 interface MyDecksArgs {
@@ -280,7 +324,7 @@ export function useDeckOrigin(copiedFromId: string | undefined) {
  *
  * Optimistic: strips the deleted deck from every cached `PageRecord`
  * (any query whose data has a `content` array of DeckDto-shaped items)
- * BEFORE the network call returns. The user navigates to /account/decks
+ * BEFORE the network call returns. The user navigates to their decks
  * after the mutation and immediately sees the list without the deleted
  * deck — no flash of stale data while the refetch lands.
  *
@@ -306,22 +350,15 @@ export function useDeleteDeck() {
       // structurally so we don't have to enumerate every consumer
       // (popular / latest / mine / favorites all share PageRecord<DeckDto>).
       snapshots.forEach(([key, value]) => {
-        if (
-          value &&
-          typeof value === "object" &&
-          "content" in (value as object) &&
-          Array.isArray((value as { content: unknown }).content)
-        ) {
-          const page = value as PageRecord<DeckDto>;
-          const filtered = (page.content ?? []).filter((d) => d.id !== deckId);
-          if (filtered.length === page.content.length) return; // not in this page
-          qc.setQueryData(key, {
-            ...page,
-            content: filtered,
-            totalElements: Math.max(0, (page.totalElements ?? 0) - 1),
-            empty: filtered.length === 0,
-          });
-        }
+        if (!holdsDeck(value, deckId)) return;
+        qc.setQueryData(
+          key,
+          mapDeckPages(value, (page) => {
+            const content = page.content.filter((d) => d.id !== deckId);
+            // Every page of a list carries the same total.
+            return { ...page, content, totalElements: Math.max(0, page.totalElements - 1), empty: content.length === 0 };
+          })
+        );
       });
 
       // The by-id entry is meaningless after delete.

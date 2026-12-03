@@ -40,12 +40,7 @@ function ManaSymbol({ symbol, size }: { symbol: string; size: number }) {
   if (!data?.svg_uri) {
     // Loading or error → keep the raw token so the cost stays readable
     return (
-      <Text
-        className="text-bone-dim"
-        style={{ fontSize: size, lineHeight: size * 1.2 }}
-      >
-        {symbol}
-      </Text>
+      <Text className="text-bone-dim text-caption">{symbol}</Text>
     );
   }
 

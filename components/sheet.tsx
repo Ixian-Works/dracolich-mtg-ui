@@ -67,7 +67,7 @@ export function Sheet({
               }
         }
       >
-        <Text accessibilityRole="header" className="mb-4 text-bone" style={{ fontSize: 20, fontWeight: "700" }}>
+        <Text accessibilityRole="header" className="mb-4 text-bone text-subheading">
           {title}
         </Text>
         {children}

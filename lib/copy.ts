@@ -8,6 +8,7 @@
 export const SIGN_IN_REASONS = {
   favorites: "Sign in to keep favorites.",
   copy: "Sign in to copy this deck.",
+  decks: "Sign in to keep your decks here.",
 } as const;
 
 export type SignInReason = keyof typeof SIGN_IN_REASONS;
@@ -79,3 +80,21 @@ export const EXPORT_SHEET = {
   copyFailed: "Couldn't copy. Select the text above instead.",
   close: "Close",
 } as const;
+
+export const DECKS = {
+  title: "Decks",
+  newDeck: "New deck",
+  mine: "My decks",
+  browse: "Browse",
+  start: "Start a deck",
+  browseDecks: "Browse decks",
+  signIn: "Sign in",
+  retry: "Retry",
+  mineEmpty: "Your hoard is empty. Build your first deck.",
+  mineFailed: "Your decks didn't load. Check your connection and try again.",
+  browseFailed: "The decks didn't load. Check your connection and try again.",
+  moreFailed: "The next decks didn't load.",
+} as const;
+
+/** "1 deck", "24 decks". */
+export const deckCount = (count: number) => `${count.toLocaleString()} ${count === 1 ? "deck" : "decks"}`;

@@ -24,7 +24,7 @@ import { deckLink } from "@/lib/deck-link";
 import { showFeedback } from "@/lib/feedback";
 import { useCopyDeck, type DeckDto } from "@/lib/queries/decks";
 import { useIsFavorite, useToggleFavorite } from "@/lib/queries/favorites";
-import { palette } from "@/lib/tokens";
+import { palette, tabular } from "@/lib/tokens";
 
 
 const WIDE_BREAKPOINT = 768;
@@ -158,7 +158,7 @@ export function DeckActions({ deck }: { deck: DeckDto }) {
           ) : (
             <View key={action.key} style={{ maxWidth: 220 }}>
               <SecondaryButton label={action.label} onPress={action.onPress} disabled={action.disabled} />
-              {action.reason && <Text className="mt-1 text-xs text-bone-dim">{action.reason}</Text>}
+              {action.reason && <Text className="mt-1 text-bone-dim text-caption">{action.reason}</Text>}
             </View>
           )
         )}
@@ -187,8 +187,8 @@ export function DeckActions({ deck }: { deck: DeckDto }) {
             className="border-b border-hairline py-3 hover:bg-lair-700 active:bg-lair-700"
             style={{ minHeight: 56, opacity: action.disabled ? 0.6 : 1 }}
           >
-            <Text className="text-base text-bone">{action.label}</Text>
-            <Text className="mt-1 text-sm text-bone-dim">{action.reason ?? action.line}</Text>
+            <Text className="text-bone text-body-lg">{action.label}</Text>
+            <Text className="mt-1 text-bone-dim text-body">{action.reason ?? action.line}</Text>
           </Pressable>
         ))}
       </Sheet>
@@ -208,7 +208,7 @@ function FavoriteCount({ deck }: { deck: DeckDto }) {
       accessibilityLabel={`${count.toLocaleString()} ${count === 1 ? "favorite" : "favorites"}`}
     >
       <Ionicons name="star-outline" size={16} color={palette.boneDim} />
-      <Text className="text-sm text-bone-dim">{count.toLocaleString()}</Text>
+      <Text style={tabular} className="text-bone-dim text-body">{count.toLocaleString()}</Text>
     </View>
   );
 }
