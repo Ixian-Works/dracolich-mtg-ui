@@ -6,6 +6,7 @@ import type { ReactElement, ReactNode } from 'react';
 import {
   CardStrip,
   CardStripPlaceholder,
+  measureNow,
   PEEK_REST_MS,
   PULSE_MIN_OPACITY,
   PULSE_PERIOD_MS,
@@ -284,5 +285,26 @@ describe('CardStripPlaceholder', () => {
     render(<CardStripPlaceholder />);
     fireEvent(screen.getByTestId('card-strip-placeholder'), 'layout', layout(311));
     expect(screen.queryByTestId('strip-art-empty')).toBeNull();
+  });
+});
+
+describe('measureNow', () => {
+  test('reads a web node\'s width before paint', () => {
+    const onWidth = jest.fn();
+    measureNow({ getBoundingClientRect: () => ({ width: 302 }) }, onWidth);
+    expect(onWidth).toHaveBeenCalledWith(302);
+  });
+
+  test('reads a native node\'s width through measure', () => {
+    const onWidth = jest.fn();
+    measureNow({ measure: (callback) => callback(0, 0, 311) }, onWidth);
+    expect(onWidth).toHaveBeenCalledWith(311);
+  });
+
+  test('ignores a node not laid out yet', () => {
+    const onWidth = jest.fn();
+    measureNow({ getBoundingClientRect: () => ({ width: 0 }) }, onWidth);
+    measureNow(null, onWidth);
+    expect(onWidth).not.toHaveBeenCalled();
   });
 });
