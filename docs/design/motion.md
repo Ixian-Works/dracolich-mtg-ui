@@ -76,7 +76,7 @@ This is the carousel's new job: moving between cards inside card detail. See the
 - **Horizontal rows** of deck boxes snap to the start of a box and stop quickly.
 - **The deck bar** appears with `quick` once the deck's header has scrolled away, and leaves the same way.
 - **Group headers** stick while their group is on screen. A header is 40 points on its list's own surface, opaque (`lair-900` on a page, `lair-800` in the tray and the rail), with a `hairline` rule under it only while stuck (D105).
-- Tapping the current tab scrolls its list to the top.
+- Tapping the current tab glides its list to the top, with the platform's own smooth scroll: no duration and no token of ours. With less motion asked for, the list is at the top at once (D172).
 
 ## Stacks
 
@@ -131,6 +131,7 @@ When the system asks for less motion:
 | Tilt, hover lift, press scale | Nothing moves. The surface colour still changes. |
 | Sheets and the tray | They still follow the finger, and settle without a spring |
 | Pulsing placeholders | Still |
+| The glide to the top of a list | The list is at the top at once |
 
 Haptics are not motion and stay on.
 
