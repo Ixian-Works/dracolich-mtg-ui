@@ -24,6 +24,7 @@ import Animated, {
 } from "react-native-reanimated";
 
 import { CardDetailContent } from "@/components/card-detail-content";
+import { setSidePanel } from "@/lib/side-panel";
 import { palette } from "@/lib/tokens";
 
 interface CardDetailPanelProps {
@@ -68,6 +69,13 @@ export function CardDetailPanel({
       );
     }
   }, [cardId, open]);
+
+  // The app's toast centres on what the panel leaves and moves with it (D170).
+  const isOpen = cardId !== null;
+  useEffect(() => {
+    setSidePanel({ width, open: isOpen, progress: open });
+  }, [width, isOpen, open]);
+  useEffect(() => () => setSidePanel(null), []);
 
   // translateX = (1 - open) * width — off-screen right when closed.
   const animatedStyle = useAnimatedStyle(() => ({
