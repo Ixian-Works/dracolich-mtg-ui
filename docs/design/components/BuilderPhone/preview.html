@@ -1,0 +1,122 @@
+<!-- @dsCard group="Screens" height=720 subtitle="The phone builder at 360 by 640: the tray closed, half open and fully open" -->
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Builder on a phone</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Source+Sans+3:wght@400;600&display=swap">
+<style>
+  body { margin: 0; padding: 24px; background: var(--lair-900, #0C0A14); color: var(--bone, #ECE9DF); font-family: var(--font-text, "Source Sans 3", system-ui, sans-serif); font-size: 14px; line-height: 20px; display: flex; flex-wrap: wrap; gap: 24px; }
+  body.one { padding: 0; }
+  .phone { position: relative; overflow: hidden; background: var(--lair-900, #0C0A14); outline: 1px solid var(--hairline, #2D2540); display: flex; flex-direction: column; }
+  .safe-top { flex: 0 0 auto; }
+  .head { flex: 0 0 48px; display: flex; align-items: center; padding: 0 12px 0 24px; }
+  .head .name { flex: 1 1 auto; min-width: 0; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .head .done { min-width: 44px; height: 44px; padding: 0 12px; border: 0; background: none; color: var(--soulfire, #9B6BF2); font: inherit; font-weight: 600; }
+  .search { flex: 0 0 44px; margin: 0 24px; box-sizing: border-box; display: flex; align-items: center; padding: 0 12px; border-radius: 8px; background: var(--lair-700, #1D182B); border: 1px solid var(--edge, #6F6490); color: var(--bone-faint, #8F8B81); }
+  .filters { flex: 0 0 44px; margin: 4px 12px; display: flex; align-items: center; overflow: hidden; }
+  .tog { flex: 0 0 44px; height: 44px; display: flex; align-items: center; justify-content: center; }
+  .tog i { width: 20px; height: 20px; border-radius: 9999px; }
+  .row2 { flex: 0 0 44px; margin: 0 12px 4px 24px; display: flex; align-items: center; gap: 8px; font-weight: 600; white-space: nowrap; }
+  .row2 .sw { width: 36px; height: 20px; border-radius: 9999px; background: var(--soulfire-deep, #6D3FD1); position: relative; }
+  .row2 .sw::after { content: ""; position: absolute; right: 2px; top: 2px; width: 16px; height: 16px; border-radius: 9999px; background: var(--bone, #ECE9DF); }
+  .row2 .mode { margin-left: auto; width: 44px; height: 44px; display: flex; align-items: center; justify-content: center; color: var(--bone-dim, #A39F93); }
+  .head .hnum { flex: 0 0 auto; margin-left: 12px; font-variant-numeric: tabular-nums; color: var(--bone-dim, #A39F93); }
+  .grid { flex: 1 1 auto; min-height: 0; overflow: hidden; padding: 0 24px; display: grid; grid-template-columns: repeat(3, 1fr); gap: var(--space-4, 16px); align-content: start; }
+  .face { position: relative; aspect-ratio: 63 / 88; border-radius: 4.75% / 3.4%; border: 1px solid var(--hairline, #2D2540); box-sizing: border-box; }
+  .scrim { position: absolute; inset: 0; background: rgb(6, 5, 12); pointer-events: none; }
+  .tray { position: absolute; left: 0; right: 0; bottom: 0; display: flex; flex-direction: column; background: var(--lair-800, #14111E); border-radius: 12px 12px 0 0; border-top: 1px solid var(--hairline, #2D2540); box-sizing: border-box; }
+  .peek { flex: 0 0 72px; box-sizing: border-box; display: flex; align-items: center; gap: 12px; padding: 12px 16px 0; position: relative; }
+  .tray.open .peek { flex-basis: 56px; padding: 12px 16px 0; background: var(--lair-600, #261F38); border-radius: 12px 12px 0 0; }
+  .peek .tabs { flex: 1 1 auto; border: 0; padding: 0; height: 44px; }
+  .narrow .strip .art { display: none; }
+  .grab { position: absolute; left: 50%; top: 8px; width: 36px; height: 4px; margin-left: -18px; border-radius: 9999px; background: var(--bone-dim, #A39F93); }
+  .num { flex: 0 0 auto; font-weight: 600; font-variant-numeric: tabular-nums; }
+  .pill { flex: 0 0 auto; display: inline-flex; align-items: center; height: 24px; padding: 0 10px; border-radius: 9999px; border: 1px solid var(--success, #5FB98A); color: var(--success, #5FB98A); font-size: 12px; font-weight: 600; }
+  .last { flex: 1 1 auto; min-width: 0; text-align: right; color: var(--bone-dim, #A39F93); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .body { flex: 1 1 auto; min-height: 0; display: flex; flex-direction: column; padding: 0 8px; }
+  .tabs { flex: 0 0 44px; display: flex; align-items: center; gap: 16px; padding: 0 8px; border-bottom: 1px solid var(--hairline, #2D2540); font-weight: 600; color: var(--bone-dim, #A39F93); }
+  .tabs .on { color: var(--bone, #ECE9DF); box-shadow: 0 2px 0 var(--soulfire, #9B6BF2); height: 44px; line-height: 44px; }
+  .boards { flex: 0 0 36px; margin: 8px 0 4px; display: flex; border: 1px solid var(--edge, #6F6490); border-radius: 8px; overflow: hidden; }
+  .boards span { flex: 1 1 0; display: flex; align-items: center; justify-content: center; gap: 6px; font-weight: 600; color: var(--bone-dim, #A39F93); white-space: nowrap; }
+  .boards span + span { border-left: 1px solid var(--edge, #6F6490); }
+  .boards b { font-weight: 400; font-size: 12px; font-variant-numeric: tabular-nums; }
+  .boards .on { background: var(--lair-600, #261F38); color: var(--bone, #ECE9DF); box-shadow: inset 0 -2px 0 var(--soulfire, #9B6BF2); }
+  .cmd { flex: 0 0 auto; display: flex; flex-direction: column; gap: 8px; margin-top: 8px; }
+  .cmd .strip .crown { flex: 0 0 12px; display: flex; justify-content: center; color: var(--bone-dim, #A39F93); }
+  .cmd .strip .menu { flex: 0 0 44px; height: 44px; display: flex; align-items: center; justify-content: center; color: var(--bone-dim, #A39F93); font-size: 20px; }
+  .cmd .empty { flex: 0 0 56px; box-sizing: border-box; display: flex; align-items: center; justify-content: center; gap: 8px; border: 1px dashed var(--edge, #6F6490); border-radius: 8px; font-weight: 600; }
+  .adding { flex: 0 0 36px; margin: 0 24px 8px; display: flex; align-items: center; gap: 8px; padding: 0 4px 0 12px; border-radius: 8px; background: var(--lair-700, #1D182B); border: 1px solid var(--edge, #6F6490); font-weight: 600; }
+  .adding button { margin-left: auto; min-width: 44px; height: 44px; border: 0; background: none; color: var(--soulfire, #9B6BF2); font: inherit; font-weight: 600; }
+  .peek .snum { flex: 0 0 auto; font-size: 12px; color: var(--bone-dim, #A39F93); font-variant-numeric: tabular-nums; }
+  .list { flex: 1 1 auto; min-height: 0; overflow: hidden; display: flex; flex-direction: column; gap: 8px; }
+  .gh { flex: 0 0 40px; display: flex; align-items: center; gap: 8px; padding: 0 8px; font-weight: 600; }
+  .gh span { font-weight: 400; font-size: 12px; color: var(--bone-dim, #A39F93); font-variant-numeric: tabular-nums; }
+  .strip { flex: 0 0 56px; display: flex; align-items: center; gap: 12px; padding-left: 8px; border-radius: 8px; background: var(--lair-700, #1D182B); }
+  .count { flex: 0 0 12px; text-align: center; font-weight: 600; font-variant-numeric: tabular-nums; }
+  .art { flex: 0 0 72px; height: 40px; border-radius: 4px; }
+  .words { flex: 1 1 auto; min-width: 0; }
+  .words .n { font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .words .t { font-size: 12px; line-height: 16px; color: var(--bone-dim, #A39F93); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .step { flex: 0 0 88px; display: flex; }
+  .step b { width: 44px; height: 44px; text-align: center; line-height: 44px; font-size: 20px; font-weight: 400; color: var(--bone-dim, #A39F93); }
+  .toast { position: absolute; left: 16px; right: 16px; box-sizing: border-box; display: flex; align-items: center; gap: 8px; min-height: 52px; padding: 4px 4px 4px 16px; border-radius: 12px; background: var(--lair-700, #1D182B); border: 1px solid var(--edge, #6F6490); box-shadow: 0 8px 24px rgba(0,0,0,.5); }
+  .toast .msg { flex: 1 1 auto; min-width: 0; padding: 4px 0; }
+  .toast .undo { flex: 0 0 auto; min-width: 44px; height: 44px; padding: 0 12px; border: 0; background: none; color: var(--soulfire, #9B6BF2); font: inherit; font-weight: 600; }
+  .kb { position: absolute; left: 0; right: 0; bottom: 0; background: #2A2833; display: flex; align-items: center; justify-content: center; color: var(--bone-dim, #A39F93); font-size: 12px; }
+  figure { margin: 0; } figcaption { font-size: 12px; line-height: 16px; color: var(--bone-dim, #A39F93); margin-bottom: 8px; }
+</style>
+</head>
+<body>
+<script>
+  // One phone per call. state: closed, half or full. top and bottom are the safe areas. kb is the keyboard's height.
+  const arts = ['#24364F', '#4A2A26', '#2C4A33', '#3A2F4F', '#4F4526', '#2A3F45'];
+  const deck = [['Creatures', 16, [['4', 'Delver of Secrets', 'Creature · Human Wizard'], ['4', 'Dragon\'s Rage Channeler', 'Creature · Human Shaman'], ['4', 'Ledger Shredder', 'Creature · Bird Advisor'], ['2', 'Brazen Borrower', 'Creature · Faerie Rogue'], ['2', 'Murktide Regent', 'Creature · Dragon']]], ['Instants', 14, [['4', 'Lightning Bolt', 'Instant'], ['4', 'Counterspell', 'Instant'], ['3', 'Consider', 'Instant'], ['3', 'Unholy Heat', 'Instant']]], ['Lands', 11, [['4', 'Steam Vents', 'Land · Island Mountain'], ['4', 'Spirebluff Canal', 'Land'], ['3', 'Island', 'Basic Land · Island']]]];
+  const texts = ['Lightning Bolt added to your deck.', '4 Lightning Bolt added to your deck. Modern decks take up to 4 copies of a card.', 'Asmoranomardicadaistinaculdacar removed from your sideboard.'];
+  function commanders(n) { // 0 for a format without commanders, e for the empty row
+    if (!n || n === '0') return '';
+    const crown = '<span class="crown" aria-hidden="true"><svg width="12" height="12" viewBox="0 0 12 12" fill="currentColor"><path d="M1 3.500 3.500 6 6 2l2.500 4L11 3.500 10 10H2z"/></svg></span>';
+    const rows = [['Atraxa, Praetors\' Voice', 'Legendary Creature'], ['Tymna the Weaver', 'Legendary Creature']];
+    if (n === 'e') return '<div class="cmd" role="group" aria-label="Commander"><div class="empty">+ Choose a commander</div></div>';
+    return '<div class="cmd" role="group" aria-label="Commander">' + rows.slice(0, +n).map(([name, type], i) => '<div class="strip">' + crown + '<div class="art" style="background:' + ['#3A2F4F', '#4F4526'][i] + '"></div><div class="words"><div class="n">' + name + '</div><div class="t">' + type + '</div></div><span class="menu" title="More">⋯</span></div>').join('') + '</div>';
+  }
+  function phone(W, H, state, o = {}) {
+    const top = o.top ?? 24, bottom = o.bottom ?? 0, kb = o.kb ?? 0;
+    const p = document.createElement('div'); p.className = 'phone'; p.style.width = W + 'px'; p.style.height = H + 'px';
+    const colours = ['#F8F6E8', '#5C9EE5', '#2D2A30;box-shadow:inset 0 0 0 1.5px #8E8798', '#D34E40', '#5BA66B'];
+    p.innerHTML = '<div class="safe-top" style="height:' + top + 'px"></div><div class="head"><span class="name">Izzet Tempo</span>' + (kb && !o.kbtray ? '<span class="hnum">41 / 60</span>' : '') + '<button class="done">Done</button></div><div class="search">Search cards</div><div class="filters">' + colours.map((c) => '<span class="tog"><i style="background:' + c + '"></i></span>').join('') + '</div><div class="row2"><span class="lbl">Legal in this deck</span><i class="sw"></i><span class="mode" title="Show as a list"><svg width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M3 5h14M3 10h14M3 15h14"/></svg></span></div>' + (o.side ? '<div class="adding" role="status">Adding to Sideboard<button>Back to Deck</button></div>' : '') + '<div class="grid">' + Array.from({ length: 18 }, (_, i) => '<div class="face" style="background:' + arts[i % 6] + '"></div>').join('') + '</div>';
+    const searchBottom = top + 48 + 44;
+    // The stops: closed is tray-peek above the safe area, half puts the tray's top at half the screen, full puts it 8 points under the search field.
+    const trayH = kb ? 72 : state === 'closed' ? 72 + bottom : state === 'half' ? Math.round(H / 2) : H - searchBottom - 8;
+    const fullH = H - searchBottom - 8, closedH = 72 + bottom;
+    if (!kb || o.kbtray) {
+      const scrim = document.createElement('div'); scrim.className = 'scrim'; scrim.style.opacity = (0.64 * (trayH - closedH) / (fullH - closedH)).toFixed(2); p.append(scrim);
+      const t = document.createElement('div'); t.className = 'tray' + (state === 'closed' ? '' : ' open'); t.style.height = trayH + 'px';
+      if (W - 16 < 312) t.classList.add('narrow'); // a strip narrower than 312 has no art window
+      t.innerHTML = (state === 'closed' ? '<div class="peek"><i class="grab"></i><span class="num">41 / 60</span><span class="pill">Legal</span>' + (o.side ? '<span class="snum">Sideboard 15</span>' : '') + '<span class="last">' + (o.last ?? 'Lightning Bolt') + '</span></div>' : '<div class="peek"><i class="grab"></i><div class="tabs"><span class="on">Cards</span><span>Counsel</span></div><span class="num">41 / 60</span><span class="pill">Legal</span></div>') + (state === 'closed' ? '' : '<div class="body" style="padding-bottom:' + bottom + 'px">' + commanders(o.cmd) + '<div class="boards"><span class="on">Deck <b>41</b></span><span>Sideboard <b>15</b></span><span>Maybe <b>4</b></span></div><div class="list">' + deck.map(([g, n, rows]) => '<div class="gh">' + g + ' <span>' + n + '</span></div>' + rows.map(([c, name, type], i) => '<div class="strip"><span class="count">' + c + '</span><div class="art" style="background:' + arts[(i + g.length) % 6] + '"></div><div class="words"><div class="n">' + name + '</div><div class="t">' + type + '</div></div><div class="step"><b>−</b><b>+</b></div></div>').join('')).join('') + '</div></div>');
+      if (kb) t.style.bottom = kb + 'px';
+      p.append(t);
+    }
+    if (kb) { const k = document.createElement('div'); k.className = 'kb'; k.style.height = kb + 'px'; k.textContent = 'keyboard'; p.append(k); }
+    if (o.toast !== undefined) {
+      const x = document.createElement('div'); x.className = 'toast'; x.setAttribute('role', 'status');
+      // Above the closed tray, or above the keyboard; inside an open tray, at its bottom.
+      x.style.bottom = (kb ? kb + 8 + (o.kbtray ? 72 : 0) : state === 'closed' ? closedH + 8 : bottom + 8) + 'px';
+      x.innerHTML = '<span class="msg">' + texts[o.toast] + '</span><button class="undo">Undo</button>'; p.append(x);
+    }
+    return p;
+  }
+  const m = location.hash.match(/(\d+)x(\d+)&(closed|half|full)/);
+  if (m) {
+    document.body.className = 'one';
+    const g = (k, d) => +(location.hash.match(new RegExp(k + '=(\\d+)')) || [0, d])[1];
+    const t = location.hash.match(/t=(\d)/);
+    document.body.append(phone(+m[1], +m[2], m[3], { top: g('top', 24), bottom: g('bottom', 0), kb: g('kb', 0), kbtray: location.hash.includes('kbtray'), cmd: (location.hash.match(/cmd=(\w)/) || [0, '0'])[1], side: location.hash.includes('side'), toast: t ? +t[1] : undefined }));
+  } else {
+    for (const [s, cap, o] of [['closed', 'Closed, with a toast', { toast: 0 }], ['half', 'Half', {}], ['full', 'Full', {}]]) {
+      const f = document.createElement('figure'); f.innerHTML = '<figcaption>' + cap + '</figcaption>'; f.append(phone(360, 640, s, o)); document.body.append(f);
+    }
+  }
+</script>
+</body>
+</html>

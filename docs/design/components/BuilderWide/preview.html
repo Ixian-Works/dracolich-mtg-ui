@@ -1,0 +1,136 @@
+<!-- @dsCard group="Screens" height=560 subtitle="The wide builder at 1024 by 720: results, the deck rail, the pinned preview and where the toast sits" -->
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Builder on a wide screen</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Source+Sans+3:wght@400;600&display=swap">
+<style>
+  html, body { margin: 0; background: var(--lair-900, #0C0A14); overflow: hidden; }
+  body { color: var(--bone, #ECE9DF); font-family: var(--font-text, "Source Sans 3", system-ui, sans-serif); font-size: 14px; line-height: 20px; }
+  #stage { position: relative; transform-origin: 0 0; background: var(--lair-900, #0C0A14); overflow: hidden; display: flex; flex-direction: column; }
+  .inner { box-sizing: border-box; width: 100%; max-width: 1280px; margin: 0 auto; padding: 0 var(--space-6, 24px); }
+  .topbar { flex: 0 0 56px; background: var(--lair-800, #14111E); border-bottom: 1px solid var(--hairline, #2D2540); }
+  .topbar .inner { height: 56px; display: flex; align-items: center; gap: 24px; color: var(--bone-dim, #A39F93); font-weight: 600; }
+  .topbar b { color: var(--bone, #ECE9DF); }
+  .deckbar { flex: 0 0 56px; }
+  .deckbar .inner { height: 56px; display: flex; align-items: center; gap: 16px; }
+  .deckbar .name { font-weight: 600; flex: 1 1 auto; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .deckbar .num { font-variant-numeric: tabular-nums; color: var(--bone-dim, #A39F93); }
+  .pill { display: inline-flex; align-items: center; gap: 4px; height: 24px; padding: 0 10px; border-radius: 9999px; border: 1px solid var(--success, #5FB98A); color: var(--success, #5FB98A); font-size: 12px; font-weight: 600; }
+  .curve { display: flex; align-items: flex-end; gap: 2px; height: 24px; }
+  .curve i { width: 8px; background: var(--bone-dim, #A39F93); border-radius: 1px; }
+  .done { height: 36px; padding: 0 16px; border: 0; border-radius: 8px; background: var(--soulfire-deep, #6D3FD1); color: var(--bone, #ECE9DF); font: inherit; font-weight: 600; }
+  .main { flex: 1 1 auto; min-height: 0; }
+  .main .inner { height: 100%; display: flex; gap: var(--space-6, 24px); padding-bottom: var(--space-6, 24px); }
+  #pane { position: relative; flex: 1 1 auto; min-width: 0; display: flex; flex-direction: column; gap: var(--space-3, 12px); }
+  .search { flex: 0 0 44px; box-sizing: border-box; display: flex; align-items: center; padding: 0 12px; border-radius: 8px; background: var(--lair-700, #1D182B); border: 1px solid var(--edge, #6F6490); color: var(--bone-faint, #8F8B81); }
+  .filters { flex: 0 0 auto; display: flex; flex-wrap: wrap; align-items: center; }
+  .tog { width: 44px; height: 44px; display: flex; align-items: center; justify-content: center; }
+  .tog i { width: 20px; height: 20px; border-radius: 9999px; }
+  .switch { margin-left: auto; height: 44px; display: flex; align-items: center; gap: 8px; font-weight: 600; white-space: nowrap; }
+  .switch i { width: 36px; height: 20px; border-radius: 9999px; background: var(--soulfire-deep, #6D3FD1); position: relative; }
+  .switch i::after { content: ""; position: absolute; right: 2px; top: 2px; width: 16px; height: 16px; border-radius: 9999px; background: var(--bone, #ECE9DF); }
+  #grid { flex: 1 1 auto; min-height: 0; overflow: hidden; display: grid; gap: var(--space-4, 16px); align-content: start; }
+  .face { position: relative; aspect-ratio: 63 / 88; border-radius: 4.75% / 3.4%; background: var(--lair-700, #1D182B); border: 1px solid var(--hairline, #2D2540); box-sizing: border-box; }
+  .face.focus { outline: 2px solid var(--soulfire, #9B6BF2); outline-offset: 2px; }
+  .face .add { position: absolute; right: 6px; bottom: 6px; width: 32px; height: 32px; border-radius: 9999px; background: var(--lair-900, #0C0A14); border: 1px solid var(--edge, #6F6490); text-align: center; line-height: 30px; font-size: 18px; box-sizing: border-box; }
+  #rail { flex: 0 0 auto; box-sizing: border-box; display: flex; flex-direction: column; min-height: 0; background: var(--lair-800, #14111E); border-radius: var(--radius-lg, 12px); padding: var(--space-2, 8px); padding-bottom: 0; }
+  #pinned { flex: 0 0 auto; display: flex; justify-content: center; padding: var(--space-2, 8px) 0 var(--space-4, 16px); }
+  #pinned .face { width: var(--card-lg, 240px); }
+  .tabs { flex: 0 0 44px; display: flex; align-items: center; gap: 16px; border-bottom: 1px solid var(--hairline, #2D2540); font-weight: 600; color: var(--bone-dim, #A39F93); }
+  .tabs .on { color: var(--bone, #ECE9DF); box-shadow: 0 2px 0 var(--soulfire, #9B6BF2); height: 44px; line-height: 44px; }
+  .tabs .eye { margin-left: auto; width: 44px; height: 44px; display: flex; align-items: center; justify-content: center; color: var(--soulfire, #9B6BF2); }
+  .boards { flex: 0 0 36px; margin: 4px 0 12px; display: flex; border: 1px solid var(--edge, #6F6490); border-radius: 8px; overflow: hidden; }
+  .boards span { flex: 1 1 0; display: flex; align-items: center; justify-content: center; gap: 6px; font-weight: 600; color: var(--bone-dim, #A39F93); white-space: nowrap; }
+  .boards span + span { border-left: 1px solid var(--edge, #6F6490); }
+  .boards b { font-weight: 400; font-size: 12px; font-variant-numeric: tabular-nums; }
+  .boards .on { background: var(--lair-600, #261F38); color: var(--bone, #ECE9DF); box-shadow: inset 0 -2px 0 var(--soulfire, #9B6BF2); }
+  .narrow .strip .art { display: none; }
+  .cmd { flex: 0 0 auto; display: flex; flex-direction: column; gap: 8px; margin-top: 8px; }
+  .cmd .strip .crown { flex: 0 0 12px; display: flex; justify-content: center; color: var(--bone-dim, #A39F93); }
+  .cmd .strip .menu { flex: 0 0 44px; height: 44px; display: flex; align-items: center; justify-content: center; color: var(--bone-dim, #A39F93); font-size: 20px; }
+  .cmd .empty { flex: 0 0 56px; box-sizing: border-box; display: flex; align-items: center; justify-content: center; gap: 8px; border: 1px dashed var(--edge, #6F6490); border-radius: 8px; font-weight: 600; }
+  .adding { flex: 0 0 36px; display: flex; align-items: center; gap: 8px; padding: 0 4px 0 12px; border-radius: 8px; background: var(--lair-700, #1D182B); border: 1px solid var(--edge, #6F6490); font-weight: 600; }
+  .adding button { margin-left: auto; min-width: 44px; height: 44px; border: 0; background: none; color: var(--soulfire, #9B6BF2); font: inherit; font-weight: 600; }
+  #list { flex: 1 1 auto; min-height: 0; overflow: hidden; display: flex; flex-direction: column; gap: var(--space-2, 8px); }
+  .gh { flex: 0 0 40px; display: flex; align-items: center; gap: 8px; font-weight: 600; background: var(--lair-800, #14111E); }
+  .gh span { font-weight: 400; font-size: 12px; color: var(--bone-dim, #A39F93); font-variant-numeric: tabular-nums; }
+  .strip { flex: 0 0 var(--strip-height, 56px); display: flex; align-items: center; gap: var(--space-3, 12px); padding-left: 8px; border-radius: 8px; background: var(--lair-700, #1D182B); }
+  .count { flex: 0 0 12px; text-align: center; font-weight: 600; font-variant-numeric: tabular-nums; }
+  .art { flex: 0 0 var(--strip-art, 72px); height: 40px; border-radius: 4px; }
+  .words { flex: 1 1 auto; min-width: 0; }
+  .words .n { font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .words .t { font-size: 12px; line-height: 16px; color: var(--bone-dim, #A39F93); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .step { flex: 0 0 88px; display: flex; }
+  .step b { width: 44px; height: 44px; text-align: center; line-height: 44px; font-size: 20px; font-weight: 400; color: var(--bone-dim, #A39F93); }
+  #toast { position: absolute; left: 50%; bottom: 0; transform: translateX(-50%); box-sizing: border-box; display: flex; align-items: center; gap: 8px; width: max-content; max-width: min(calc(100% - 32px), 480px); min-height: 52px; padding: 4px 4px 4px 16px; border-radius: var(--radius-lg, 12px); background: var(--lair-700, #1D182B); border: 1px solid var(--edge, #6F6490); box-shadow: 0 8px 24px rgba(0,0,0,.5); }
+  #toast .msg { flex: 1 1 auto; min-width: 0; padding: 4px 0; }
+  #toast .undo { flex: 0 0 auto; min-width: 44px; height: 44px; padding: 0 12px; border: 0; background: none; color: var(--soulfire, #9B6BF2); font: inherit; font-weight: 600; }
+</style>
+</head>
+<body>
+<div id="stage">
+  <div class="topbar"><div class="inner"><b>Dracolich</b><span>Cards</span><span>Decks</span><span>Sets</span></div></div>
+  <div class="deckbar"><div class="inner">
+    <span class="name">Izzet Tempo</span><span class="num">41 / 60</span><span class="pill">Legal</span>
+    <span class="curve" aria-hidden="true"><i style="height:8px"></i><i style="height:20px"></i><i style="height:24px"></i><i style="height:14px"></i><i style="height:6px"></i><i style="height:3px"></i></span>
+    <button class="done">Done</button>
+  </div></div>
+  <div class="main"><div class="inner">
+    <div id="pane">
+      <div class="search">Search cards</div>
+      <div class="filters">
+        <span class="tog"><i style="background:#F8F6E8"></i></span><span class="tog"><i style="background:#5C9EE5"></i></span><span class="tog"><i style="background:#2D2A30;box-shadow:inset 0 0 0 1.5px #8E8798"></i></span><span class="tog"><i style="background:#D34E40"></i></span><span class="tog"><i style="background:#5BA66B"></i></span>
+        <span class="switch">Legal in this deck <i></i></span>
+      </div>
+      <div id="grid"></div>
+      <div id="toast" role="status"><span class="msg"></span><button class="undo">Undo</button></div>
+    </div>
+    <div id="rail">
+      <div id="pinned"><div class="face" style="background:#24364F"></div></div>
+      <div class="tabs"><span class="on">Cards</span><span>Counsel</span><span class="eye" title="Pinned preview">◉</span></div>
+      <div class="boards" role="tablist" aria-label="Board"><span class="on" role="tab" aria-selected="true">Deck <b>41</b></span><span role="tab">Sideboard <b>15</b></span><span role="tab">Maybe <b>4</b></span></div>
+      <div id="list"></div>
+    </div>
+  </div></div>
+</div>
+<script>
+  // The stage is 1024 by 720 unless the address names another size: #1280x720, and &off hides the pinned preview, &t=1 or 2 picks a longer toast.
+  function commanders(n) { // 0 for a format without commanders, e for the empty row
+    if (!n || n === '0') return '';
+    const crown = '<span class="crown" aria-hidden="true"><svg width="12" height="12" viewBox="0 0 12 12" fill="currentColor"><path d="M1 3.500 3.500 6 6 2l2.500 4L11 3.500 10 10H2z"/></svg></span>';
+    const rows = [['Atraxa, Praetors\' Voice', 'Legendary Creature'], ['Tymna the Weaver', 'Legendary Creature']];
+    if (n === 'e') return '<div class="cmd" role="group" aria-label="Commander"><div class="empty">+ Choose a commander</div></div>';
+    return '<div class="cmd" role="group" aria-label="Commander">' + rows.slice(0, +n).map(([name, type], i) => '<div class="strip">' + crown + '<div class="art" style="background:' + ['#3A2F4F', '#4F4526'][i] + '"></div><div class="words"><div class="n">' + name + '</div><div class="t">' + type + '</div></div><span class="menu" title="More">⋯</span></div>').join('') + '</div>';
+  }
+  const h = location.hash, m = h.match(/(\d+)x(\d+)/);
+  const W = m ? +m[1] : 1024, H = m ? +m[2] : 720;
+  const stage = document.getElementById('stage');
+  stage.style.width = W + 'px'; stage.style.height = H + 'px';
+  if (!m) { const fit = () => { stage.style.transform = 'scale(' + Math.min(1, innerWidth / W) + ')'; }; fit(); addEventListener('resize', fit); }
+  const rail = document.getElementById('rail');
+  const cm = (h.match(/cmd=(\w)/) || [0, '0'])[1];
+  document.querySelector('.boards').insertAdjacentHTML('beforebegin', commanders(cm));
+  if (h.includes('side')) document.getElementById('grid').insertAdjacentHTML('beforebegin', '<div class="adding" role="status">Adding to Sideboard<button>Back to Deck</button></div>');
+  rail.style.width = (W >= 1024 ? 400 : 320) + 'px';
+  if (W < 1024) rail.classList.add('narrow'); // no art window on a strip in the 320 rail (D108)
+  // The pinned preview is drawn only when the rail is at least 826 tall, and 64 more for each commander, so five strips stay in view under it (D109). &on forces it.
+  if (h.includes('off') || (rail.getBoundingClientRect().height < 826 + 64 * (+cm || (cm === 'e' ? 1 : 0)) && !h.includes('on'))) document.getElementById('pinned').remove();
+  if (rail.getBoundingClientRect().height < 826 + 64 * (+cm || (cm === 'e' ? 1 : 0))) document.querySelector('.eye').remove(); // no control in a short rail (D109)
+  const texts = ['Lightning Bolt added to your deck.', '4 Lightning Bolt added to your deck. Modern decks take up to 4 copies of a card.', 'Asmoranomardicadaistinaculdacar removed from your sideboard.'];
+  document.querySelector('#toast .msg').textContent = texts[+(h.match(/t=(\d)/) || [0, 0])[1]];
+  const grid = document.getElementById('grid');
+  const cols = Math.max(1, Math.floor((grid.clientWidth + 16) / 184));
+  grid.style.gridTemplateColumns = 'repeat(' + cols + ', 1fr)';
+  const arts = ['#24364F', '#4A2A26', '#2C4A33', '#3A2F4F', '#4F4526', '#2A3F45'];
+  for (let i = 0; i < cols * 6; i++) grid.insertAdjacentHTML('beforeend', '<div class="face' + (i === 1 ? ' focus' : '') + '" style="background:' + arts[i % 6] + '"><span class="add">+</span></div>');
+  const cards = [['Creatures', 16, [['4', 'Delver of Secrets', 'Creature · Human Wizard'], ['4', 'Dragon\'s Rage Channeler', 'Creature · Human Shaman'], ['4', 'Ledger Shredder', 'Creature · Bird Advisor'], ['2', 'Brazen Borrower', 'Creature · Faerie Rogue'], ['2', 'Murktide Regent', 'Creature · Dragon']]], ['Instants', 14, [['4', 'Lightning Bolt', 'Instant'], ['4', 'Counterspell', 'Instant'], ['3', 'Consider', 'Instant'], ['3', 'Unholy Heat', 'Instant']]], ['Lands', 11, [['4', 'Steam Vents', 'Land · Island Mountain'], ['4', 'Spirebluff Canal', 'Land'], ['3', 'Island', 'Basic Land · Island']]]];
+  const list = document.getElementById('list');
+  for (const [g, n, rows] of cards) {
+    list.insertAdjacentHTML('beforeend', '<div class="gh" role="heading" aria-level="3">' + g + ' <span>' + n + '</span></div>');
+    rows.forEach(([c, name, type], i) => list.insertAdjacentHTML('beforeend', '<div class="strip"><span class="count">' + c + '</span><div class="art" style="background:' + arts[(i + g.length) % 6] + '"></div><div class="words"><div class="n">' + name + '</div><div class="t">' + type + '</div></div><div class="step"><b>−</b><b>+</b></div></div>'));
+  }
+</script>
+</body>
+</html>

@@ -1,0 +1,42 @@
+<!-- @dsCard group="Cards" height=252 subtitle="Not in the deck, in the deck, just added" -->
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Card face</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Source+Sans+3:wght@400;600&display=swap">
+<style>
+  body { margin: 0; padding: 24px; background: var(--lair-900, #0C0A14); color: var(--bone, #ECE9DF); font-family: var(--font-text, "Source Sans 3", system-ui, sans-serif); }
+  .row { display: flex; flex-wrap: wrap; gap: var(--space-4, 16px); }
+  .face { position: relative; width: var(--card-sm, 120px); aspect-ratio: 63 / 88; box-sizing: border-box; border-radius: 6px; background: var(--lair-700, #1D182B); border: 1px solid var(--hairline, #2D2540); overflow: hidden; display: flex; flex-direction: column; }
+  .face.added { border-color: var(--soulfire, #9B6BF2); box-shadow: var(--glow-soulfire, 0 0 18px rgba(155, 107, 242, 0.45)); }
+  .art { flex: 1 1 auto; }
+  .words { padding: 6px 8px 8px 8px; }
+  .name { font-size: 12px; line-height: 16px; font-weight: 600; }
+  .type { font-size: 12px; line-height: 16px; color: var(--bone-dim, #A39F93); }
+  .badge { position: absolute; top: 6px; right: 6px; width: 24px; height: 24px; box-sizing: border-box; border-radius: var(--radius-full, 9999px); background: var(--lair-900, #0C0A14); border: 1px solid var(--soulfire, #9B6BF2); font-size: 12px; line-height: 22px; font-weight: 600; text-align: center; }
+  .added .badge { background: var(--soulfire-deep, #6D3FD1); border-color: var(--soulfire-deep, #6D3FD1); }
+  .add { position: absolute; right: 0; bottom: 0; width: 44px; height: 44px; padding: 0; border: 0; background: none; display: flex; align-items: center; justify-content: center; cursor: pointer; }
+  .add span { width: 28px; height: 28px; border-radius: var(--radius-full, 9999px); background: var(--soulfire-deep, #6D3FD1); display: flex; align-items: center; justify-content: center; }
+</style>
+</head>
+<body>
+<div class="row">
+  <div class="face">
+    <div class="art" aria-hidden="true" style="background: #25402C"></div>
+    <div class="words"><div class="name">Beast Within</div><div class="type">Instant</div></div>
+    <button class="add" aria-label="Add Beast Within"><span><svg aria-hidden="true" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#ECE9DF" stroke-width="3" stroke-linecap="round"><path d="M12 5v14M5 12h14"></path></svg></span></button>
+  </div>
+  <div class="face">
+    <div class="art" aria-hidden="true" style="background: #24364F"></div>
+    <div class="words"><div class="name">Counterspell</div><div class="type">Instant</div></div>
+    <span class="badge" aria-label="1 in deck">1</span>
+  </div>
+  <div class="face added">
+    <div class="art" aria-hidden="true" style="background: #2C4A33"></div>
+    <div class="words"><div class="name">Evolution Sage</div><div class="type">Creature</div></div>
+    <span class="badge" aria-label="1 in deck">1</span>
+  </div>
+</div>
+</body>
+</html>

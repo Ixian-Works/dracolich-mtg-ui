@@ -1,0 +1,47 @@
+<!-- @dsCard group="Screens" height=720 subtitle="Paste a list, after the check, on a 360 by 640 phone: the lines that need a look and the bar of actions" -->
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Paste a list: the result</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Source+Sans+3:wght@400;600&display=swap">
+<style>
+  body { margin: 0; padding: 24px; background: var(--lair-900, #0C0A14); color: var(--bone, #ECE9DF); font-family: var(--font-text, "Source Sans 3", system-ui, sans-serif); font-size: 14px; line-height: 20px; }
+  body.one { padding: 0; }
+  .screen { position: relative; overflow: hidden; background: var(--lair-900, #0C0A14); outline: 1px solid var(--hairline, #2D2540); display: flex; flex-direction: column; }
+  .scroll { flex: 1 1 auto; min-height: 0; overflow: hidden; padding: 0 24px; }
+  h1 { margin: 16px 0; font-size: 32px; line-height: 38px; font-weight: 600; }
+  label { display: block; font-weight: 600; margin-bottom: 4px; }
+  .field { height: 48px; box-sizing: border-box; border: 1px solid var(--edge, #6F6490); border-radius: 8px; background: var(--lair-700, #1D182B); display: flex; align-items: center; padding: 0 12px; }
+  .sum { margin: 16px 0 8px; font-size: 16px; line-height: 24px; }
+  h2 { margin: 16px 0 8px; font-size: 14px; line-height: 20px; font-weight: 600; display: flex; gap: 8px; align-items: center; }
+  h2 span { font-weight: 400; font-size: 12px; color: var(--bone-dim, #A39F93); }
+  .look { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 8px; }
+  .look li { background: var(--lair-700, #1D182B); border: 1px solid var(--edge, #6F6490); border-radius: 8px; padding: 12px 4px 0 12px; }
+  .ln { font-size: 12px; line-height: 16px; color: var(--bone-dim, #A39F93); }
+  .txt { font-variant-numeric: tabular-nums; overflow-wrap: anywhere; padding-right: 8px; }
+  .why { display: flex; gap: 6px; align-items: center; margin-top: 4px; font-size: 12px; line-height: 16px; color: var(--bone-dim, #A39F93); padding-right: 8px; }
+  .near { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 8px; padding-right: 8px; }
+  .near button { min-height: 44px; padding: 0 12px; border-radius: 8px; border: 1px solid var(--edge, #6F6490); background: none; color: var(--bone, #ECE9DF); font: inherit; font-weight: 600; text-align: left; }
+  .acts { display: flex; justify-content: flex-end; }
+  .acts button { min-width: 44px; height: 44px; padding: 0 12px; border: 0; background: none; color: var(--soulfire, #9B6BF2); font: inherit; font-weight: 600; }
+  .strip { height: 56px; display: flex; align-items: center; gap: 12px; padding: 0 12px 0 8px; border-radius: 8px; background: var(--lair-700, #1D182B); margin-bottom: 8px; }
+  .strip b { flex: 0 0 12px; text-align: center; } .strip i { flex: 0 0 72px; height: 40px; border-radius: 4px; } .strip div { min-width: 0; } .strip small { display: block; font-size: 12px; line-height: 16px; color: var(--bone-dim, #A39F93); }
+  .bar { flex: 0 0 auto; background: var(--lair-800, #14111E); border-top: 1px solid var(--hairline, #2D2540); padding: 12px 24px; display: flex; flex-direction: column; gap: 4px; }
+  .go { height: 48px; border: 0; border-radius: 8px; background: var(--soulfire-deep, #6D3FD1); color: var(--bone, #ECE9DF); font: inherit; font-size: 16px; font-weight: 600; white-space: nowrap; }
+  .back { height: 44px; border: 0; background: none; color: var(--soulfire, #9B6BF2); font: inherit; font-weight: 600; }
+</style>
+</head>
+<body>
+<script>
+  // The address can name a size, #320x568. bottom is the safe area under the bar.
+  const m = location.hash.match(/(\d+)x(\d+)/), W = m ? +m[1] : 360, H = m ? +m[2] : 640, bottom = +(location.hash.match(/bottom=(\d+)/) || [0, 0])[1];
+  if (m) document.body.className = 'one';
+  const warn = '<svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v6M12 16.500v.5"/></svg>';
+  const rows = [[14, '1 Swords to Plowsharse', 'No card has this name', ['Swords to Plowshares']], [31, '4 Lightning Bolt (M21) 162 and a note somebody typed after it', 'No card has this name', ['Lightning Bolt', 'Lightning Helix', 'Lightning Strike']], [58, 'thanks for reading my list!', 'This line isn\'t a card', []]];
+  const s = document.createElement('div'); s.className = 'screen'; s.style.width = W + 'px'; s.style.height = H + 'px';
+  s.innerHTML = '<div class="scroll"><div style="height:24px"></div><h1>Paste a list</h1><label>Name</label><div class="field">Atraxa, Praetors\' Voice</div><p class="sum" tabindex="-1">97 cards found. 3 lines need a look.</p><h2>Needs a look <span>3</span></h2><ul class="look">' + rows.map(([n, t, why, near]) => '<li><div class="ln">Line ' + n + '</div><div class="txt">' + t + '</div><div class="why">' + warn + why + '</div>' + (near.length ? '<div class="near">' + near.map((x) => '<button aria-label="Use ' + x + '">' + x + '?</button>').join('') + '</div>' : '') + '<div class="acts"><button aria-label="Edit line ' + n + '">Edit</button><button aria-label="Skip line ' + n + '">Skip</button></div></li>').join('') + '</ul><h2>Commander <span>1</span></h2><div class="strip"><b>1</b><i style="background:#3A2F4F"></i><div>Atraxa, Praetors\' Voice<small>Legendary Creature</small></div></div><h2>Deck <span>96</span></h2><div class="strip"><b>1</b><i style="background:#24364F"></i><div>Counterspell<small>Instant</small></div></div></div><div class="bar" style="padding-bottom:' + (12 + bottom) + 'px"><button class="go">Create deck without 3 lines</button><button class="back">Back to the list</button></div>';
+  document.body.append(s);
+</script>
+</body>
+</html>

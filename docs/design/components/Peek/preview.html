@@ -1,0 +1,75 @@
+<!-- @dsCard group="Cards" height=680 subtitle="A long-press on a phone, and hover on a wide screen" -->
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Peek</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Source+Sans+3:wght@400;600&display=swap">
+<style>
+  body { margin: 0; padding: 24px; background: var(--lair-900, #0C0A14); color: var(--bone, #ECE9DF); font-family: var(--font-text, "Source Sans 3", system-ui, sans-serif); display: flex; flex-wrap: wrap; gap: 32px; align-items: flex-start; }
+  body.one { padding: 0; }
+  figure { margin: 0; } figcaption { font-size: 12px; line-height: 16px; color: var(--bone-dim, #A39F93); margin-bottom: 8px; }
+  .screen { position: relative; overflow: hidden; background: var(--lair-900, #0C0A14); outline: 1px solid var(--hairline, #2D2540); }
+  body.one .screen { outline: 0; }
+  .head { box-sizing: border-box; display: flex; align-items: center; gap: 12px; padding: 0 24px; height: 56px; border-bottom: 1px solid var(--hairline, #2D2540); }
+  .field { flex: 1; height: 40px; border-radius: 8px; border: 1px solid var(--edge, #4A3F66); background: var(--lair-700, #1D182B); box-sizing: border-box; padding: 0 12px; line-height: 38px; font-size: 14px; color: var(--bone-dim, #A39F93); }
+  .grid { display: grid; gap: 8px; padding: 16px 24px; }
+  .face { aspect-ratio: 63 / 88; border-radius: 4.75% / 3.4%; background: var(--lair-700, #1D182B); border: 1px solid var(--hairline, #2D2540); box-sizing: border-box; overflow: hidden; display: flex; flex-direction: column; }
+  .face b { display: block; height: 46%; margin: 14% 7% 0 7%; border-radius: 2px; }
+  .face.on { border-color: var(--edge, #4A3F66); }
+  .tabs { position: absolute; left: 0; right: 0; bottom: 0; height: 56px; background: var(--lair-800, #151120); border-top: 1px solid var(--hairline, #2D2540); }
+  .scrim { position: absolute; inset: 0; background: var(--scrim, rgba(6, 5, 12, 0.64)); }
+  .peek { position: absolute; display: flex; flex-direction: column; align-items: center; }
+  .big { aspect-ratio: 63 / 88; border-radius: 4.75% / 3.4%; background: #15131A; box-shadow: var(--lift, 0 12px 32px rgba(0, 0, 0, 0.5)); box-sizing: border-box; padding: 4.2%; display: flex; flex-direction: column; gap: 2%; }
+  .big .t, .big .y { background: #D8D2C4; color: #0C0A14; border-radius: 3px; font-weight: 600; padding: 0 3%; display: flex; justify-content: space-between; align-items: center; flex: 0 0 7%; }
+  .big .a { flex: 0 0 44%; border-radius: 2px; }
+  .big .x { flex: 1; background: #E7E2D6; color: #0C0A14; border-radius: 2px; padding: 4%; }
+  .by { margin-top: 8px; font-size: 12px; line-height: 16px; color: var(--bone, #ECE9DF); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 100%; }
+  .finger { position: absolute; width: 48px; height: 48px; margin: -24px 0 0 -24px; border-radius: 50%; border: 2px dashed var(--bone, #ECE9DF); box-sizing: border-box; }
+  .ptr { position: absolute; width: 0; height: 0; border-left: 14px solid var(--bone, #ECE9DF); border-bottom: 14px solid transparent; }
+</style>
+</head>
+<body>
+<script>
+  const arts = ['#4F4A33', '#24364F', '#2E2C31', '#4A2A27', '#2C4A33'];
+  const BY = 16 + 8; // the artist's line under the face
+  // Where the peek goes on touch (D134): centred across; above the finger with 32 points clear when it fits, else below it, else centred down the screen.
+  function place(W, H, top, bottom, w, fy, centre) {
+    const hOf = (x) => Math.round(x * 88 / 63) + BY, lo = top + 16, end = H - bottom - 16; let h = hOf(w), hi = end - h, y = Math.round((lo + hi) / 2), how = 'centred';
+    if (!centre) {
+      if (fy - 32 - h >= lo) { y = Math.min(hi, fy - 32 - h); how = 'above'; } else if (fy + 32 <= hi) { y = Math.max(lo, fy + 32); how = 'below'; }
+      else { // neither side takes the whole size: the side with more room, as large as fits, never under card-md
+        const up = fy - 32 - lo, down = end - (fy + 32), room = Math.max(up, down), fit = Math.min(w, Math.floor((room - BY) * 63 / 88));
+        if (fit >= 168) { w = fit; h = hOf(w); y = up >= down ? fy - 32 - h : fy + 32; how = 'small'; }
+      }
+    }
+    return { x: Math.round((W - w) / 2), y, w, h, how };
+  }
+  function big(w) { const f = w / 240; return '<div class="big" style="width:' + w + 'px;font-size:' + (11 * f).toFixed(1) + 'px;line-height:' + (13 * f).toFixed(1) + 'px"><div class="t"><span>Emberwing Drake</span><span>3RR</span></div><div class="a" style="background:#4A2A27"></div><div class="y"><span>Creature — Drake</span></div><div class="x">Flying<br>When Emberwing Drake enters, it deals 2 damage to any target.</div></div><div class="by">Illustrated by Mara Venn</div>'; }
+  function screen(W, H, o = {}) {
+    const top = o.top ?? 24, bottom = o.bottom ?? 0, wide = W >= 768, s = document.createElement('div'); s.className = 'screen'; s.style.width = W + 'px'; s.style.height = H + 'px';
+    const cols = wide ? Math.floor((W - 48 + 16) / 184) : 3, n = cols * (wide ? 4 : 8);
+    s.innerHTML = '<div style="height:' + (wide ? 0 : top) + 'px"></div><div class="head"><div class="field">Search cards</div></div><div class="grid" style="grid-template-columns:repeat(' + cols + ',1fr);gap:' + (wide ? 16 : 8) + 'px">' + Array.from({ length: n }, (_, i) => '<div class="face" data-i="' + i + '"><b style="background:' + arts[i % 5] + '"></b></div>').join('') + '</div>' + (wide ? '' : '<div class="tabs" style="height:' + (56 + bottom) + 'px"></div>');
+    requestAnimationFrame(() => {
+      const sr = s.getBoundingClientRect(), faces = [...s.querySelectorAll('.face')], w = o.w || 240;
+      const seen = faces.map((f) => { const r = f.getBoundingClientRect(); return { f, x: r.left - sr.left + r.width / 2, y: r.top - sr.top + r.height / 2, r }; }).filter((c) => c.y > top + 56 && c.y < H - (wide ? 0 : 56 + bottom));
+      const res = seen.map((c) => { const p = place(W, H, top, bottom, w, c.y, o.centre); return { how: p.how, clear: c.y <= p.y - 32 || c.y >= p.y + p.h + 32 || c.x <= p.x - 32 || c.x >= p.x + p.w + 32 }; });
+      s.dataset.report = JSON.stringify({ W, H, w, block: Math.round(w * 88 / 63) + BY, cards: seen.length, clear: res.filter((r) => r.clear).length, above: res.filter((r) => r.how === 'above').length, below: res.filter((r) => r.how === 'below').length, centred: res.filter((r) => r.how === 'centred').length, small: seen.map((c) => place(W, H, top, bottom, w, c.y, o.centre)).filter((p) => p.how === 'small').map((p) => p.w), face: Math.round(seen[0].r.width) });
+      if (o.press == null && o.hover == null) return;
+      const c = seen[Math.min(o.press ?? o.hover, seen.length - 1)]; c.f.classList.add('on');
+      if (wide) { // hover: beside the card, 16 points away, on the side with room, never on a scrim
+        const r = c.r, h = Math.round(w * 88 / 63) + BY, right = W - (r.right - sr.left) - 16 >= w + 16, x = right ? r.right - sr.left + 16 : r.left - sr.left - 16 - w, y = Math.max(16, Math.min(H - 16 - h, r.top - sr.top));
+        s.insertAdjacentHTML('beforeend', '<div class="peek" style="left:' + x + 'px;top:' + y + 'px;width:' + w + 'px">' + big(w) + '</div><div class="ptr" style="left:' + c.x + 'px;top:' + c.y + 'px"></div>');
+      } else {
+        const p = place(W, H, top, bottom, w, c.y, o.centre);
+        s.insertAdjacentHTML('beforeend', '<div class="scrim"></div><div class="peek" style="left:' + p.x + 'px;top:' + p.y + 'px;width:' + p.w + 'px">' + big(p.w) + '</div><div class="finger" style="left:' + c.x + 'px;top:' + c.y + 'px"></div>');
+      }
+    });
+    return s;
+  }
+  const m = location.hash.match(/(\d+)x(\d+)/), g = (k, d) => { const r = location.hash.match(new RegExp(k + '=(\\d+)')); return r ? +r[1] : d; };
+  if (m) { document.body.className = 'one'; document.body.appendChild(screen(+m[1], +m[2], { top: g('top', 24), bottom: g('bottom', 0), w: g('w', 240), press: g('press', undefined), hover: g('hover', undefined), centre: location.hash.includes('centre') })); }
+  else for (const [cap, W, H, o] of [['Pressed low: the peek is above the finger', 360, 640, { press: 10 }], ['Pressed high: the peek is below it', 360, 640, { press: 1 }], ['Hover on a wide screen', 800, 640, { hover: 5 }]]) { const f = document.createElement('figure'); f.innerHTML = '<figcaption>' + cap + '</figcaption>'; f.appendChild(screen(W, H, o)); document.body.appendChild(f); }
+</script>
+</body>
+</html>

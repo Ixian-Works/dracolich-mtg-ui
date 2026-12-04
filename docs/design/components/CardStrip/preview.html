@@ -1,0 +1,76 @@
+<!-- @dsCard group="Cards" height=440 subtitle="Rest, pressed, with stepper, with a rule problem, a long cost, no art" -->
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Card strip</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Source+Sans+3:wght@400;600&display=swap">
+<style>
+  body { margin: 0; padding: 24px; background: var(--lair-900, #0C0A14); color: var(--bone, #ECE9DF); font-family: var(--font-text, "Source Sans 3", system-ui, sans-serif); }
+  .list { display: flex; flex-direction: column; gap: var(--space-2, 8px); max-width: 420px; }
+  .strip { display: flex; align-items: center; gap: var(--space-3, 12px); height: var(--strip-height, 56px); padding: 0 12px 0 8px; border-radius: var(--radius-md, 8px); background: var(--lair-700, #1D182B); }
+  .strip.pressed { background: var(--lair-600, #261F38); }
+  .strip.tight { padding-right: 0; }
+  .count { width: 12px; text-align: center; font-size: 14px; font-weight: 600; font-variant-numeric: tabular-nums; }
+  .art { flex: 0 0 var(--strip-art, 72px); height: 40px; border-radius: var(--radius-sm, 4px); }
+  .words { flex: 1 1 auto; min-width: 0; }
+  .name { font-size: 14px; line-height: 20px; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .type { font-size: 12px; line-height: 16px; color: var(--bone-dim, #A39F93); }
+  .problem { display: flex; align-items: center; gap: 4px; font-size: 12px; line-height: 16px; color: var(--danger, #F0616D); }
+  .cost { display: flex; flex-wrap: wrap; justify-content: flex-end; align-content: center; gap: 2px; max-width: 88px; flex: 0 0 auto; }
+  .words { min-width: 84px; }
+  .type, .problem span { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .count, .art { flex-shrink: 0; }
+  .art.none { background: var(--lair-800, #14111E); box-shadow: inset 0 0 0 1px var(--hairline, #2D2540); }
+  .w { background: var(--mana-white, #F8F6E8); }
+  .bk { background: var(--mana-black, #2D2A30); box-shadow: inset 0 0 0 1.5px var(--mana-black-ring, #8E8798); color: var(--bone, #ECE9DF); }
+  .pip { width: 16px; height: 16px; box-sizing: border-box; border-radius: var(--radius-full, 9999px); font-size: 12px; line-height: 16px; font-weight: 600; text-align: center; color: var(--lair-900, #0C0A14); }
+  .generic { background: var(--mana-colorless, #A5A5A5); }
+  .u { background: var(--mana-blue, #5C9EE5); }
+  .g { background: var(--mana-green, #5BA66B); }
+  .r { background: var(--mana-red, #D34E40); }
+  .step { display: flex; align-items: center; }
+  .step button { width: 44px; height: 44px; padding: 0; border: 0; background: var(--lair-700, #1D182B); color: var(--bone-dim, #A39F93); font: inherit; font-size: 20px; cursor: pointer; }
+</style>
+</head>
+<body>
+<div class="list">
+  <div class="strip">
+    <span class="count">1</span>
+    <div class="art" aria-hidden="true" style="background: #24364F"></div>
+    <div class="words"><div class="name">Counterspell</div><div class="type">Instant</div></div>
+    <div class="cost" role="img" aria-label="Costs blue blue"><span class="pip u">U</span><span class="pip u">U</span></div>
+  </div>
+  <div class="strip pressed">
+    <span class="count">1</span>
+    <div class="art" aria-hidden="true" style="background: #2C4A33"></div>
+    <div class="words"><div class="name">Evolution Sage</div><div class="type">Creature · Elf Druid</div></div>
+    <div class="cost" role="img" aria-label="Costs two and green"><span class="pip generic">2</span><span class="pip g">G</span></div>
+  </div>
+  <div class="strip tight">
+    <span class="count">4</span>
+    <div class="art" aria-hidden="true" style="background: #25402C"></div>
+    <div class="words"><div class="name">Llanowar Elves</div><div class="type">Creature · Elf Druid</div></div>
+    <div class="step"><button aria-label="Remove one Llanowar Elves">−</button><button aria-label="Add one Llanowar Elves" disabled>+</button></div>
+  </div>
+  <div class="strip">
+    <span class="count">1</span>
+    <div class="art" aria-hidden="true" style="background: #4A2A26"></div>
+    <div class="words"><div class="name">Lightning Bolt</div><div class="problem"><svg aria-hidden="true" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><circle cx="12" cy="12" r="9"></circle><path d="M12 7v6M12 16.5v.5"></path></svg><span>Outside the commander's colours</span></div></div>
+    <div class="cost" role="img" aria-label="Costs red"><span class="pip r">R</span></div>
+  </div>
+  <div class="strip">
+    <span class="count">1</span>
+    <div class="art" aria-hidden="true" style="background: #3A4A33"></div>
+    <div class="words"><div class="name">Progenitus</div><div class="type">Legendary Creature · Hydra Avatar</div></div>
+    <div class="cost" role="img" aria-label="Costs white white blue blue black black red red green green"><span class="pip w">W</span><span class="pip w">W</span><span class="pip u">U</span><span class="pip u">U</span><span class="pip bk">B</span><span class="pip bk">B</span><span class="pip r">R</span><span class="pip r">R</span><span class="pip g">G</span><span class="pip g">G</span></div>
+  </div>
+  <div class="strip">
+    <span class="count">1</span>
+    <div class="art none" aria-hidden="true"></div>
+    <div class="words"><div class="name">Delver of Secrets // Insectile Aberration</div><div class="type">Creature · Human Wizard</div></div>
+    <div class="cost" role="img" aria-label="Costs blue"><span class="pip u">U</span></div>
+  </div>
+</div>
+</body>
+</html>

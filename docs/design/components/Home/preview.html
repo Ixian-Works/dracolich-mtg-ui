@@ -1,0 +1,95 @@
+<!-- @dsCard group="Screens" height=720 subtitle="Home on a 360 by 640 phone: signed out, and signed in with a draft" -->
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Home</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700&family=Source+Sans+3:wght@400;600&display=swap">
+<style>
+  body { margin: 0; padding: 24px; background: var(--lair-900, #0C0A14); color: var(--bone, #ECE9DF); font-family: var(--font-text, "Source Sans 3", system-ui, sans-serif); font-size: 14px; line-height: 20px; display: flex; flex-wrap: wrap; gap: 24px; }
+  body.one { padding: 0; }
+  figure { margin: 0; } figcaption { font-size: 12px; line-height: 16px; color: var(--bone-dim, #A39F93); margin-bottom: 8px; }
+  .screen { position: relative; overflow: hidden; background: var(--lair-900, #0C0A14); outline: 1px solid var(--hairline, #2D2540); display: flex; flex-direction: column; }
+  .top { flex: 0 0 auto; background: var(--lair-800, #14111E); border-bottom: 1px solid var(--hairline, #2D2540); }
+  .top .row { height: 56px; display: flex; align-items: center; gap: 12px; padding: 0 24px; box-sizing: border-box; max-width: 1280px; margin: 0 auto; }
+  .mark { width: 28px; height: 28px; border-radius: 9999px; border: 2px solid var(--bone-dim, #A39F93); box-sizing: border-box; flex: 0 0 auto; }
+  .nav { display: flex; gap: 24px; font-weight: 600; color: var(--bone-dim, #A39F93); }
+  .field { flex: 1 1 auto; height: 40px; max-width: 320px; margin-left: auto; box-sizing: border-box; border-radius: 8px; background: var(--lair-700, #1D182B); border: 1px solid var(--edge, #6F6490); color: var(--bone-faint, #8F8B81); display: flex; align-items: center; padding: 0 12px; }
+  .page { flex: 1 1 auto; min-height: 0; overflow: hidden; }
+  .col { box-sizing: border-box; max-width: 1280px; margin: 0 auto; padding: 24px 24px 48px; }
+  .intro { display: flex; flex-direction: column; align-items: center; text-align: center; }
+  .wide .intro { flex-direction: row; text-align: left; gap: 48px; align-items: center; }
+  .wide .intro .say { flex: 1 1 0; display: flex; flex-direction: column; align-items: flex-start; }
+  h1 { margin: 0; font-family: var(--font-display, "Cinzel", serif); font-size: 24px; line-height: 30px; font-weight: 600; text-wrap: balance; }
+  .wide h1 { font-size: 32px; line-height: 38px; font-weight: 700; }
+  .intro > h1 + .go { margin-top: 24px; } .wide .say:only-child h1 { max-width: 720px; } /* with no hand: the gap the hand gave, and a sentence that is not one long line */
+  .hand { position: relative; flex: 0 0 auto; margin: 16px 0; }
+  .hand .fan { position: relative; }
+  .hand.rowhand { display: flex; gap: 8px; align-self: stretch; }
+  .hand.rowhand i { position: static; flex: 1 1 0; width: auto; max-width: 168px; }
+  .wide .hand.rowhand { flex: 0 1 600px; align-self: center; }
+  .foot { margin: 32px 0 0; font-size: 12px; line-height: 16px; color: var(--bone-dim, #A39F93); } .foot span { color: var(--soulfire, #9B6BF2); margin-left: 12px; }
+  .hand i { position: absolute; left: 0; top: 0; width: 100%; aspect-ratio: 63 / 88; border-radius: 4.75% / 3.4%; border: 1px solid var(--hairline, #2D2540); box-sizing: border-box; transform-origin: 50% 245%; }
+  .go { height: 48px; min-width: 200px; padding: 0 24px; border: 0; border-radius: 8px; background: var(--soulfire-deep, #6D3FD1); color: var(--bone, #ECE9DF); font: inherit; font-size: 16px; font-weight: 600; }
+  .phone .go { align-self: stretch; }
+  .mid .intro { max-width: 560px; margin: 0 auto; } .mid h1 { font-size: 32px; line-height: 38px; font-weight: 700; } .mid .go { align-self: center; min-width: 320px; }
+  .go.second { background: none; border: 1px solid var(--edge, #6F6490); }
+  .note { margin: 8px 0 0; font-size: 12px; line-height: 16px; color: var(--bone-dim, #A39F93); }
+  .wide .say h1 + .go { margin-top: 24px; }
+  h2 { margin: 32px 0 12px; font-family: var(--font-display, "Cinzel", serif); font-size: 20px; line-height: 26px; font-weight: 600; }
+  h2:first-child { margin-top: 0; }
+  .boxes { display: grid; gap: 16px; grid-template-columns: repeat(var(--n, 2), 1fr); }
+  .box { border-radius: 12px; background: var(--lair-700, #1D182B); border: 1px solid var(--hairline, #2D2540); overflow: hidden; }
+  .box .cover { aspect-ratio: 16 / 9; border-bottom: 1px solid var(--hairline, #2D2540); }
+  .box .lab { padding: 8px 12px 0; } .box .nm { font-weight: 600; min-height: 40px; } .box .f { font-size: 12px; line-height: 16px; color: var(--bone-dim, #A39F93); min-height: 32px; }
+  .box .st { height: 44px; display: flex; align-items: center; gap: 2px; padding: 0 12px; }
+  .box .st i { width: 16px; height: 16px; border-radius: 9999px; }
+  .cont { display: flex; gap: 16px; align-items: stretch; }
+  .cont .box { flex: 0 0 148px; }
+  .phone .cont .box { flex: 1 1 0; }
+  .cont .side { flex: 1 1 0; min-width: 0; display: flex; flex-direction: column; justify-content: center; gap: 12px; }
+  .prog { height: 4px; border-radius: 9999px; background: var(--lair-700, #1D182B); overflow: hidden; } .prog i { display: block; height: 100%; width: 67%; background: var(--bone-dim, #A39F93); }
+  .tabbar { flex: 0 0 auto; background: var(--lair-800, #14111E); border-top: 1px solid var(--hairline, #2D2540); }
+  .tabbar div { height: 56px; display: flex; } .tabbar span { flex: 1 1 0; display: flex; align-items: center; justify-content: center; font-size: 12px; color: var(--bone-dim, #A39F93); } .tabbar span.on { color: var(--soulfire, #9B6BF2); }
+</style>
+</head>
+<body>
+<script>
+  // One screen per call. who: out (a visitor), guest (a visitor with a deck) or in (signed in with a draft).
+  const arts = ['#4F4A36', '#24364F', '#2D2A30', '#4A2A26', '#2C4A33'];
+  const SAY = 'Build Magic: The Gathering decks, with the rules checked as you go.';
+  function box(name, facts, art) { return '<div class="box"><div class="cover" style="background:' + art + '"></div><div class="lab"><div class="nm">' + name + '</div><div class="f">' + facts + '</div></div><div class="st"><i style="background:#5C9EE5"></i><i style="background:#D34E40"></i></div></div>'; }
+  function hand(fw) { // five faces, 7 degrees apart, turning about a point below the hand
+    const fh = fw * 88 / 63; let s = '<div class="hand" aria-hidden="true"><div class="fan" style="width:' + fw + 'px;height:' + fh + 'px">';
+    for (let k = 0; k < 5; k++) s += '<i style="background:' + arts[k] + ';transform:rotate(' + (k - 2) * 7 + 'deg)"></i>';
+    return s + '</div></div>';
+  }
+  function row(n) { // the hand until the image rules are read: five whole cards side by side, upright, nothing overlapping
+    return '<div class="hand rowhand" aria-hidden="true">' + arts.map((a) => '<i style="background:' + a + '"></i>').join('') + '</div>';
+  }
+  function fit(p) { // give the hand's box the size of the fanned cards, so nothing around it is covered
+    p.querySelectorAll('.hand:not(.rowhand)').forEach((h) => { const f = h.querySelector('.fan'), fr = f.getBoundingClientRect(), rs = [...f.children].map((c) => c.getBoundingClientRect());
+      const l = Math.min(...rs.map((r) => r.left)), r = Math.max(...rs.map((r) => r.right)), t = Math.min(...rs.map((r) => r.top)), b = Math.max(...rs.map((r) => r.bottom));
+      h.style.width = (r - l) + 'px'; h.style.height = (b - t) + 'px'; f.style.marginLeft = (fr.left - l) + 'px'; f.style.marginTop = (fr.top - t) + 'px'; });
+  }
+  function screen(W, H, who, o = {}) {
+    const top = o.top ?? 24, bottom = o.bottom ?? 0, bar = W >= 768, wide = W >= 1024; const H1 = (fw) => (o.fan ? hand(fw) : o.row ? row() : ''); // no hand until both holds lift (D128)
+    const p = document.createElement('div'); p.className = 'screen ' + (wide ? 'wide' : 'phone') + (bar && !wide ? ' mid' : ''); p.style.width = W + 'px'; p.style.height = H + 'px';
+    const fw = bar ? 168 : (W < 360 || H < 600 ? 88 : 120);
+    const n = bar ? Math.max(3, Math.floor((Math.min(W, 1280) - 48 + 16) / (184 + 16))) : 2;
+    const start = '<button class="go' + (who === 'out' ? '' : ' second') + '">Start a deck</button><p class="note">No account needed.</p>';
+    const intro = wide ? '<div class="intro"><div class="say"><h1>' + SAY + '</h1>' + start + '</div>' + H1(fw) + '</div>' : '<div class="intro"><h1>' + SAY + '</h1>' + H1(fw) + start + '</div>';
+    const cont = '<h2>Continue building</h2><div class="cont">' + box('Izzet Tempo', 'Modern · draft, 41 of 60', '#24364F') + '<div class="side"><div class="f" style="color:#A39F93;font-size:12px">41 of 60 cards</div><div class="prog"><i></i></div><button class="go" style="min-width:0;align-self:stretch">Continue</button>' + (who === 'in' ? '<button class="go second" style="min-width:0;align-self:stretch">Start a deck</button>' : '') + '</div></div>';
+    const popular = '<h2>Popular decks</h2><div class="boxes" style="--n:' + n + '">' + Array.from({ length: n * 2 }, (_, i) => box(['Atraxa counters', 'Mono-red burn', 'Esper control', 'Elves'][i % 4], ['Commander · 100 cards', 'Modern · 60 cards', 'Pioneer · 60 cards', 'Pauper · 60 cards'][i % 4], arts[i % 5])).join('') + '</div>';
+    const recent = '<h2>Your decks</h2><div class="boxes" style="--n:' + n + '">' + Array.from({ length: n }, (_, i) => box(['Esper control', 'Elves', 'Mono-red burn'][i % 3], 'Modern · 60 cards', arts[(i + 2) % 5])).join('') + '</div>';
+    const day = '<h2>Card of the day</h2><div style="display:flex;gap:16px;align-items:center"><div style="width:120px;aspect-ratio:63/88;border-radius:6px;background:#3A2F4F;border:1px solid #2D2540"></div><div><div style="font-weight:600">Murktide Regent</div><div style="display:flex;gap:6px;align-items:center;font-size:12px;color:#A39F93"><span style="width:16px;height:16px;border-radius:4px;background:#E0B34A;color:#0C0A14;font-weight:600;text-align:center;line-height:16px">M</span>Mythic</div></div></div>';
+    const body = (who === 'out' ? intro + popular : who === 'guest' ? cont + '<div style="height:32px"></div>' + intro + popular : cont + recent + popular) + day + '<p class="foot">Unofficial fan content.<span>About</span><span>Privacy</span><span>Terms</span></p>';
+    p.innerHTML = '<div class="top"><div style="height:' + (bar ? 0 : top) + 'px"></div><div class="row"><span class="mark"></span>' + (bar ? '<b>Dracolich</b><span class="nav"><span>Cards</span><span>Decks</span><span>Sets</span></span>' : '') + '<span class="field">Search cards</span></div></div><div class="page"><div class="col">' + body + '</div></div>' + (bar ? '' : '<div class="tabbar"><div><span class="on">Home</span><span>Cards</span><span>Decks</span><span>Account</span></div><div style="height:' + bottom + 'px"></div></div>');
+    return p;
+  }
+  const m = location.hash.match(/(\d+)x(\d+)&(out|guest|in)/);
+  if (m) { document.body.className = 'one'; const g = (k, d) => +(location.hash.match(new RegExp(k + '=(\\d+)')) || [0, d])[1]; const sc = screen(+m[1], +m[2], m[3], { top: g('top', 24), bottom: g('bottom', 0), fan: location.hash.includes('fan'), row: location.hash.includes('row') }); document.body.append(sc); fit(sc); }
+  else for (const [who, cap] of [['out', 'Signed out'], ['in', 'Signed in, with a draft']]) { const f = document.createElement('figure'); f.innerHTML = '<figcaption>' + cap + '</figcaption>'; const sc = screen(360, 640, who); f.append(sc); document.body.append(f); fit(sc); }
+</script>
+</body>
+</html>

@@ -1,0 +1,169 @@
+<!-- @dsCard group="Motion" height=400 subtitle="Press + on a card, then try Undo" -->
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Add a card</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Source+Sans+3:wght@400;600&display=swap">
+<style>
+  body { margin: 0; padding: 24px; background: var(--lair-900, #0C0A14); color: var(--bone, #ECE9DF); font-family: var(--font-text, "Source Sans 3", system-ui, sans-serif); }
+  .wrap { position: relative; max-width: 520px; display: flex; flex-direction: column; gap: 16px; }
+  .deckbar { display: flex; align-items: baseline; gap: 8px; padding: 12px 16px; border-radius: var(--radius-md, 8px); background: var(--lair-800, #14111E); border: 1px solid var(--hairline, #2D2540); }
+  #count { display: inline-block; min-width: 28px; font-size: 24px; line-height: 30px; font-weight: 600; font-variant-numeric: tabular-nums; will-change: transform; }
+  .deckbar .of { font-size: 14px; color: var(--bone-dim, #A39F93); }
+  .grid { display: grid; grid-template-columns: repeat(4, minmax(0, 110px)); gap: 12px; }
+  .face { position: relative; aspect-ratio: 63 / 88; box-sizing: border-box; border-radius: 6px; background: var(--lair-700, #1D182B); border: 1px solid var(--hairline, #2D2540); overflow: hidden; display: flex; flex-direction: column; }
+  .face.added { border-color: var(--soulfire, #9B6BF2); box-shadow: var(--glow-soulfire, 0 0 18px rgba(155, 107, 242, 0.45)); }
+  .face .art { flex: 1 1 auto; }
+  .face .name { padding: 6px 8px 8px 8px; font-size: 12px; line-height: 16px; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .badge { position: absolute; top: 6px; right: 6px; width: 24px; height: 24px; box-sizing: border-box; border-radius: var(--radius-full, 9999px); background: var(--soulfire-deep, #6D3FD1); font-size: 12px; line-height: 24px; font-weight: 600; text-align: center; }
+  .add { position: absolute; right: 0; bottom: 20px; width: 44px; height: 44px; padding: 0; border: 0; background: none; display: flex; align-items: center; justify-content: center; cursor: pointer; }
+  .add span { width: 28px; height: 28px; border-radius: var(--radius-full, 9999px); background: var(--soulfire-deep, #6D3FD1); display: flex; align-items: center; justify-content: center; }
+  .add:focus-visible span { outline: 2px solid var(--soulfire, #9B6BF2); outline-offset: 2px; }
+  .add:active span { transform: scale(0.94); }
+  .shake { animation: shake 200ms cubic-bezier(0.2, 0, 0, 1); }
+  @keyframes shake { 0% { transform: translateX(0); } 25% { transform: translateX(-4px); } 75% { transform: translateX(4px); } 100% { transform: translateX(0); } }
+  .note { min-height: 20px; font-size: 14px; line-height: 20px; color: var(--bone-dim, #A39F93); }
+  .toast { display: flex; align-items: center; justify-content: space-between; height: 44px; box-sizing: border-box; padding: 0 4px 0 12px; border-radius: var(--radius-md, 8px); background: var(--lair-600, #261F38); border: 1px solid var(--hairline, #2D2540); box-shadow: var(--lift, 0 12px 32px rgba(0, 0, 0, 0.5)); font-size: 14px; opacity: 0; transform: translateY(16px); transition: opacity 150ms cubic-bezier(0.4, 0, 1, 1), transform 150ms cubic-bezier(0.4, 0, 1, 1); pointer-events: none; }
+  .toast.show { opacity: 1; transform: translateY(0); transition: opacity 250ms cubic-bezier(0.2, 0, 0, 1), transform 250ms cubic-bezier(0.2, 0, 0, 1); pointer-events: auto; }
+  .toast button { min-width: 56px; height: 44px; padding: 0 12px; border: 0; background: none; color: var(--soulfire, #9B6BF2); font: inherit; font-weight: 600; cursor: pointer; }
+  .ghost { position: fixed; left: 0; top: 0; border-radius: 6px; pointer-events: none; will-change: transform, opacity; }
+  @media (prefers-reduced-motion: reduce) { .shake { animation: none; } .toast, .toast.show { transition: opacity 150ms linear; transform: none; } }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="deckbar"><span id="count">67</span><span class="of">of 100 cards</span></div>
+  <div class="grid">
+    <div class="face" data-name="Beast Within" data-art="#25402C"><div class="art" style="background: #25402C"></div><div class="name">Beast Within</div><button class="add" aria-label="Add Beast Within"><span><svg aria-hidden="true" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#ECE9DF" stroke-width="3" stroke-linecap="round"><path d="M12 5v14M5 12h14"></path></svg></span></button></div>
+    <div class="face" data-name="Deepglow Skate" data-art="#1F3A55"><div class="art" style="background: #1F3A55"></div><div class="name">Deepglow Skate</div><button class="add" aria-label="Add Deepglow Skate"><span><svg aria-hidden="true" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#ECE9DF" stroke-width="3" stroke-linecap="round"><path d="M12 5v14M5 12h14"></path></svg></span></button></div>
+    <div class="face" data-name="Inexorable Tide" data-art="#1C3048"><div class="art" style="background: #1C3048"></div><div class="name">Inexorable Tide</div><button class="add" aria-label="Add Inexorable Tide"><span><svg aria-hidden="true" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#ECE9DF" stroke-width="3" stroke-linecap="round"><path d="M12 5v14M5 12h14"></path></svg></span></button></div>
+    <div class="face" data-name="Sol Ring" data-art="#3A3A3F" data-full="1"><div class="art" style="background: #3A3A3F"></div><div class="name">Sol Ring</div><span class="badge" aria-label="1 in deck">1</span><button class="add" aria-label="Add another Sol Ring"><span><svg aria-hidden="true" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#ECE9DF" stroke-width="3" stroke-linecap="round"><path d="M12 5v14M5 12h14"></path></svg></span></button></div>
+  </div>
+  <div class="note" id="note" role="status"></div>
+  <div class="toast" id="toast" role="status"><span id="toast-text"></span><button id="undo">Undo</button></div>
+</div>
+<script>
+(function () {
+  var POP = { k: 420, c: 18 };     // spring-pop: the count bump
+  var MOVE = 250;                  // the flight
+  var reduce = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+  var countEl = document.getElementById('count');
+  var note = document.getElementById('note');
+  var toast = document.getElementById('toast');
+  var toastText = document.getElementById('toast-text');
+  var count = 67;
+  var lastAdded = null;
+  var toastTimer = 0;
+  var bumpRaf = 0;
+
+  function bump() {
+    if (reduce) return;
+    cancelAnimationFrame(bumpRaf);
+    var s = 1.25, v = 0, last = performance.now();
+    function step(now) {
+      var dt = Math.min(0.032, (now - last) / 1000);
+      last = now;
+      var h = dt / 4;
+      for (var i = 0; i < 4; i++) { var a = -POP.k * (s - 1) - POP.c * v; v += a * h; s += v * h; }
+      if (Math.abs(v) < 0.02 && Math.abs(s - 1) < 0.002) { countEl.style.transform = 'scale(1)'; return; }
+      countEl.style.transform = 'scale(' + s.toFixed(4) + ')';
+      bumpRaf = requestAnimationFrame(step);
+    }
+    bumpRaf = requestAnimationFrame(step);
+  }
+
+  function land(face) {
+    face.classList.remove('added');
+    if (face.dataset.inDeck !== '1' || face.dataset.landed === '1') return;   // undone before it landed
+    face.dataset.landed = '1';
+    count += 1;
+    countEl.textContent = String(count);
+    bump();
+  }
+
+  function fly(face) {
+    var a = face.getBoundingClientRect();
+    var b = countEl.getBoundingClientRect();
+    var ghost = document.createElement('div');
+    ghost.className = 'ghost';
+    ghost.style.width = a.width + 'px';
+    ghost.style.height = a.height + 'px';
+    ghost.style.background = face.dataset.art;
+    document.body.appendChild(ghost);
+    var x0 = a.left, y0 = a.top;
+    var x1 = b.left + b.width / 2 - a.width / 2, y1 = b.top + b.height / 2 - a.height / 2;
+    var cx = (x0 + x1) / 2, cy = Math.min(y0, y1) - 40;    // a shallow arc
+    var t0 = performance.now();
+    function frame(now) {
+      var t = Math.min(1, (now - t0) / MOVE);
+      var e = t * t;                                        // ease-in
+      var x = (1 - e) * (1 - e) * x0 + 2 * (1 - e) * e * cx + e * e * x1;
+      var y = (1 - e) * (1 - e) * y0 + 2 * (1 - e) * e * cy + e * e * y1;
+      ghost.style.transform = 'translate(' + x.toFixed(1) + 'px,' + y.toFixed(1) + 'px) scale(' + (1 - 0.67 * e).toFixed(3) + ')';
+      ghost.style.opacity = t < 0.8 ? '1' : ((1 - t) / 0.2).toFixed(2);
+      if (t < 1) { requestAnimationFrame(frame); return; }
+      ghost.remove();
+      land(face);
+    }
+    requestAnimationFrame(frame);
+  }
+
+  function showToast(text) {
+    clearTimeout(toastTimer);
+    toastText.textContent = text;
+    toast.classList.add('show');
+    toastTimer = setTimeout(function () { toast.classList.remove('show'); }, 5000);
+  }
+
+  function add(face) {
+    var button = face.querySelector('.add');
+    if (face.dataset.full === '1' || face.dataset.inDeck === '1') {
+      button.classList.remove('shake');
+      void button.offsetWidth;
+      button.classList.add('shake');
+      note.textContent = 'Commander decks take one copy of ' + face.dataset.name + '.';
+      return;
+    }
+    note.textContent = '';
+    face.dataset.inDeck = '1';
+    face.dataset.landed = '0';
+    face.classList.add('added');                            // the view's one glow, until the copy lands
+    var badge = document.createElement('span');
+    badge.className = 'badge';
+    badge.setAttribute('aria-label', '1 in deck');
+    badge.textContent = '1';
+    face.appendChild(badge);
+    lastAdded = face;
+    showToast('Added ' + face.dataset.name);
+    if (reduce) land(face); else fly(face);
+  }
+
+  function undo() {
+    var face = lastAdded;
+    clearTimeout(toastTimer);
+    toast.classList.remove('show');
+    if (!face || face.dataset.inDeck !== '1') return;
+    if (face.dataset.landed === '1') { count -= 1; countEl.textContent = String(count); }
+    face.dataset.inDeck = '0';
+    face.classList.remove('added');
+    var badge = face.querySelector('.badge');
+    if (badge) badge.remove();
+    lastAdded = null;
+  }
+
+  Array.prototype.forEach.call(document.querySelectorAll('.face'), function (face) {
+    face.querySelector('.add').addEventListener('click', function () { add(face); });
+  });
+  document.getElementById('undo').addEventListener('click', undo);
+
+  window.__test = function () {
+    var faces = document.querySelectorAll('.face');
+    add(faces[0]); add(faces[3]);
+    return 'ok';
+  };
+})();
+</script>
+</body>
+</html>

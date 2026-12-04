@@ -1,0 +1,75 @@
+<!-- @dsCard group="Decks" height=440 subtitle="The commander section, the boards switch, the two swipes and the Adding to row, at a phone's 344-point strip" -->
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Boards and commanders</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Source+Sans+3:wght@400;600&display=swap">
+<style>
+  body { margin: 0; padding: 24px; background: var(--lair-900, #0C0A14); color: var(--bone, #ECE9DF); font-family: var(--font-text, "Source Sans 3", system-ui, sans-serif); font-size: 14px; line-height: 20px; display: flex; flex-wrap: wrap; gap: 32px; align-items: flex-start; }
+  figure { margin: 0; width: 344px; } figure.n { width: 304px; }
+  figcaption { font-size: 12px; line-height: 16px; color: var(--bone-dim, #A39F93); margin: 0 0 8px; }
+  figure > * + figcaption { margin-top: 20px; }
+  .panel { background: var(--lair-800, #14111E); border-radius: 12px; padding: 8px; display: flex; flex-direction: column; gap: 8px; }
+  .strip { height: 56px; display: flex; align-items: center; gap: 12px; padding-left: 8px; border-radius: 8px; background: var(--lair-700, #1D182B); box-sizing: border-box; }
+  .slot { flex: 0 0 12px; display: flex; justify-content: center; font-weight: 600; color: var(--bone-dim, #A39F93); font-variant-numeric: tabular-nums; }
+  .slot.c { color: var(--bone, #ECE9DF); }
+  .art { flex: 0 0 72px; height: 40px; border-radius: 4px; }
+  .n .art { display: none; }
+  .words { flex: 1 1 auto; min-width: 0; }
+  .words div { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .words .nm { font-weight: 600; } .words .t { font-size: 12px; line-height: 16px; color: var(--bone-dim, #A39F93); }
+  .menu { flex: 0 0 44px; height: 44px; border: 0; background: none; color: var(--bone-dim, #A39F93); font-size: 20px; }
+  .step { flex: 0 0 88px; display: flex; } .step b { width: 44px; height: 44px; text-align: center; line-height: 44px; font-size: 20px; font-weight: 400; color: var(--bone-dim, #A39F93); }
+  .empty { height: 56px; box-sizing: border-box; display: flex; align-items: center; justify-content: center; gap: 8px; border: 1px dashed var(--edge, #6F6490); border-radius: 8px; font-weight: 600; background: none; color: inherit; font: inherit; font-weight: 600; width: 100%; }
+  .boards { height: 36px; display: flex; border: 1px solid var(--edge, #6F6490); border-radius: 8px; overflow: hidden; }
+  .boards span { flex: 1 1 0; display: flex; align-items: center; justify-content: center; gap: 6px; font-weight: 600; color: var(--bone-dim, #A39F93); white-space: nowrap; }
+  .boards span + span { border-left: 1px solid var(--edge, #6F6490); }
+  .boards b { font-weight: 400; font-size: 12px; font-variant-numeric: tabular-nums; }
+  .boards .on { background: var(--lair-600, #261F38); color: var(--bone, #ECE9DF); box-shadow: inset 0 -2px 0 var(--soulfire, #9B6BF2); }
+  .swipe { position: relative; height: 56px; border-radius: 8px; overflow: hidden; }
+  .swipe .strip { position: absolute; top: 0; width: 100%; }
+  .under { position: absolute; inset: 0; display: flex; align-items: center; }
+  .under.rm { justify-content: flex-end; gap: 8px; padding-right: 16px; background: var(--danger, #F0616D); color: var(--lair-900, #0C0A14); font-weight: 600; }
+  .under.mv { background: var(--lair-600, #261F38); }
+  .mv button { flex: 0 0 88px; height: 56px; border: 0; border-right: 1px solid var(--edge, #6F6490); background: none; color: var(--bone, #ECE9DF); font: inherit; font-weight: 600; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; }
+  .head { height: 48px; display: flex; align-items: center; padding: 0 0 0 12px; background: var(--lair-700, #1D182B); border-bottom: 1px solid var(--edge, #6F6490); }
+  .head .a { flex: 1 1 auto; min-width: 0; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .head button { flex: 0 0 auto; height: 44px; padding: 0 12px; border: 0; background: none; color: var(--soulfire, #9B6BF2); font: inherit; font-weight: 600; white-space: nowrap; }
+</style>
+</head>
+<body>
+<template id="crown"><svg width="12" height="12" viewBox="0 0 12 12" fill="currentColor" aria-hidden="true"><path d="M1 3.5 3.5 6 6 2l2.5 4L11 3.5 10 10H2z"/></svg></template>
+<figure>
+  <figcaption>Two commanders above the boards switch</figcaption>
+  <div class="panel">
+    <div class="strip" data-c><span class="slot c"></span><div class="art" style="background:#3A2F4F"></div><div class="words"><div class="nm">Atraxa, Praetors' Voice</div><div class="t">Legendary Creature</div></div><button class="menu" aria-label="More for Atraxa, Praetors' Voice">⋯</button></div>
+    <div class="strip" data-c><span class="slot c"></span><div class="art" style="background:#4F4526"></div><div class="words"><div class="nm">Tymna the Weaver</div><div class="t">Legendary Creature</div></div><button class="menu" aria-label="More for Tymna the Weaver">⋯</button></div>
+    <div class="boards" role="tablist" aria-label="Board"><span class="on" role="tab" aria-selected="true">Deck <b>98</b></span><span role="tab">Sideboard <b>15</b></span><span role="tab">Maybe <b>12</b></span></div>
+  </div>
+  <figcaption>No commander yet, and a format with no sideboard</figcaption>
+  <div class="panel">
+    <button class="empty">+ Choose a commander</button>
+    <div class="boards" role="tablist" aria-label="Board"><span class="on" role="tab" aria-selected="true">Deck <b>0</b></span><span role="tab">Maybe <b>0</b></span></div>
+  </div>
+</figure>
+<figure>
+  <figcaption>Swiped left: remove</figcaption>
+  <div class="swipe"><div class="under rm"><svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M3 4.500h10M6.500 4.500V3h3v1.500M4.500 4.500l.5 8.500h6l.5-8.500"/></svg>Remove</div><div class="strip" style="left:-120px"><span class="slot c">4</span><div class="art" style="background:#24364F"></div><div class="words"><div class="nm">Counterspell</div><div class="t">Instant</div></div><div class="step"><b>−</b><b>+</b></div></div></div>
+  <figcaption>Swiped right: move, from the Deck</figcaption>
+  <div class="swipe"><div class="under mv"><button>Sideboard</button><button>Maybe</button></div><div class="strip" style="left:176px"><span class="slot c">4</span><div class="art" style="background:#24364F"></div><div class="words"><div class="nm">Counterspell</div><div class="t">Instant</div></div><div class="step"><b>−</b><b>+</b></div></div></div>
+  <figcaption>The phone's top row while adding to another board</figcaption>
+  <div class="head" role="status"><span class="a">Adding to Sideboard</span><button>Back to Deck</button><button>Done</button></div>
+</figure>
+<figure class="n">
+  <figcaption>A 304-point strip: no art window</figcaption>
+  <div class="panel">
+    <div class="strip" data-c><span class="slot c"></span><div class="art"></div><div class="words"><div class="nm">Atraxa, Praetors' Voice</div><div class="t">Legendary Creature</div></div><button class="menu" aria-label="More for Atraxa, Praetors' Voice">⋯</button></div>
+    <div class="boards" role="tablist" aria-label="Board"><span class="on" role="tab" aria-selected="true">Deck <b>98</b></span><span role="tab">Sideboard <b>15</b></span><span role="tab">Maybe <b>12</b></span></div>
+  </div>
+</figure>
+<script>
+  document.querySelectorAll('[data-c] .slot').forEach((s) => s.append(document.getElementById('crown').content.cloneNode(true)));
+</script>
+</body>
+</html>
