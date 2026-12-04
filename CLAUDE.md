@@ -124,6 +124,8 @@ npx jest lib/api.test.ts # one file
 
 - A test sits beside the file it tests, as `<name>.test.ts(x)`. Never under `app/`: expo-router
   turns every file there into a route.
+- **Two Jest projects.** `*.test.ts(x)` runs on jest-expo's phone preset. `*.web-test.tsx` draws with
+  react-native-web into jsdom, to read the HTML a browser gets: `npx jest --selectProjects web`.
 - **No test reaches the network.** `jest.setup.ts` installs `test/fake-api.ts` as axios's adapter.
   A test gives each request an answer with `fakeApi.on(method, pathEnding, handler)` and reads what
   was sent from `fakeApi.requests`. A request with no answer fails the test.
@@ -257,7 +259,8 @@ These have bitten us at least once each. Trust this list before re-deriving:
 15. **RN's `backfaceVisibility: "hidden"` doesn't reliably hide faces** without `transform-style: preserve-3d`, which RN doesn't expose. For card-flip effects, hide faces by computing opacity in a worklet (e.g., `opacity: rotation < 90 ? 1 : 0`) instead of relying on `backfaceVisibility`.
 
 16. **RN-Web 0.21 drops `accessibilityState`** → a selected tab or a chosen chip says nothing on the web.
-    Use `tabState` and `toggleState` from `lib/a11y.ts`.
+    Every control takes its state from `lib/a11y.ts`, never from the bare prop; `lib/a11y.test.ts` fails
+    on a bare one and on a `Pressable` with `disabled` and no `controlState`.
 
 ## Status
 

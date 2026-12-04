@@ -48,6 +48,7 @@ import {
 import { GuestDeckGone } from "@/components/guest-deck-gone";
 import { GuestNotice } from "@/components/guest-notice";
 import { PageContent } from "@/components/page-content";
+import { controlState } from "@/lib/a11y";
 import { ApiError } from "@/lib/api";
 import { useAuth } from "@/lib/auth";
 import { confirmDialog } from "@/lib/dialogs";
@@ -509,7 +510,9 @@ export default function DeckBuildScreen() {
               <Pressable
                 onPress={deleteDeck.isPending ? undefined : handleDeleteDeck}
                 disabled={deleteDeck.isPending}
+                accessibilityRole="button"
                 accessibilityLabel="Delete deck"
+                {...controlState({ busy: deleteDeck.isPending, disabled: deleteDeck.isPending })}
                 className="rounded-md border border-danger/40 px-3 py-2 hover:bg-danger/10 active:bg-danger/20"
                 style={{ opacity: deleteDeck.isPending ? 0.5 : 1 }}
               >
@@ -1307,7 +1310,9 @@ function AiSuggestionsPanel({
             <Pressable
               onPress={refreshing ? undefined : onRefresh}
               disabled={refreshing}
+              accessibilityRole="button"
               accessibilityLabel="Refresh AI suggestions"
+              {...controlState({ busy: refreshing, disabled: refreshing })}
               style={{
                 width: 28,
                 height: 28,
@@ -1557,7 +1562,8 @@ function ToggleSwitch({
     <Pressable
       onPress={() => onChange(!value)}
       accessibilityRole="switch"
-      accessibilityState={{ checked: value }}
+      accessibilityLabel="AI suggestions"
+      {...controlState({ checked: value })}
       style={{
         width: 42,
         height: 24,

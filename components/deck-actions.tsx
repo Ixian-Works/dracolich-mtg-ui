@@ -19,6 +19,7 @@ import { ExportDeckSheet } from "@/components/export-deck-sheet";
 import { FavoriteToggle } from "@/components/favorite-toggle";
 import { Sheet } from "@/components/sheet";
 import { useAuth } from "@/lib/auth";
+import { controlState } from "@/lib/a11y";
 import { DECK_ACTIONS, type SignInReason } from "@/lib/copy";
 import { deckLink } from "@/lib/deck-link";
 import { showFeedback } from "@/lib/feedback";
@@ -181,7 +182,7 @@ export function DeckActions({ deck }: { deck: DeckDto }) {
             accessibilityRole="button"
             accessibilityLabel={action.label}
             accessibilityHint={action.reason ?? action.line}
-            accessibilityState={{ disabled: !!action.disabled }}
+            {...controlState({ disabled: !!action.disabled })}
             disabled={action.disabled}
             onPress={() => choose(action)}
             className="border-b border-hairline py-3 hover:bg-lair-700 active:bg-lair-700"

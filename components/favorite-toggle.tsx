@@ -16,6 +16,7 @@ import Animated, {
   withSpring,
 } from "react-native-reanimated";
 
+import { onOffButton } from "@/lib/a11y";
 import { useAuth } from "@/lib/auth";
 import type { SignInReason } from "@/lib/copy";
 import { showFeedback } from "@/lib/feedback";
@@ -87,10 +88,12 @@ export function FavoriteToggle({
   return (
     <Pressable
       onPress={onPress}
-      accessibilityRole="togglebutton"
-      accessibilityLabel={`Favorite ${deck.name}`}
-      accessibilityState={{ checked: favorited }}
-      // Read after the name: "Favorite Mono Red, 12 favorites, on".
+      {...onOffButton(favorited)}
+      // The count is read after the name: "Favorite Mono Red, 12 favorites, on".
+      // react-native-web drops the value, so on the web it is in the name.
+      accessibilityLabel={
+        Platform.OS === "web" ? `Favorite ${deck.name}, ${countLabel(count)}` : `Favorite ${deck.name}`
+      }
       accessibilityValue={{ text: countLabel(count) }}
       hitSlop={4}
       style={{

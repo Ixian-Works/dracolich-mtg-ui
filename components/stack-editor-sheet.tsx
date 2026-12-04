@@ -52,6 +52,7 @@ import {
 } from "react-native";
 
 import { ManaCost } from "@/components/mana-cost";
+import { controlState } from "@/lib/a11y";
 import { boardOf, removeButtonLabel } from "@/lib/boards";
 import type { CardBoard, DeckCardDto } from "@/lib/queries/decks";
 import { legacy, palette, radii, tabular } from "@/lib/tokens";
@@ -400,6 +401,8 @@ function ActionRow({
         <Pressable
           onPress={busy ? undefined : () => onRemoveCard(card.card_id, boardOf(card))}
           disabled={busy}
+          accessibilityRole="button"
+          {...controlState({ busy, disabled: busy })}
           accessibilityLabel={removeButtonLabel(card)}
           className="flex-row items-center justify-center rounded-full border border-danger/40 px-5 py-3 hover:bg-danger/10 active:bg-danger/20"
           style={{ gap: 8, opacity: busy ? 0.5 : 1 }}
@@ -478,7 +481,9 @@ function CountButton({
     <Pressable
       onPress={disabled ? undefined : onPress}
       disabled={disabled}
+      accessibilityRole="button"
       accessibilityLabel={accessibilityLabel}
+      {...controlState({ disabled })}
       className={`items-center justify-center rounded-full border ${
         disabled
           ? "border-hairline/40 bg-lair-700/40"

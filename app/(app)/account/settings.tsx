@@ -9,6 +9,7 @@ import type { ReactNode } from "react";
 import { Pressable, ScrollView, Text, View } from "react-native";
 
 import { ToggleSwitch } from "@/components/toggle-switch";
+import { controlState } from "@/lib/a11y";
 import { SETTINGS, SIGN_OUT_CONFIRM } from "@/lib/copy";
 import { useAuth } from "@/lib/auth";
 import { confirmDialog } from "@/lib/dialogs";
@@ -121,7 +122,7 @@ function Row({
       accessibilityRole={role}
       accessibilityLabel={label}
       accessibilityHint={hint}
-      accessibilityState={role === "switch" ? { checked, disabled } : { disabled }}
+      {...controlState(role === "switch" ? { checked, disabled } : { disabled })}
       disabled={disabled}
       onPress={onPress}
       className={`${className} hover:bg-lair-700 active:bg-lair-700`}

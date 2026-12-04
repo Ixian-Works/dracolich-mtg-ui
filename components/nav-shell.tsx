@@ -8,6 +8,7 @@
 import { BrandMark } from "@/components/ui/brand-mark";
 import { SearchBar } from "@/components/search-bar";
 import { SearchSuggestions } from "@/components/search-suggestions";
+import { controlState, currentPage } from "@/lib/a11y";
 import { useAuth } from "@/lib/auth";
 import { confirmDialog } from "@/lib/dialogs";
 import { useSearchControls } from "@/lib/search";
@@ -297,6 +298,7 @@ function NavLink({ item, active }: { item: NavItem; active: boolean }) {
   return (
     <Link href={item.href as any} asChild>
       <Pressable
+        {...currentPage(active)}
         className={`flex-row items-center rounded-md px-3 py-2 ${stateClass}`}
         style={{ gap: 8 }}
       >
@@ -324,6 +326,8 @@ function TopBarAccountMenu({
       <Pressable
         className="flex-row items-center rounded-full p-1 hover:bg-lair-700/60 active:bg-lair-700/80"
         onPress={onToggle}
+        accessibilityRole="button"
+        {...controlState({ expanded: open })}
         accessibilityLabel={user ? `Account: ${user.username}` : "Account menu"}
         style={{ gap: 6 }}
       >
@@ -445,7 +449,9 @@ function MobileHeader({
       <Pressable
         onPress={onToggleDrawer}
         className="p-2"
+        accessibilityRole="button"
         accessibilityLabel={drawerOpen ? "Close menu" : "Open menu"}
+        {...controlState({ expanded: drawerOpen })}
       >
         <Ionicons
           name={drawerOpen ? "close" : "menu"}
