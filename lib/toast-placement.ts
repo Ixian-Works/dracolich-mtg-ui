@@ -73,8 +73,12 @@ export function toastPlacement(windowWidth: number, insets: Insets, panelWidth =
   };
 }
 
-/** How far left the toast sits, for a panel `progress` of the way in: half the panel's visible width. */
+/**
+ * How far left the toast sits, for a panel `progress` of the way in: half the
+ * panel's visible width. The panel's spring may overshoot; the toast doesn't
+ * copy that, so it never passes its place or nears the window's edge.
+ */
 export function panelShift(panelWidth: number, progress: number): number {
   "worklet";
-  return -(panelWidth * progress) / 2;
+  return -(panelWidth * Math.min(1, Math.max(0, progress))) / 2;
 }

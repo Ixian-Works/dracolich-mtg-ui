@@ -13,7 +13,7 @@
 // handle with `update()` to transition state and `close()` to dismiss.
 
 import { Ionicons } from "@expo/vector-icons";
-import { ReactNode, useEffect, useRef, useState } from "react";
+import { ReactNode, useCallback, useEffect, useRef, useState } from "react";
 import { ActivityIndicator, Platform, Pressable, Text, View, useWindowDimensions } from "react-native";
 import Animated, {
   Easing,
@@ -68,7 +68,7 @@ export function FeedbackProvider({ children }: { children: ReactNode }) {
   const idle = useSharedValue(0);
   const panelProgress = panel?.progress ?? idle;
   const panelWidth = panel?.width ?? 0;
-  const placement = toastPlacement(windowWidth, insets, panel?.open ? panelWidth : 0);
+  const placement = toastPlacement(windowWidth, insets, panel?.onScreen ? panelWidth : 0);
   const wide = placement.edge === "bottom";
   // The handlers below are registered once, so they read the edge through a ref.
   const wideRef = useRef(wide);
@@ -126,10 +126,17 @@ export function FeedbackProvider({ children }: { children: ReactNode }) {
 
   const dismiss = closeToast;
 
-  const left = () => {
+  // Stable, so a render during the fade doesn't start the fade again.
+  const left = useCallback(() => {
     setLeaving(false);
     setActive(null);
-  };
+  }, []);
+
+  // A fade only a wide screen plays: if the window turns narrow during it,
+  // the toast goes at once, as a phone's does.
+  useEffect(() => {
+    if (leaving && !wide) left();
+  }, [leaving, wide, left]);
 
   // Errors stay until dismissed (they carry information the user needs
   // to read). Loading + success are non-tap-dismissible (loading is
@@ -183,10 +190,8 @@ export function FeedbackProvider({ children }: { children: ReactNode }) {
           >
             <FeedbackIcon kind={active.kind} />
             <View style={placement.fitsItsWords ? { flexShrink: 1 } : { flex: 1 }}>
-              <Text
-                className="text-bone text-label"
-                numberOfLines={1}
-              >
+              {/* The title wraps and is never cut; a run with no space breaks anywhere (Alia, on #74). */}
+              <Text className="text-bone text-label" style={TITLE_WRAP}>
                 {active.title}
               </Text>
               {active.message && (
@@ -309,6 +314,9 @@ function WideToastMotion({
     </Animated.View>
   );
 }
+
+// Native Text breaks a word longer than its line by itself; the web needs telling.
+const TITLE_WRAP = Platform.OS === "web" ? ({ overflowWrap: "anywhere" } as object) : undefined;
 
 function borderColorFor(kind: FeedbackState["kind"]): string {
   switch (kind) {

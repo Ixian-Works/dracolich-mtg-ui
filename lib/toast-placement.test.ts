@@ -48,4 +48,9 @@ describe("panelShift", () => {
     // At 1024 the host's centre is 512; 220 to the left is 292, the centre of 0 to 584.
     expect(1024 / 2 + panelShift(440, 1)).toBe((1024 - 440) / 2);
   });
+
+  it("doesn't copy the panel's spring past its rest or back past its start", () => {
+    expect(panelShift(440, 1.26)).toBe(-220);
+    expect(panelShift(440, -0.1)).toBeCloseTo(0);
+  });
 });

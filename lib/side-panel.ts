@@ -11,9 +11,13 @@ import type { SharedValue } from "react-native-reanimated";
 
 export interface SidePanel {
   width: number;
-  /** Whether the panel is open or opening, as against closing or closed. */
-  open: boolean;
-  /** 0 when the panel is off screen, 1 when it is fully in. Animated by the panel. */
+  /**
+   * Whether any of the panel is on the screen: true from the moment it starts
+   * opening until its close has finished. While it is, the toast keeps the width
+   * of the area left of it, so it never runs past the window's left edge.
+   */
+  onScreen: boolean;
+  /** 0 when the panel is off screen, 1 when it is fully in. Animated by the panel, and may overshoot 1 on its spring. */
   progress: SharedValue<number>;
 }
 

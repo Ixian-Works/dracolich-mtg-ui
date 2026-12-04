@@ -1,4 +1,4 @@
-import { render, screen } from "@testing-library/react-native";
+import { act, render, screen } from "@testing-library/react-native";
 import { Text } from "react-native";
 
 import { CardDetailPanel } from "@/components/card-detail-panel";
@@ -15,7 +15,7 @@ jest.mock("expo-font", () => ({
 /** What the app's toast reads of the panel (D170). */
 function ToastsView() {
   const panel = useSidePanel();
-  return <Text>{panel ? `${panel.width} ${panel.open ? "open" : "closed"}` : "no panel"}</Text>;
+  return <Text>{panel ? `${panel.width} ${panel.onScreen ? "on screen" : "off screen"}` : "no panel"}</Text>;
 }
 
 function page(cardId: string | null) {
@@ -28,15 +28,28 @@ function page(cardId: string | null) {
 }
 
 describe("the card's side panel, for the toast", () => {
-  it("says its width and whether it is open, for as long as it is on the page", () => {
+  beforeEach(() => {
+    jest.useFakeTimers();
+  });
+
+  afterEach(() => {
+    jest.useRealTimers();
+  });
+
+  it("says its width, and whether it is on the screen until it has finished closing", () => {
     const { rerender, unmount } = render(page(null));
-    expect(screen.getByText("440 closed")).toBeTruthy();
+    expect(screen.getByText("440 off screen")).toBeTruthy();
 
     rerender(page("card-1"));
-    expect(screen.getByText("440 open")).toBeTruthy();
+    expect(screen.getByText("440 on screen")).toBeTruthy();
 
+    // Closing takes 220 ms; the panel is on the screen until it has gone.
     rerender(page(null));
-    expect(screen.getByText("440 closed")).toBeTruthy();
+    expect(screen.getByText("440 on screen")).toBeTruthy();
+    act(() => {
+      jest.advanceTimersByTime(400);
+    });
+    expect(screen.getByText("440 off screen")).toBeTruthy();
 
     unmount();
     render(<ToastsView />);

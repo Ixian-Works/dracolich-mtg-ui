@@ -15,9 +15,20 @@ jest.mock("expo-font", () => ({
 }));
 
 let mockReduceMotion = false;
+// Every timing the toast starts, so a test can count the fades.
+const mockTimings: number[] = [];
 jest.mock("react-native-reanimated", () => {
   const actual = jest.requireActual("react-native-reanimated");
-  return { __esModule: true, ...actual, default: actual.default, useReducedMotion: () => mockReduceMotion };
+  return {
+    __esModule: true,
+    ...actual,
+    default: actual.default,
+    useReducedMotion: () => mockReduceMotion,
+    withTiming: (toValue: number, ...rest: unknown[]) => {
+      mockTimings.push(toValue);
+      return actual.withTiming(toValue, ...rest);
+    },
+  };
 });
 
 const mockWindow = { width: 1024, height: 768 };
@@ -121,7 +132,7 @@ describe("the app's toast", () => {
     });
 
     // The panel opens: the toast fits what it leaves at once, and moves as the panel comes in.
-    act(() => setSidePanel({ width: 440, open: true, progress }));
+    act(() => setSidePanel({ width: 440, onScreen: true, progress }));
     expect(toastStyle("Couldn't save the favorite")).toMatchObject({ maxWidth: 296 });
     act(() => {
       progress.value = 0.5;
@@ -135,14 +146,21 @@ describe("the app's toast", () => {
     // Half the panel to the left: at 768 the host's centre is 384, the area's 164.
     expect(hostShift("Couldn't save the favorite")).toEqual([{ translateX: -220 }]);
 
-    // It closes: the toast's width is the window's again, and it moves back as the panel goes.
-    act(() => setSidePanel({ width: 440, open: false, progress }));
-    expect(toastStyle("Couldn't save the favorite")).toMatchObject({ maxWidth: 480 });
+    // It closes: the toast moves back as the panel goes, and keeps the area's
+    // width until the panel is off the screen, so it never runs off the left edge.
+    act(() => {
+      progress.value = 0.5;
+    });
+    nextFrame();
+    expect(hostShift("Couldn't save the favorite")).toEqual([{ translateX: -110 }]);
+    expect(toastStyle("Couldn't save the favorite")).toMatchObject({ maxWidth: 296 });
     act(() => {
       progress.value = 0;
     });
+    act(() => setSidePanel({ width: 440, onScreen: false, progress }));
     nextFrame();
     expect(hostShift("Couldn't save the favorite")).toEqual([{ translateX: -0 }]);
+    expect(toastStyle("Couldn't save the favorite")).toMatchObject({ maxWidth: 480 });
   });
 
   it("doesn't move on a phone, panel or not", () => {
@@ -151,7 +169,7 @@ describe("the app's toast", () => {
     renderApp();
     act(() => {
       showFeedback({ kind: "error", title: "Couldn't save the favorite" });
-      setSidePanel({ width: 440, open: true, progress });
+      setSidePanel({ width: 440, onScreen: true, progress });
     });
     act(() => {
       progress.value = 1;
@@ -169,16 +187,95 @@ describe("the app's toast", () => {
     act(() => {
       showFeedback({ kind: "success", title: "Removed from favorites", autoCloseMs: 0, action: { label: "Undo", onPress: undo } });
     });
+    act(() => {
+      jest.advanceTimersByTime(300); // it has finished entering
+    });
 
     fireEvent.press(screen.getByRole("button", { name: "Undo" }));
 
     expect(undo).toHaveBeenCalledTimes(1);
     // On a wide screen it fades where it is over `quick`, 150 ms, then goes.
+    act(() => {
+      jest.advanceTimersByTime(100);
+    });
     expect(screen.getByText("Removed from favorites")).toBeTruthy();
     act(() => {
-      jest.advanceTimersByTime(250);
+      jest.advanceTimersByTime(150);
     });
     expect(screen.queryByText("Removed from favorites")).toBeNull();
+  });
+
+  it("starts its fade once, however often the page draws during it", () => {
+    mockWindow.width = 1024;
+    const view = renderApp();
+    act(() => {
+      showFeedback({ kind: "success", title: "Removed from favorites", autoCloseMs: 0, action: { label: "Undo", onPress: () => {} } });
+    });
+    act(() => {
+      jest.advanceTimersByTime(300); // it has finished entering
+    });
+    mockTimings.length = 0;
+    fireEvent.press(screen.getByRole("button", { name: "Undo" }));
+
+    // The page draws again on every frame of the 150 ms fade.
+    for (let frame = 0; frame < 12; frame += 1) {
+      view.rerender(
+        <SafeAreaProvider initialMetrics={metrics}>
+          <FeedbackProvider>
+            <Text>{`The page, frame ${frame}`}</Text>
+          </FeedbackProvider>
+        </SafeAreaProvider>,
+      );
+      nextFrame();
+    }
+
+    expect(mockTimings.filter((to) => to === 0)).toHaveLength(1);
+    act(() => {
+      jest.advanceTimersByTime(100);
+    });
+    expect(screen.queryByText("Removed from favorites")).toBeNull();
+  });
+
+  it("closes a fading toast when the window turns narrow during the fade", () => {
+    mockWindow.width = 1024;
+    const view = renderApp();
+    act(() => {
+      showFeedback({ kind: "success", title: "Removed from favorites", autoCloseMs: 0, action: { label: "Undo", onPress: () => {} } });
+    });
+    act(() => {
+      jest.advanceTimersByTime(300); // it has finished entering
+    });
+    fireEvent.press(screen.getByRole("button", { name: "Undo" }));
+
+    // The window turns narrow before the fade has ended.
+    expect(screen.getByText("Removed from favorites")).toBeTruthy();
+    mockWindow.width = 767;
+    view.rerender(
+      <SafeAreaProvider initialMetrics={metrics}>
+        <FeedbackProvider>
+          <Text>The page, now narrow</Text>
+        </FeedbackProvider>
+      </SafeAreaProvider>,
+    );
+    act(() => {
+      jest.advanceTimersByTime(2000);
+    });
+
+    expect(screen.queryByText("Removed from favorites")).toBeNull();
+  });
+
+  it.each([
+    ["a wide screen", 1024],
+    ["a phone", 390],
+  ])("never cuts the title on %s", (_screen, width) => {
+    mockWindow.width = width;
+    renderApp();
+    const title = "Couldn't add Asmoranomardicadaistinaculdacar, the Underworld's Long-Named Guest to the deck";
+    act(() => {
+      showFeedback({ kind: "error", title });
+    });
+
+    expect(screen.getByText(title).props.numberOfLines).toBeUndefined();
   });
 
   it("closes a phone's toast at once, as it did", () => {
@@ -187,6 +284,9 @@ describe("the app's toast", () => {
     renderApp();
     act(() => {
       showFeedback({ kind: "success", title: "Removed from favorites", autoCloseMs: 0, action: { label: "Undo", onPress: undo } });
+    });
+    act(() => {
+      jest.advanceTimersByTime(300); // it has finished entering
     });
 
     fireEvent.press(screen.getByRole("button", { name: "Undo" }));
