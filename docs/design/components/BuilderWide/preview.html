@@ -34,7 +34,17 @@
   #grid { flex: 1 1 auto; min-height: 0; overflow: hidden; display: grid; gap: var(--space-4, 16px); align-content: start; }
   .face { position: relative; aspect-ratio: 63 / 88; border-radius: 4.75% / 3.4%; background: var(--lair-700, #1D182B); border: 1px solid var(--hairline, #2D2540); box-sizing: border-box; }
   .face.focus { outline: 2px solid var(--soulfire, #9B6BF2); outline-offset: 2px; }
-  .face .add { position: absolute; right: 6px; bottom: 6px; width: 32px; height: 32px; border-radius: 9999px; background: var(--lair-900, #0C0A14); border: 1px solid var(--edge, #6F6490); text-align: center; line-height: 30px; font-size: 18px; box-sizing: border-box; }
+  /* the row under a face (D168): 36 tall; each target is 44 and reaches 8 points into the gap below. From 88 wide the row's targets also reach 8 points sideways into the gutters and a card in the deck has the stepper; narrower, count and add, inside the column. */
+  .under.reach { margin: 0 -8px; }
+  .cell { min-width: 0; }
+  .under { height: 36px; display: flex; align-items: flex-start; justify-content: space-between; }
+  .under button { flex: 0 0 44px; width: 44px; height: 44px; padding: 4px 0 0; border: 0; background: none; display: flex; align-items: flex-start; justify-content: center; box-sizing: border-box; }
+  .under button i { width: 28px; height: 28px; border-radius: 9999px; display: flex; align-items: center; justify-content: center; box-sizing: border-box; }
+  .under .plus i { background: var(--soulfire-deep, #6D3FD1); }
+  .under .minus i { border: 1px solid var(--edge, #6F6490); }
+  .under .n { flex: 1 1 auto; min-width: 0; height: 36px; display: flex; align-items: center; justify-content: center; font-size: 14px; line-height: 20px; font-weight: 600; font-variant-numeric: tabular-nums; }
+  .under .n.left { justify-content: flex-start; padding-left: 4px; }
+  .under .sp { flex: 1 1 auto; }
   #rail { flex: 0 0 auto; box-sizing: border-box; display: flex; flex-direction: column; min-height: 0; background: var(--lair-800, #14111E); border-radius: var(--radius-lg, 12px); padding: var(--space-2, 8px); padding-bottom: 0; }
   #pinned { flex: 0 0 auto; display: flex; justify-content: center; padding: var(--space-2, 8px) 0 var(--space-4, 16px); }
   #pinned .face { width: var(--card-lg, 240px); }
@@ -121,10 +131,20 @@
   const texts = ['Lightning Bolt added to your deck.', '4 Lightning Bolt added to your deck. Modern decks take up to 4 copies of a card.', 'Asmoranomardicadaistinaculdacar removed from your sideboard.'];
   document.querySelector('#toast .msg').textContent = texts[+(h.match(/t=(\d)/) || [0, 0])[1]];
   const grid = document.getElementById('grid');
+  // A toast never covers the control that raised it: after a press in the lower half of the results it sits at their top (&tt).
+  if (h.includes('&tt')) { const t = document.getElementById('toast'); t.style.bottom = 'auto'; t.style.top = (grid.offsetTop + 8) + 'px'; }
+  const PLUS = '<svg aria-hidden="true" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#ECE9DF" stroke-width="3" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>', MINUS = '<svg aria-hidden="true" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#ECE9DF" stroke-width="3" stroke-linecap="round"><path d="M5 12h14"/></svg>';
+  // n copies in the deck; colW is the column's width. 88 is measured on the Card face page: two 44 targets reaching 8 points out, and a two-figure count.
+  function under(n, colW) {
+    const add = '<button class="plus" aria-label="Add one"><i>' + PLUS + '</i></button>';
+    return '<div class="under' + (colW >= 88 ? ' reach' : '') + '">' + (!n ? '<span class="sp"></span>' + add : colW >= 88 ? '<button class="minus" aria-label="Remove one"><i>' + MINUS + '</i></button><span class="n">' + n + '</span>' + add : '<span class="n left">' + n + '</span>' + add) + '</div>';
+  }
+  const inDeck = { 0: 4, 4: 1, 8: 12 };
   const cols = Math.max(1, Math.floor((grid.clientWidth + 16) / 184));
   grid.style.gridTemplateColumns = 'repeat(' + cols + ', 1fr)';
   const arts = ['#24364F', '#4A2A26', '#2C4A33', '#3A2F4F', '#4F4526', '#2A3F45'];
-  for (let i = 0; i < cols * 6; i++) grid.insertAdjacentHTML('beforeend', '<div class="face' + (i === 1 ? ' focus' : '') + '" style="background:' + arts[i % 6] + '"><span class="add">+</span></div>');
+  const colW = (grid.clientWidth - 16 * (cols - 1)) / cols;
+  for (let i = 0; i < cols * 6; i++) grid.insertAdjacentHTML('beforeend', '<div class="cell"><div class="face' + (i === 1 ? ' focus' : '') + '" style="background:' + arts[i % 6] + '"></div>' + under(inDeck[i], colW) + '</div>');
   const cards = [['Creatures', 16, [['4', 'Delver of Secrets', 'Creature · Human Wizard'], ['4', 'Dragon\'s Rage Channeler', 'Creature · Human Shaman'], ['4', 'Ledger Shredder', 'Creature · Bird Advisor'], ['2', 'Brazen Borrower', 'Creature · Faerie Rogue'], ['2', 'Murktide Regent', 'Creature · Dragon']]], ['Instants', 14, [['4', 'Lightning Bolt', 'Instant'], ['4', 'Counterspell', 'Instant'], ['3', 'Consider', 'Instant'], ['3', 'Unholy Heat', 'Instant']]], ['Lands', 11, [['4', 'Steam Vents', 'Land · Island Mountain'], ['4', 'Spirebluff Canal', 'Land'], ['3', 'Island', 'Basic Land · Island']]]];
   const list = document.getElementById('list');
   for (const [g, n, rows] of cards) {

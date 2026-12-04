@@ -106,7 +106,7 @@ See the Add a card reference.
 - The scrim's darkness follows the sheet's position. It is never animated on its own clock.
 - The peek grows from the card that was pressed, from 0.9 scale, on `spring-card`. It leaves over `quick`. With a pointer it opens after the pointer has rested for `quick` (D136). With reduced motion it fades and does not grow.
 - Dialogs rise 8 points and fade in over `quick`. Menus fade in over `instant`.
-- Toasts rise 16 points over `move` and leave over `quick`. On a wide screen a toast sits at the bottom, centred on the content, and in the wide builder on the results pane (D110).
+- Toasts rise 16 points over `move` and leave over `quick`. On a wide screen a toast sits at the bottom, centred on the content, and in the wide builder on the results pane (D110). In the builders a toast never covers the control that raised it, so it can sit at the top edge of its pane (D120, D110): there it comes down 16 points over `move`. A toast never slides from one edge to the other: the old one leaves over `quick` where it is, and the new one enters at its own edge.
 
 ## Press, hover and home
 
