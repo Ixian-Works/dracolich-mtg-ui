@@ -1,0 +1,49 @@
+<!-- @dsCard group="Screens" height=820 subtitle="About Dracolich, and the web footer that leads to it" -->
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>About</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Source+Sans+3:wght@400;600;700&display=swap">
+<style>
+  body { margin: 0; padding: 24px; background: var(--lair-900, #0C0A14); color: var(--bone, #ECE9DF); font-family: var(--font-text, "Source Sans 3", system-ui, sans-serif); font-size: 14px; line-height: 20px; display: flex; flex-wrap: wrap; gap: 32px; align-items: flex-start; }
+  body.one { padding: 0; }
+  figure { margin: 0; } figcaption { font-size: 12px; line-height: 16px; color: var(--bone-dim, #A39F93); margin-bottom: 8px; }
+  .screen { background: var(--lair-900, #0C0A14); outline: 1px solid var(--hairline, #2D2540); box-sizing: border-box; padding: 24px 16px; }
+  body.one .screen { outline: 0; }
+  .col { max-width: 640px; margin: 0 auto; }
+  .mark { display: flex; flex-direction: column; align-items: center; gap: 12px; margin-bottom: 16px; }
+  .emblem { width: 96px; height: 96px; border-radius: 50%; border: 2px solid var(--edge, #6F6490); box-sizing: border-box; }
+  .word { font-family: var(--font-display, "Cinzel", Georgia, serif); font-size: 24px; line-height: 30px; font-weight: 600; letter-spacing: 1px; }
+  .lead { font-size: 16px; line-height: 24px; text-align: center; margin: 0 0 24px; }
+  h2 { margin: 24px 0 4px; font-size: 12px; line-height: 16px; font-weight: 400; letter-spacing: 0.6px; text-transform: uppercase; color: var(--bone-dim, #A39F93); }
+  p { margin: 0; } a { color: var(--soulfire, #9B6BF2); }
+  .made { display: flex; align-items: center; gap: 8px; } .house { width: 24px; height: 24px; border-radius: 4px; border: 1.5px solid var(--edge, #6F6490); box-sizing: border-box; }
+  .rows { margin: 24px 0 16px; border-top: 1px solid var(--hairline, #2D2540); }
+  .row { display: flex; align-items: center; justify-content: space-between; min-height: 48px; border-bottom: 1px solid var(--hairline, #2D2540); } .row i { font-style: normal; color: var(--bone-dim, #A39F93); }
+  .ver { font-size: 12px; line-height: 16px; color: var(--bone-faint, #8F8B81); }
+  .foot { display: flex; flex-wrap: wrap; gap: 0 16px; align-items: center; font-size: 12px; line-height: 16px; color: var(--bone-dim, #A39F93); padding: 0 16px; box-sizing: border-box; background: var(--lair-900, #0C0A14); outline: 1px solid var(--hairline, #2D2540); }
+  .foot span, .foot a { display: inline-flex; align-items: center; min-height: 44px; }
+</style>
+</head>
+<body>
+<script>
+  // The notice is a stand-in of the same length. The real words are copied from the policy's page when the screen is built.
+  const notice = 'Dracolich is unofficial Fan Content permitted under the Fan Content Policy. Not approved/endorsed by Wizards. Portions of the materials used are property of Wizards of the Coast. ©Wizards of the Coast LLC.';
+  function about(W) {
+    const s = document.createElement('div'); s.className = 'screen'; s.style.width = W + 'px';
+    s.innerHTML = '<div class="col"><div class="mark"><div class="emblem"></div><div class="word">Dracolich</div></div><p class="lead">A deck builder for Magic: The Gathering players.</p>' +
+      '<h2>Unofficial fan content</h2><p>' + notice + '</p>' +
+      '<h2>Cards</h2><p>Card data and images come from <a href="#">Scryfall</a>. Artists are credited beside their art.</p>' +
+      '<h2>The assistant</h2><p>The dracolich\'s counsel is written by an AI model and can be wrong. Rule checks do not come from it. Asking for counsel sends your deck to the model\'s provider.</p>' +
+      '<h2>Made by</h2><p class="made"><i class="house"></i>An Ixian Works product</p>' +
+      '<div class="rows">' + ['Privacy policy', 'Terms', 'Open-source licences', 'Contact'].map(r => '<div class="row"><span>' + r + '</span><i>›</i></div>').join('') + '</div><p class="ver">Version 1.0.0</p></div>';
+    return s;
+  }
+  function foot(W) { const f = document.createElement('div'); f.className = 'foot'; f.style.width = W + 'px'; f.innerHTML = '<span>Unofficial fan content.</span><a href="#">About</a><a href="#">Privacy</a><a href="#">Terms</a>'; return f; }
+  const m = location.hash.match(/w=(\d+)/);
+  if (m) { document.body.className = 'one'; document.body.appendChild(/foot/.test(location.hash) ? foot(+m[1]) : about(+m[1])); }
+  else for (const [cap, el] of [['On a 360 phone', about(360)], ['On a wide screen, in its 640 column', about(720)], ['The web footer on Home, at 320 and at 1024', foot(320)], ['', foot(1024)]]) { const f = document.createElement('figure'); f.innerHTML = cap ? '<figcaption>' + cap + '</figcaption>' : ''; f.appendChild(el); document.body.appendChild(f); }
+</script>
+</body>
+</html>

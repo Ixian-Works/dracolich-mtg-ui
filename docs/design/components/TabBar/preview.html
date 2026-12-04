@@ -1,0 +1,45 @@
+<!-- @dsCard group="Navigation" height=330 subtitle="The phone's four tabs at 320, 360 and 390 points, and with larger text" -->
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Tab bar</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Source+Sans+3:wght@400;600&display=swap">
+<style>
+  body { margin: 0; padding: 24px; background: var(--lair-900, #0C0A14); color: var(--bone, #ECE9DF); font-family: var(--font-text, "Source Sans 3", system-ui, sans-serif); display: flex; flex-wrap: wrap; gap: 24px; align-items: flex-end; }
+  figure { margin: 0; }
+  figcaption { font-size: 12px; line-height: 16px; color: var(--bone-dim, #A39F93); margin-bottom: 8px; }
+  .bar { display: flex; box-sizing: border-box; background: var(--lair-800, #14111E); border-top: 1px solid var(--hairline, #2D2540); padding-bottom: 0; }
+  .tab { flex: 1 1 0; min-width: 0; min-height: 56px; box-sizing: border-box; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; padding: 6px 2px; border: 0; background: none; color: var(--bone-dim, #A39F93); font: inherit; font-size: 12px; line-height: 16px; cursor: pointer; }
+  .tab svg { width: 24px; height: 24px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linejoin: round; stroke-linecap: round; }
+  .tab[aria-selected="true"] { color: var(--soulfire, #9B6BF2); }
+  .tab[aria-selected="true"] svg { fill: currentColor; }
+  .tab:focus-visible { outline: 2px solid var(--soulfire, #9B6BF2); outline-offset: -4px; border-radius: 8px; }
+  .big .tab { font-size: 16px; line-height: 20px; }
+  .safe { height: 34px; background: var(--lair-800, #14111E); display: flex; justify-content: center; align-items: center; }
+  .safe i { width: 134px; height: 5px; border-radius: 9999px; background: var(--bone-dim, #A39F93); opacity: .6; }
+</style>
+</head>
+<body>
+<template id="t">
+  <div class="bar" role="tablist" aria-label="Main">
+    <button class="tab" role="tab" aria-selected="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 11 12 4l8 7v9h-5v-6H9v6H4z"/></svg><span>Home</span></button>
+    <button class="tab" role="tab" aria-selected="true"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="5" width="4" height="15" rx="1"/><rect x="10" y="5" width="4" height="15" rx="1"/><path d="m16.2 6.6 3-.8 3 13.6-3 .8z" transform="translate(-1.5 0)"/></svg><span>Cards</span></button>
+    <button class="tab" role="tab" aria-selected="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m12 4 9 4.5-9 4.5-9-4.5z"/><path d="m3 12.5 9 4.5 9-4.5M3 16l9 4.5 9-4.5" fill="none"/></svg><span>Decks</span></button>
+    <button class="tab" role="tab" aria-selected="false"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="9" r="3.5"/><path d="M5 20c.8-3.6 3.6-5.5 7-5.5s6.200 1.900 7 5.500z"/></svg><span>Account</span></button>
+  </div>
+</template>
+<figure><figcaption>320</figcaption><div class="phone" style="width:320px"></div></figure>
+<figure><figcaption>360</figcaption><div class="phone" style="width:360px"></div></figure>
+<figure><figcaption>390, above the home indicator</figcaption><div class="phone ind" style="width:390px"></div></figure>
+<figure><figcaption>320, text at its largest (16)</figcaption><div class="phone big" style="width:320px"></div></figure>
+<script>
+  // The drawings are stand-ins for the icons named in the README. Pressing a tab selects it, to show that the selected tab changes shape as well as colour.
+  document.querySelectorAll('.phone').forEach((p) => {
+    p.append(document.getElementById('t').content.cloneNode(true));
+    if (p.classList.contains('ind')) p.insertAdjacentHTML('beforeend', '<div class="safe" aria-hidden="true"><i></i></div>');
+    p.querySelectorAll('.tab').forEach((b) => b.addEventListener('click', () => p.querySelectorAll('.tab').forEach((o) => o.setAttribute('aria-selected', o === b))));
+  });
+</script>
+</body>
+</html>

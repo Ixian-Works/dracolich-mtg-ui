@@ -1,0 +1,63 @@
+<!-- @dsCard group="Decks" height=760 subtitle="The four charts of the statistics panel" -->
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Stats</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Source+Sans+3:wght@400;600;700&display=swap">
+<style>
+  body { margin: 0; padding: 24px; background: var(--lair-900, #0C0A14); color: var(--bone, #ECE9DF); font-family: var(--font-text, "Source Sans 3", system-ui, sans-serif); font-size: 14px; line-height: 20px; display: flex; flex-wrap: wrap; gap: 32px; align-items: flex-start; }
+  body.one { padding: 0; }
+  figure { margin: 0; } figcaption { font-size: 12px; line-height: 16px; color: var(--bone-dim, #A39F93); margin-bottom: 8px; }
+  .panel { display: flex; flex-direction: column; gap: 32px; }
+  section { display: flex; flex-direction: column; gap: 12px; }
+  h2 { margin: 0; font-size: 16px; line-height: 24px; font-weight: 600; }
+  p { margin: 0; color: var(--bone-dim, #A39F93); }
+  .plot { position: relative; display: grid; column-gap: 2px; align-items: end; height: 140px; border-bottom: 1px solid var(--hairline, #2D2540); }
+  .col { display: flex; flex-direction: column; align-items: center; justify-content: flex-end; gap: 4px; height: 100%; min-width: 0; }
+  .col span, .axis span { font-size: 12px; line-height: 16px; font-variant-numeric: tabular-nums; }
+  /* the count sits on a plate of the page's colour, above the average's line, so the line never crosses a number */
+  .col span { position: relative; z-index: 1; background: var(--lair-900, #0C0A14); padding: 0 2px; }
+  .col i { display: block; width: 100%; border-radius: 4px 4px 0 0; background: var(--bone-dim, #A39F93); }
+  .avg { position: absolute; top: 0; bottom: 0; border-left: 1px dashed var(--bone, #ECE9DF); }
+  .axis { display: grid; column-gap: 2px; color: var(--bone-dim, #A39F93); text-align: center; }
+  /* colour share: a segment is as wide as its share, 4 points at least, and carries its letter only where the letter fits */
+  .stripe { display: flex; height: 24px; border-radius: 4px; overflow: hidden; gap: 2px; }
+  .seg { min-width: 4px; overflow: hidden; display: flex; align-items: center; justify-content: center; font-size: 12px; line-height: 16px; font-weight: 600; color: #0C0A14; box-sizing: border-box; }
+  .seg.B { color: var(--bone, #ECE9DF); box-shadow: inset 0 0 0 1.5px var(--mana-black-ring, #8E8798); }
+  .legend { display: flex; flex-wrap: wrap; gap: 4px 16px; }
+  .legend span { display: inline-flex; align-items: center; gap: 6px; font-variant-numeric: tabular-nums; white-space: nowrap; }
+  .legend img { width: 16px; height: 16px; }
+  .types { display: flex; flex-wrap: wrap; gap: 4px 16px; } .types span { white-space: nowrap; font-variant-numeric: tabular-nums; } .types b { font-weight: 600; margin-right: 4px; }
+  .lands { font-size: 16px; line-height: 24px; font-variant-numeric: tabular-nums; }
+  .warn { display: flex; gap: 6px; color: var(--bone, #ECE9DF); } .warn svg { flex: 0 0 16px; margin-top: 2px; color: var(--warning, #E9A23B); }
+</style>
+</head>
+<body>
+<script>
+  const hex = { W: '#F8F6E8', U: '#5C9EE5', B: '#2D2A30', R: '#D34E40', G: '#5BA66B' }, word = { W: 'White', U: 'Blue', B: 'Black', R: 'Red', G: 'Green' };
+  const decks = {
+    mono: { fmt: 'Modern', size: 60, curve: [0, 12, 14, 8, 4, 2, 0, 0], pie: { R: 100 }, types: { Creature: 14, Instant: 16, Sorcery: 8, Enchantment: 2, Land: 20 }, lands: 20 },
+    five: { fmt: 'Commander', size: 100, curve: [3, 9, 14, 13, 10, 7, 4, 4], pie: { W: 42, U: 28, B: 17, R: 10, G: 3 }, types: { Creature: 28, Artifact: 12, Enchantment: 9, Instant: 8, Sorcery: 7, Planeswalker: 3, Battle: 1, Land: 36 }, lands: 36 },
+    low: { fmt: 'Commander', size: 100, curve: [0, 18, 138, 24, 9, 3, 1, 0], pie: { W: 96, U: 1, B: 1, R: 1, G: 1 }, types: { Creature: 38, Artifact: 22, Enchantment: 14, Instant: 12, Sorcery: 9, Planeswalker: 4, Battle: 2, Tribal: 2, Land: 24 }, lands: 24 },
+    none: { fmt: 'Modern', size: 60, curve: [4, 8, 10, 6, 4, 4, 2, 2], pie: {}, types: { Artifact: 32, Creature: 12, Land: 20 }, lands: 20 },
+  };
+  function panel(w, key) {
+    const d = decks[key], el = document.createElement('div'); el.className = 'panel'; el.style.width = w + 'px';
+    const zero = d.curve[0] > 0, bars = zero ? d.curve : d.curve.slice(1), n = bars.length, max = Math.max(...bars), spells = d.curve.reduce((a, b) => a + b, 0);
+    const avg = d.curve.reduce((a, b, i) => a + b * i, 0) / spells, pos = ((avg - (zero ? 0 : 1) + 0.5) / n * 100).toFixed(1);
+    const cols = 'grid-template-columns:repeat(' + n + ',minmax(0,1fr))', labels = (zero ? ['0'] : []).concat(['1', '2', '3', '4', '5', '6', '7+']);
+    const keys = Object.keys(d.pie), lo = Math.round(d.size * .35), hi = Math.round(d.size * .4), ratio = d.lands / d.size;
+    el.innerHTML = '<section><h2>Can I cast my spells on time?</h2><div class="plot" style="' + cols + '">' + bars.map(v => '<div class="col"><span>' + v + '</span><i style="height:' + Math.round(v / max * 116) + 'px"></i></div>').join('') + '<span class="avg" style="left:' + pos + '%"></span></div><div class="axis" style="' + cols + '">' + labels.map(l => '<span>' + l + '</span>').join('') + '</div><p>Mana value of ' + spells + ' spells. The dashed line marks the average, ' + avg.toFixed(1) + '.</p></section>' +
+      '<section><h2>What colours are my spells?</h2>' + (keys.length ? '<div class="stripe">' + keys.map(k => '<div class="seg ' + k + '" style="flex:' + d.pie[k] + ' 1 0;background:' + hex[k] + '">' + k + '</div>').join('') + '</div><div class="legend">' + keys.map(k => '<span><img alt="" src="https://svgs.scryfall.io/card-symbols/' + k + '.svg">' + word[k] + ' ' + d.pie[k] + '%</span>').join('') + '</div>' : '<p>This deck has no coloured spells.</p>') + '</section>' +
+      '<section><h2>What is the deck made of?</h2><div class="types">' + Object.entries(d.types).filter(e => e[0] !== 'Land').sort((a, b) => b[1] - a[1]).map(e => '<span><b>' + e[1] + '</b>' + e[0] + '</span>').join('') + '</div><p style="font-size:12px;line-height:16px">A card with two types counts in both.</p></section>' +
+      '<section><h2>How many lands?</h2><div class="lands">' + d.lands + ' of ' + d.size + ' cards are lands.</div><p>The usual range for ' + d.fmt + ' is ' + lo + ' to ' + hi + '.</p>' + (ratio < .3 ? '<div class="warn"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3 2 20h20L12 3zM12 10v5M12 17.5v.5"/></svg><span>That is few lands for this deck.</span></div>' : '') + '</section>';
+    requestAnimationFrame(() => el.querySelectorAll('.seg').forEach(s => { if (s.getBoundingClientRect().width < 20) s.textContent = ''; }));
+    return el;
+  }
+  const m = location.hash.match(/w=(\d+)/), k = (location.hash.match(/deck=(\w+)/) || [])[1];
+  if (m) { document.body.className = 'one'; document.body.appendChild(panel(+m[1], k || 'five')); }
+  else for (const [cap, w, key] of [['One colour, on a 360 phone', 312, 'mono'], ['Five colours, with spells that cost nothing', 312, 'five'], ['Few lands, large counts and thin shares, at 320', 272, 'low'], ['No coloured spells, in the wide rail', 384, 'none']]) { const f = document.createElement('figure'); f.innerHTML = '<figcaption>' + cap + '</figcaption>'; f.appendChild(panel(w, key)); document.body.appendChild(f); }
+</script>
+</body>
+</html>

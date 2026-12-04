@@ -1,0 +1,173 @@
+<!-- @dsCard group="Motion" height=600 subtitle="Hover or tap a stack, then a card" -->
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Stack</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Source+Sans+3:wght@400;600&display=swap">
+<style>
+  body { margin: 0; padding: 24px; background: var(--lair-900, #0C0A14); color: var(--bone, #ECE9DF); font-family: var(--font-text, "Source Sans 3", system-ui, sans-serif); }
+  .stage { display: flex; flex-wrap: wrap; gap: 32px; align-items: flex-start; }
+  .group { display: flex; flex-direction: column; gap: 8px; }
+  .head { display: flex; justify-content: space-between; width: 110px; font-size: 12px; line-height: 16px; color: var(--bone-dim, #A39F93); text-transform: uppercase; letter-spacing: 0.06em; }
+  .stack { position: relative; width: 110px; height: 488px; }
+  .card { position: absolute; left: 0; top: 8px; width: 110px; height: 154px; box-sizing: border-box; padding: 0; border-radius: 6px; background: var(--lair-700, #1D182B); border: 1px solid var(--hairline, #2D2540); overflow: hidden; display: flex; flex-direction: column; text-align: left; color: var(--bone, #ECE9DF); font: inherit; cursor: pointer; will-change: transform; transition: opacity 150ms cubic-bezier(0.2, 0, 0, 1); }
+  .card:focus-visible { outline: 2px solid var(--soulfire, #9B6BF2); outline-offset: 2px; }
+  .card .name { flex: 0 0 auto; padding: 6px 8px; font-size: 12px; line-height: 16px; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; background: var(--lair-600, #261F38); }
+  .card .art { flex: 1 1 auto; }
+  .side { display: flex; flex-direction: column; gap: 12px; max-width: 240px; }
+  .side p { margin: 0; font-size: 14px; line-height: 20px; color: var(--bone-dim, #A39F93); }
+  #deal { align-self: flex-start; height: 44px; padding: 0 20px; border-radius: var(--radius-md, 8px); border: 1px solid var(--edge, #6F6490); background: var(--lair-900, #0C0A14); color: var(--bone, #ECE9DF); font: inherit; font-size: 14px; font-weight: 600; cursor: pointer; }
+  #deal:focus-visible { outline: 2px solid var(--soulfire, #9B6BF2); outline-offset: 2px; }
+</style>
+</head>
+<body>
+<div class="stage">
+  <div class="group">
+    <div class="head"><span>Creatures</span><span>5</span></div>
+    <div class="stack">
+      <button class="card"><span class="name">Evolution Sage</span><span class="art" style="background: #2C4A33"></span></button>
+      <button class="card"><span class="name">Flux Channeler</span><span class="art" style="background: #233C5C"></span></button>
+      <button class="card"><span class="name">Thrummingbird</span><span class="art" style="background: #2A3550"></span></button>
+      <button class="card"><span class="name">Deepglow Skate</span><span class="art" style="background: #1F3A55"></span></button>
+      <button class="card"><span class="name">Atraxa, Praetors' Voice</span><span class="art" style="background: #2F3B4A"></span></button>
+    </div>
+  </div>
+  <div class="group">
+    <div class="head"><span>Instants</span><span>4</span></div>
+    <div class="stack">
+      <button class="card"><span class="name">Swords to Plowshares</span><span class="art" style="background: #4A4636"></span></button>
+      <button class="card"><span class="name">Counterspell</span><span class="art" style="background: #24364F"></span></button>
+      <button class="card"><span class="name">Beast Within</span><span class="art" style="background: #25402C"></span></button>
+      <button class="card"><span class="name">Anguished Unmaking</span><span class="art" style="background: #3D3528"></span></button>
+    </div>
+  </div>
+  <div class="side">
+    <p>The stack opens under the pointer. The card under the pointer rises, and the cards below it slide down to show it whole.</p>
+    <button id="deal">Deal again</button>
+  </div>
+</div>
+<script>
+(function () {
+  var H = 154;
+  var BASE = 0.20, FAN = 0.34;         // share of a card showing per card
+  var SOFT = { k: 140, c: 20 };        // spring-soft: fanning and dealing
+  var CARD = { k: 220, c: 24 };        // spring-card: lifting one card
+  var reduce = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+  var stacks = Array.prototype.map.call(document.querySelectorAll('.stack'), function (el) {
+    var s = { el: el, fanned: false, lifted: -1, cards: [] };
+    s.cards = Array.prototype.map.call(el.querySelectorAll('.card'), function (c) {
+      return { el: c, y: 0, v: 0, to: 0, raf: 0, timer: 0 };
+    });
+    return s;
+  });
+
+  // The fan opens downward from the card under the pointer (D143). That card and the ones above it
+  // stay where they rest, so the card that was aimed at never moves away from the pointer.
+  function targets(s) {
+    var l = s.lifted;
+    return s.cards.map(function (c, i) {
+      if (l < 0 || i < l) return i * BASE * H;
+      if (i === l) return i * BASE * H - 8;
+      return l * BASE * H + H + (i - l - 1) * FAN * H;
+    });
+  }
+
+  function paint(c) { c.el.style.transform = 'translateY(' + c.y.toFixed(2) + 'px)'; }
+
+  function run(c, cfg) {
+    cancelAnimationFrame(c.raf);
+    var last = performance.now();
+    function step(now) {
+      var dt = Math.min(0.032, (now - last) / 1000);
+      last = now;
+      var h = dt / 4;
+      for (var i = 0; i < 4; i++) {
+        var a = -cfg.k * (c.y - c.to) - cfg.c * c.v;
+        c.v += a * h;
+        c.y += c.v * h;
+      }
+      if (Math.abs(c.v) < 3 && Math.abs(c.y - c.to) < 0.3) { c.y = c.to; c.v = 0; paint(c); return; }
+      paint(c);
+      c.raf = requestAnimationFrame(step);
+    }
+    c.raf = requestAnimationFrame(step);
+  }
+
+  function update(s, cfg, stagger) {
+    var t = targets(s);
+    s.cards.forEach(function (c, i) {
+      clearTimeout(c.timer);
+      c.to = t[i];
+      if (reduce) { cancelAnimationFrame(c.raf); c.y = c.to; c.v = 0; paint(c); return; }
+      // The lifted card and the one that makes room for it move on spring-card; the rest fan on spring-soft, 12 ms apart.
+      var near = s.lifted >= 0 && (i === s.lifted || i === s.lifted + 1), far = s.lifted >= 0 ? i - s.lifted - 1 : 0;
+      var delay = stagger && far > 0 ? Math.min(far, 10) * 12 : 0, spring = stagger ? (near ? CARD : SOFT) : cfg;
+      if (delay === 0) run(c, spring);
+      else c.timer = setTimeout(function () { run(c, spring); }, delay);
+    });
+  }
+
+  function close(s) { s.fanned = false; s.lifted = -1; update(s, SOFT, false); }
+
+  stacks.forEach(function (s) {
+    s.el.addEventListener('pointerenter', function (e) {
+      if (e.pointerType !== 'mouse') return;
+      s.fanned = true;
+    });
+    s.el.addEventListener('pointerleave', function (e) {
+      if (e.pointerType !== 'mouse') return;
+      close(s);
+    });
+    s.cards.forEach(function (c, i) {
+      c.el.addEventListener('pointerenter', function (e) {
+        if (e.pointerType !== 'mouse') return;
+        s.fanned = true; s.lifted = i; update(s, CARD, true);
+      });
+      c.el.addEventListener('click', function () {
+        // Touch and keyboard: the first press lifts the card, the next would open it.
+        stacks.forEach(function (other) { if (other !== s && (other.fanned || other.lifted >= 0)) close(other); });
+        s.fanned = true; s.lifted = (s.lifted === i) ? -1 : i; update(s, CARD, false);
+      });
+    });
+  });
+
+  // The deal (D144): cards drop 24 points on spring-card, 3 ms apart across the whole deck, top of the first pile first.
+  // Only the first thirty move, and the rest are placed. The last one starts within 90 ms, and every card is within a point of its place by 350.
+  function deal() {
+    var g = 0; window.__deal = { start: performance.now(), near: 0, end: 0 };
+    stacks.forEach(function (s) {
+      s.fanned = false; s.lifted = -1;
+      var t = targets(s);
+      s.cards.forEach(function (c, i) {
+        var n = g++;
+        clearTimeout(c.timer); cancelAnimationFrame(c.raf);
+        c.to = t[i];
+        if (reduce || n >= 30) { c.y = c.to; c.v = 0; paint(c); c.el.style.opacity = '1'; return; }
+        c.y = c.to - 24; c.v = 0; paint(c);
+        c.el.style.opacity = '0';
+        c.timer = setTimeout(function () { c.el.style.opacity = '1'; run(c, CARD); }, n * 3);
+      });
+    });
+    (function watch() {
+      var moving = stacks.some(function (s) { return s.cards.some(function (c) { return c.y !== c.to || c.el.style.opacity === '0'; }); });
+      var near = stacks.every(function (s) { return s.cards.every(function (c) { return Math.abs(c.y - c.to) < 1 && c.el.style.opacity !== '0'; }); });
+      if (near && !window.__deal.near) window.__deal.near = performance.now();   // every card within a point of its place
+      if (moving) requestAnimationFrame(watch); else window.__deal.end = performance.now();
+    })();
+  }
+
+  document.getElementById('deal').addEventListener('click', deal);
+  stacks.forEach(function (s) { var t = targets(s); s.cards.forEach(function (c, i) { c.y = c.to = t[i]; paint(c); }); });
+  deal();
+
+  window.__test = function () {
+    var s = stacks[0];
+    s.fanned = true; s.lifted = 1; update(s, CARD, false);
+    return 'ok';
+  };
+})();
+</script>
+</body>
+</html>
