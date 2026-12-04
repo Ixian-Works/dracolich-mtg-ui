@@ -72,7 +72,7 @@ export default function DeckReviewScreen() {
         title: "Deck deleted",
         autoCloseMs: 1200,
       });
-      router.replace("/account/decks" as any);
+      router.replace("/decks?view=mine" as any);
     } catch (e) {
       const msg =
         e instanceof Error ? e.message : "Couldn't delete this deck.";

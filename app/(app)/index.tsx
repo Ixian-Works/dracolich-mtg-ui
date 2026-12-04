@@ -57,8 +57,8 @@ export default function Dashboard() {
   const isTablet = width >= TABLET_BREAKPOINT;
 
   // Dashboard only shows finished decks in "Your recent decks". Drafts
-  // (wizards the user exited without finalizing) live under /account/decks
-  // in a dedicated Drafts section so they don't clutter the recents rail.
+  // (wizards the user exited without finalizing) are in My decks, with their
+  // progress, so they don't clutter the recents rail.
   const myDecks = useMyDecks({ size: 6, status: "READY_TO_PLAY" });
   const popularDecks = usePopularDecks({ size: 6 });
   const featuredCardQuery = useNewestCards(1);
@@ -103,7 +103,7 @@ export default function Dashboard() {
             wide={isTablet}
           />
           <QuickActionCard
-            href="/decks"
+            href="/decks?view=browse"
             icon="layers-outline"
             title="Browse decks"
             description="Find community inspiration"
@@ -124,7 +124,7 @@ export default function Dashboard() {
                 icon="time-outline"
                 iconColor={palette.soulfire}
                 title="Your recent decks"
-                href="/account/decks"
+                href="/decks?view=mine"
                 linkLabel="See all"
               >
                 <DeckGrid
@@ -139,8 +139,8 @@ export default function Dashboard() {
               icon="trending-up"
               iconColor={palette.hoardGold}
               title="Popular decks"
-              href="/decks"
-              linkLabel="Explore"
+              href="/decks?view=browse&sort=popular"
+              linkLabel="See all"
               spacingTop={user ? 32 : 0}
             >
               <DeckGrid

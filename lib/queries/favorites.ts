@@ -13,7 +13,7 @@ import { useMutation, useQuery, useQueryClient, type QueryClient } from "@tansta
 import { api } from "../api";
 import { useAuth } from "../auth";
 import type { PageRecord } from "./cards";
-import type { DeckDto } from "./decks";
+import { holdsDeck, mapDeckPages, type DeckDto } from "./decks";
 
 export const FAVORITES_PAGE_SIZE = 100;
 
@@ -38,20 +38,22 @@ export function useIsFavorite(deckId: string | undefined): boolean {
   return !!deckId && (favorites.data?.content ?? []).some((deck) => deck.id === deckId);
 }
 
+/**
+ * The cached entries that hold this deck. Writing to any other, even the same
+ * value, would mark it fresh: statistics a card change had made stale, for one.
+ */
+const entriesWith = (qc: QueryClient, deckId: string) =>
+  qc.getQueriesData<unknown>({ queryKey: ["decks"] }).filter(([, data]) => holdsDeck(data, deckId));
+
 /** Moves a deck's favorites count by `delta` in every cached copy of it. */
 function shiftCount(qc: QueryClient, deckId: string, delta: number) {
   const shift = (deck: DeckDto): DeckDto =>
     deck.id === deckId
       ? { ...deck, favorites_count: Math.max(0, (deck.favorites_count ?? 0) + delta) }
       : deck;
-  for (const [key, data] of qc.getQueriesData<unknown>({ queryKey: ["decks"] })) {
-    if (!data || typeof data !== "object") continue;
-    if ("content" in data && Array.isArray((data as PageRecord<DeckDto>).content)) {
-      const page = data as PageRecord<DeckDto>;
-      qc.setQueryData(key, { ...page, content: page.content.map(shift) });
-    } else if ("id" in data) {
-      qc.setQueryData(key, shift(data as DeckDto));
-    }
+  for (const [key, data] of entriesWith(qc, deckId)) {
+    if (data && typeof data === "object" && "id" in data) qc.setQueryData(key, shift(data as DeckDto));
+    else qc.setQueryData(key, mapDeckPages(data, (page) => ({ ...page, content: page.content.map(shift) })));
   }
 }
 
@@ -74,7 +76,7 @@ export function useToggleFavorite() {
       await qc.cancelQueries({ queryKey: key });
       await qc.cancelQueries({ queryKey: ["decks"] });
       const previousFavorites = qc.getQueryData<PageRecord<DeckDto>>(key);
-      const previousDecks = qc.getQueriesData<unknown>({ queryKey: ["decks"] });
+      const previousDecks = entriesWith(qc, deck.id);
 
       const content = previousFavorites?.content ?? [];
       const already = content.some((d) => d.id === deck.id);
