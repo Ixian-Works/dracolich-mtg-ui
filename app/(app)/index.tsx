@@ -37,6 +37,7 @@ import {
 import { DeckTile } from "@/components/deck-tile";
 import { FavoriteToggle } from "@/components/favorite-toggle";
 import { PageContent } from "@/components/page-content";
+import { RarityMark } from "@/components/rarity-mark";
 import { useAuth } from "@/lib/auth";
 import { useNewestCards, type CardDto } from "@/lib/queries/cards";
 import {
@@ -514,12 +515,9 @@ function CardOfTheDay({
               </Text>
             )}
             {rarity && (
-              <Text
-                className="mt-1 text-center uppercase tracking-wider text-caption"
-                style={{ color: isMythic ? palette.rarityMythic : palette.hoardGold }}
-              >
-                {rarity}
-              </Text>
+              <View className="mt-1 items-center">
+                <RarityMark rarity={rarity} withWord />
+              </View>
             )}
           </Pressable>
         </Link>

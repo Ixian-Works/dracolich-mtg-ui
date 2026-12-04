@@ -14,6 +14,7 @@ import { Pressable, Text, View } from "react-native";
 
 import { useHoverPreviewWithCleanup } from "@/components/hover-preview";
 import type { CardBoard, DeckCardDto, DeckDto } from "@/lib/queries/decks";
+import { identityBorder } from "@/lib/color-identity";
 import { alpha, palette, tabular } from "@/lib/tokens";
 
 // Standard MTG card aspect (63mm × 88mm).
@@ -353,7 +354,7 @@ function PileCard({
     card.image_uri?.large ??
     card.image_uri?.small;
 
-  const accent = colorIdentityAccent(card.colors);
+  const accent = identityBorder(card.colors);
   const hover = useHoverPreviewWithCleanup();
   // Prefer the largest image we have for the zoom — pile thumbs use
   // `normal`, so falling through to `large` gives crisper preview text.
@@ -506,21 +507,3 @@ function pluralize(type: string, count: number): string {
   return `${type}s`;
 }
 
-function colorIdentityAccent(colors?: string[]): string {
-  if (!colors || colors.length === 0) return palette.hairline;
-  if (colors.length > 1) return palette.hoardGold;
-  switch (colors[0]) {
-    case "W":
-      return palette.manaWhite;
-    case "U":
-      return palette.manaBlue;
-    case "B":
-      return palette.manaBlack;
-    case "R":
-      return palette.manaRed;
-    case "G":
-      return palette.manaGreen;
-    default:
-      return palette.hairline;
-  }
-}

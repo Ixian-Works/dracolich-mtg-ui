@@ -134,7 +134,8 @@ npx jest lib/api.test.ts # one file
 - Covered so far: `lib/api.ts` (refresh, retry, session expiry), `lib/auth.tsx`, `lib/jwt.ts`,
   removing a card from one board (`lib/queries/decks.test.tsx`), the favorites queries
   (`lib/queries/favorites.test.tsx`), the favorite star (`components/favorite-toggle.test.tsx`), the
-  deck box (`components/deck-tile.test.tsx`), `lib/copy.ts`, and Settings with the assistant
+  deck box (`components/deck-tile.test.tsx`), colour identity and rarity (`lib/color-identity.test.ts`,
+  `components/color-identity.test.tsx`), `lib/copy.ts`, and Settings with the assistant
   setting (`components/settings-screen.test.tsx`).
 - **Settings kept on the device live in `lib/preferences.ts`,** one TanStack Query entry each over
   `lib/storage.ts`. They outlive sign-out. The assistant switch is the first: off until the player
@@ -191,7 +192,15 @@ Single atomic component with two modes:
 - `mode="carousel"` — full MTG aspect ratio (63/88), image-first, color-identity border, name + cost overlay (Pokemon-TCG-Pocket style)
 - `mode="list"` — 56px thumbnail + meta row (name, cost, type, 2-line oracle excerpt)
 
-Tolerant of missing data: falls back to a styled "card back" with name + cost when `default_art.image_uris` is absent. Color-identity accent helper maps `["W"|"U"|"B"|"R"|"G"]` to MTG hex tones; multi-color → gold (`#D4B25E`); colorless → neutral border.
+Tolerant of missing data: falls back to a styled "card back" with name + cost when `default_art.image_uris` is absent.
+
+**Colour identity and rarity come from one helper, `lib/color-identity.ts`** (D90 to D93, Ixian-Works/dracolich-mtg-ui#5). Never write a colour letter's hex again:
+
+- An identity is `<ColorIdentity colors size={12|16|20} hasCards />` (`components/color-identity.tsx`): the library's mana symbols in WUBRG order, read as one image labelled "White, blue, black". Cards and no colours show `{C}`, "Colorless"; no cards show nothing (`deckHasCards`).
+- A border in a card's colours is `identityBorder(colors)`: black's is `manaBlackRing`, several are gold.
+- A flat colour on a bar or a swatch is `flatColor(code)`, which rings black, and carries its letter in `letterOn(code)`.
+- Rarity is `<RarityMark rarity withWord? />` (`components/rarity-mark.tsx`): a 16-point lettered mark, labelled with its word when the word isn't beside it. Special and bonus cards get the neutral "S" mark.
+- A test that renders a mana symbol answers `/symbols` with `answerSymbols()` from `test/fake-api.ts`.
 
 `expo-image` with `cachePolicy="memory-disk"` keeps re-renders cheap on the cards screen.
 

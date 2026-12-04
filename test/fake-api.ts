@@ -163,3 +163,17 @@ const adapter: AxiosAdapter = async (config) => {
 // this has to be in place before `lib/api.ts` is first imported. `jest.setup.ts`
 // imports this file before any test does.
 axios.defaults.adapter = adapter;
+
+/**
+ * Answers `/symbols?symbol=` as the library does, for any screen that draws a
+ * mana symbol: a colour identity, a cost or a colour chip.
+ */
+export function answerSymbols() {
+  fakeApi.on('GET', '/symbols', (request) =>
+    ok({
+      symbol: request.query.symbol,
+      plaintext: `one ${request.query.symbol} mana`,
+      svg_uri: `https://svgs.test/${encodeURIComponent(request.query.symbol ?? '')}.svg`,
+    })
+  );
+}

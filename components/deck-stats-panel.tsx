@@ -15,7 +15,8 @@ import { Text, View } from "react-native";
 
 import { ManaCost } from "@/components/mana-cost";
 import type { DeckStatsDto } from "@/lib/queries/decks";
-import { alpha, legacy, palette, radii, tabular } from "@/lib/tokens";
+import { byColorOrder, colorName, flatColor, letterOn } from "@/lib/color-identity";
+import { alpha, palette, radii, tabular } from "@/lib/tokens";
 
 interface DeckStatsPanelProps {
   stats: DeckStatsDto;
@@ -25,23 +26,11 @@ interface DeckStatsPanelProps {
   chartWidth?: number;
 }
 
-const COLOR_HEX: Record<string, string> = {
-  W: palette.manaWhite,
-  U: palette.manaBlue,
-  B: legacy.chartBlack,
-  R: palette.manaRed,
-  G: palette.manaGreen,
-  C: palette.boneDim,
-};
+// A segment of the colour stripe narrower than this share of the deck has no
+// room for its letter. The legend under it always has one.
+const LETTER_MIN_SHARE = 0.1;
 
-const COLOR_LABELS: Record<string, string> = {
-  W: "White",
-  U: "Blue",
-  B: "Black",
-  R: "Red",
-  G: "Green",
-  C: "Colorless",
-};
+const HIDDEN = { accessibilityElementsHidden: true, importantForAccessibility: "no-hide-descendants", "aria-hidden": true } as const;
 
 export function DeckStatsPanel({ stats }: DeckStatsPanelProps) {
   return (
@@ -183,7 +172,7 @@ function ColorStripe({ pie }: { pie: Record<string, number> }) {
     () =>
       Object.entries(pie)
         .filter(([, v]) => v > 0)
-        .sort(([, a], [, b]) => b - a),
+        .sort(([a], [b]) => byColorOrder(a, b)),
     [pie]
   );
 
@@ -191,22 +180,27 @@ function ColorStripe({ pie }: { pie: Record<string, number> }) {
 
   return (
     <View>
-      {/* Stripe */}
+      {/* Stripe. A screen reader reads the legend, which says the same. */}
       <View
         className="flex-row overflow-hidden rounded-md"
         style={{ height: 22 }}
+        {...HIDDEN}
       >
         {entries.map(([code, v]) => (
           <View
             key={code}
-            style={{
-              flex: v / total,
-              backgroundColor: COLOR_HEX[code] ?? palette.boneDim,
-            }}
-          />
+            className="items-center justify-center"
+            style={{ flex: v / total, ...flatColor(code) }}
+          >
+            {v / total >= LETTER_MIN_SHARE && (
+              <Text className="text-caption" style={{ color: letterOn(code) }}>
+                {code}
+              </Text>
+            )}
+          </View>
         ))}
       </View>
-      {/* Legend */}
+      {/* Legend: a lettered swatch, the colour's name and its share. */}
       <View
         className="mt-2 flex-row flex-wrap"
         style={{ gap: 10 }}
@@ -214,15 +208,16 @@ function ColorStripe({ pie }: { pie: Record<string, number> }) {
         {entries.map(([code, v]) => (
           <View key={code} className="flex-row items-center" style={{ gap: 4 }}>
             <View
-              style={{
-                width: 8,
-                height: 8,
-                borderRadius: radii.full,
-                backgroundColor: COLOR_HEX[code] ?? palette.boneDim,
-              }}
-            />
+              className="items-center justify-center"
+              style={{ width: 16, height: 16, borderRadius: radii.sm, ...flatColor(code) }}
+              {...HIDDEN}
+            >
+              <Text className="text-caption" style={{ color: letterOn(code) }}>
+                {code}
+              </Text>
+            </View>
             <Text className="text-bone text-caption">
-              {COLOR_LABELS[code] ?? code}
+              {colorName(code)}
             </Text>
             <Text style={tabular} className="text-bone-dim text-caption">
               {Math.round((v / total) * 100)}%

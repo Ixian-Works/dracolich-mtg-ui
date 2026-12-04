@@ -54,8 +54,8 @@ import {
 import { ManaCost } from "@/components/mana-cost";
 import { boardOf, removeButtonLabel } from "@/lib/boards";
 import type { CardBoard, DeckCardDto } from "@/lib/queries/decks";
+import { identityBorder } from "@/lib/color-identity";
 import { legacy, palette, radii, tabular } from "@/lib/tokens";
-
 
 // Standard MTG aspect (63 × 88 mm).
 const CARD_ASPECT = 63 / 88;
@@ -305,7 +305,7 @@ function CardPage({
           borderRadius: 16,
           overflow: "hidden",
           borderWidth: 2,
-          borderColor: colorIdentityAccent(card.colors),
+          borderColor: identityBorder(card.colors),
           backgroundColor: palette.lair700,
           // Active page gets a subtle purple glow so the user can tell
           // which page is "armed" for the action row below.
@@ -611,21 +611,3 @@ function maxCopiesPerCard(format?: string, typeLine?: string): number {
   }
 }
 
-function colorIdentityAccent(colors?: string[]): string {
-  if (!colors || colors.length === 0) return palette.hairline;
-  if (colors.length > 1) return palette.hoardGold;
-  switch (colors[0]) {
-    case "W":
-      return palette.manaWhite;
-    case "U":
-      return palette.manaBlue;
-    case "B":
-      return palette.manaBlack;
-    case "R":
-      return palette.manaRed;
-    case "G":
-      return palette.manaGreen;
-    default:
-      return palette.hairline;
-  }
-}

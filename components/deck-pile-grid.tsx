@@ -23,6 +23,7 @@ import Animated, {
 
 import { useHoverPreviewWithCleanup } from "@/components/hover-preview";
 import type { CardBoard, DeckCardDto, DeckDto } from "@/lib/queries/decks";
+import { identityBorder } from "@/lib/color-identity";
 import { palette, radii, tabular } from "@/lib/tokens";
 
 // Standard MTG card aspect (63mm × 88mm).
@@ -203,7 +204,7 @@ function CommanderCard({
 }) {
   const imageUri =
     card.image_uri?.large ?? card.image_uri?.normal ?? card.image_uri?.png;
-  const accent = colorIdentityAccent(card.colors);
+  const accent = identityBorder(card.colors);
   const hover = useHoverPreviewWithCleanup();
   // Anchor for the floating preview — measureInWindow on hover so the
   // preview floats next to the commander card instead of pinning to the
@@ -494,7 +495,7 @@ function PileCard({
     card.image_uri?.png ??
     card.image_uri?.small;
 
-  const accent = colorIdentityAccent(card.colors);
+  const accent = identityBorder(card.colors);
   const hover = useHoverPreviewWithCleanup();
   // Anchor ref — measureInWindow on hover so the floating preview can
   // float next to the pile card rather than pinning to the top-right.
@@ -608,21 +609,3 @@ function pluralize(type: string, count: number): string {
   return `${type}s`;
 }
 
-function colorIdentityAccent(colors?: string[]): string {
-  if (!colors || colors.length === 0) return palette.hairline;
-  if (colors.length > 1) return palette.hoardGold;
-  switch (colors[0]) {
-    case "W":
-      return palette.manaWhite;
-    case "U":
-      return palette.manaBlue;
-    case "B":
-      return palette.manaBlack;
-    case "R":
-      return palette.manaRed;
-    case "G":
-      return palette.manaGreen;
-    default:
-      return palette.hairline;
-  }
-}

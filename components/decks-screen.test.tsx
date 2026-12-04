@@ -7,7 +7,7 @@ import DecksScreen from '@/app/(app)/decks/index';
 import { deckColumns } from '@/components/deck-grid';
 import { AuthProvider } from '@/lib/auth';
 import type { DeckDto } from '@/lib/queries/decks';
-import { failure, fakeApi, ok } from '@/test/fake-api';
+import { answerSymbols, failure, fakeApi, ok } from '@/test/fake-api';
 import { accessTokenExpiringIn, storeTokens } from '@/test/tokens';
 
 let mockParams: Record<string, string> = {};
@@ -48,6 +48,8 @@ beforeEach(() => {
   Platform.OS = 'web';
   mockParams = {};
   jest.clearAllMocks();
+  // Deck boxes draw their colour identity with the library's mana symbols.
+  answerSymbols();
 });
 afterEach(() => {
   queryClient?.clear();
