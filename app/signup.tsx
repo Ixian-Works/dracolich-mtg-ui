@@ -19,6 +19,8 @@ import { FormField } from "@/components/form-field";
 import { BrandMark } from "@/components/ui/brand-mark";
 import { ApiError } from "@/lib/api";
 import { useAuth } from "@/lib/auth";
+import { GUEST } from "@/lib/copy";
+import { useGuest, useGuestTimeLeft } from "@/lib/guest-decks";
 import { alpha, palette } from "@/lib/tokens";
 
 // Glass card surface — translucent over the body radial gradient on web,
@@ -66,8 +68,13 @@ const schema = z
 
 type FormValues = z.infer<typeof schema>;
 
+const TWO_DAYS = 48 * 3_600_000;
+
 export default function SignUpScreen() {
   const { register } = useAuth();
+  const guestDecks = useGuest().guest.decks;
+  const guestTimeLeft = useGuestTimeLeft();
+  const newest = guestDecks.at(-1);
   const [serverError, setServerError] = useState<string | null>(null);
   const [successMessage, setSuccessMessage] = useState<string | null>(null);
 
@@ -139,6 +146,12 @@ export default function SignUpScreen() {
               Check your email
             </Text>
             <Text className="mb-8 text-center text-bone-dim text-body">{successMessage}</Text>
+            {newest && (
+              <Text className="mb-8 text-center text-bone text-body">
+                {GUEST.confirmThenSignIn(guestDecks.length)}
+                {guestTimeLeft <= TWO_DAYS ? ` ${GUEST.keptFor(guestDecks.length, guestTimeLeft)}` : ""}
+              </Text>
+            )}
             <Link href="/login" replace asChild>
               <Pressable
                 className="mt-2 items-center rounded-md bg-soulfire py-3"
@@ -147,6 +160,16 @@ export default function SignUpScreen() {
                 <Text className="text-white text-label">Go to sign in</Text>
               </Pressable>
             </Link>
+            {newest && (
+              <Pressable
+                accessibilityRole="button"
+                onPress={() => router.replace(`/decks/${newest.id}/build` as any)}
+                className="mt-4 items-center justify-center"
+                style={{ minHeight: 44 }}
+              >
+                <Text className="text-soulfire text-label">{GUEST.keepBuilding}</Text>
+              </Pressable>
+            )}
           </View>
         </ScrollView>
       </KeyboardAvoidingView>
@@ -177,7 +200,7 @@ export default function SignUpScreen() {
           Create account
         </Text>
         <Text className="mb-8 text-center text-bone-dim text-body">
-          Start building your decks
+          {newest ? GUEST.comesWithYou(guestDecks.map((deck) => deck.name)) : "Start building your decks"}
         </Text>
 
         <FormField

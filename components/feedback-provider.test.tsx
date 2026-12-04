@@ -4,6 +4,7 @@ import { getAnimatedStyle, makeMutable } from "react-native-reanimated";
 import { SafeAreaProvider } from "react-native-safe-area-context";
 
 import { FeedbackProvider } from "@/components/feedback-provider";
+import { GUEST } from "@/lib/copy";
 import { showFeedback } from "@/lib/feedback";
 import { setSidePanel } from "@/lib/side-panel";
 
@@ -264,18 +265,19 @@ describe("the app's toast", () => {
     expect(screen.queryByText("Removed from favorites")).toBeNull();
   });
 
-  it.each([
-    ["a wide screen", 1024],
-    ["a phone", 390],
-  ])("never cuts the title on %s", (_screen, width) => {
-    mockWindow.width = width;
-    renderApp();
-    const title = "Couldn't add Asmoranomardicadaistinaculdacar, the Underworld's Long-Named Guest to the deck";
-    act(() => {
-      showFeedback({ kind: "error", title });
-    });
-
-    expect(screen.getByText(title).props.numberOfLines).toBeUndefined();
+  // Alia, on #74: the title wraps and is never cut, so a long name keeps what
+  // happened to it. This replaces #69's three lines.
+  it.each(["loading", "success", "error", "info"] as const)("never cuts the title of a toast that says %s, wide or narrow", (kind) => {
+    const title = GUEST.gone(["The Ur-Dragon and all of its many, many children"]);
+    for (const width of [1024, 390]) {
+      mockWindow.width = width;
+      const view = renderApp();
+      act(() => {
+        showFeedback({ kind, title, autoCloseMs: 0 });
+      });
+      expect(screen.getByText(title).props.numberOfLines).toBeUndefined();
+      view.unmount();
+    }
   });
 
   it("closes a phone's toast at once, as it did", () => {

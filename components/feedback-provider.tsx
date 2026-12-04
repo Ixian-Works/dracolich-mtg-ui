@@ -87,7 +87,7 @@ export function FeedbackProvider({ children }: { children: ReactNode }) {
 
   function scheduleAutoClose(state: FeedbackState) {
     clearTimer();
-    if (state.kind !== "success") return;
+    if (state.kind !== "success" && state.kind !== "info") return;
     const ms = state.autoCloseMs ?? DEFAULT_SUCCESS_MS;
     if (ms <= 0) return;
     autoCloseTimerRef.current = setTimeout(() => {
@@ -141,7 +141,7 @@ export function FeedbackProvider({ children }: { children: ReactNode }) {
   // Errors stay until dismissed (they carry information the user needs
   // to read). Loading + success are non-tap-dismissible (loading is
   // busy; success auto-closes on its own).
-  const tapToDismiss = active?.kind === "error";
+  const tapToDismiss = active?.kind === "error" || active?.kind === "info";
 
   return (
     <View style={{ flex: 1 }}>
@@ -326,6 +326,8 @@ function borderColorFor(kind: FeedbackState["kind"]): string {
       return alpha(palette.success, 0.45);
     case "error":
       return alpha(palette.danger, 0.45);
+    case "info":
+      return palette.edge;
   }
 }
 
@@ -349,6 +351,13 @@ function FeedbackIcon({ kind }: { kind: FeedbackState["kind"] }) {
         style={{ width: 36, height: 36 }}
       >
         <Ionicons name="checkmark" size={22} color={palette.success} />
+      </View>
+    );
+  }
+  if (kind === "info") {
+    return (
+      <View className="items-center justify-center rounded-full bg-lair-700" style={{ width: 36, height: 36 }}>
+        <Ionicons name="information-circle-outline" size={22} color={palette.boneDim} />
       </View>
     );
   }
