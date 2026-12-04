@@ -189,7 +189,16 @@ Single component picks layout from `useWindowDimensions()`:
 Single atomic component with two modes:
 
 - `mode="carousel"` — full MTG aspect ratio (63/88), image-first, color-identity border, name + cost overlay (Pokemon-TCG-Pocket style)
-- `mode="list"` — 56px thumbnail + meta row (name, cost, type, 2-line oracle excerpt)
+- `mode="list"` — the card strip (`components/card-strip.tsx`, issue #20, D94 to D96)
+
+**The card strip** is the row that shows a card in every list. It takes a `CardDto` or a
+`DeckCardDto`. It is `strip.height` (56) tall: the count, a window on the art crop `strip.artWidth`
+by `strip.artHeight`, the name over the type line, and the cost at 16 points, five symbols to a row
+(12 points past ten). A card with no art crop gets an empty `lair-800` window, never a crop of the full
+image. It is `lair-700` at rest and `lair-600` under the pointer or the finger. `stepper` puts minus and
+plus in the cost's place, as buttons beside the strip's own, and `addBlockedReason` stops the plus and
+says why. `problem` replaces the type line with the rule the card breaks. `CardStripPlaceholder` is its
+loading shape, and only its bars pulse.
 
 Tolerant of missing data: falls back to a styled "card back" with name + cost when `default_art.image_uris` is absent. Color-identity accent helper maps `["W"|"U"|"B"|"R"|"G"]` to MTG hex tones; multi-color → gold (`#D4B25E`); colorless → neutral border.
 

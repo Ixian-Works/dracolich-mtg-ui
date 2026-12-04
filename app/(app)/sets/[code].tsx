@@ -12,6 +12,7 @@ import { FlatList, Pressable, Text, View, useWindowDimensions } from "react-nati
 
 import { CardDetailPanel } from "@/components/card-detail-panel";
 import { CardDetailSheet } from "@/components/card-detail-sheet";
+import { CardStripPlaceholder } from "@/components/card-strip";
 import { CardTile } from "@/components/card-tile";
 import { ColorFilterChips, TypeFilterChips, toggleSetKey } from "@/components/filter-chips";
 import { PageContent } from "@/components/page-content";
@@ -173,7 +174,6 @@ function Message({ text, action, onAction }: { text: string; action: string; onA
 }
 
 const PLACEHOLDER_ROWS = 8;
-const CARD_ROW_HEIGHT = 72;
 
 /** The page's shape while the set loads: its header, then eight rows. */
 function SetPagePlaceholder() {
@@ -198,12 +198,8 @@ function RowPlaceholders({ label }: { label?: string }) {
   return (
     <View accessible={!!label} accessibilityLabel={label}>
       {Array.from({ length: PLACEHOLDER_ROWS }, (_, i) => (
-        <View key={i} testID="row-placeholder" className="flex-row items-center px-6" style={{ height: CARD_ROW_HEIGHT, gap: 14 }}>
-          <View style={{ width: 40, height: 56, borderRadius: 4, backgroundColor: palette.lair700 }} />
-          <View style={{ flex: 1, gap: 8 }}>
-            <View style={{ width: "55%", height: 14, borderRadius: 4, backgroundColor: palette.lair700 }} />
-            <View style={{ width: "35%", height: 12, borderRadius: 4, backgroundColor: palette.lair700 }} />
-          </View>
+        <View key={i} testID="row-placeholder" className="mb-2 px-6">
+          <CardStripPlaceholder />
         </View>
       ))}
     </View>

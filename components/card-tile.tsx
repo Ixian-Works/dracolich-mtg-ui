@@ -1,6 +1,6 @@
 // Single-card visualization. Atomic unit reused across:
 // - Card carousel (mode="carousel"): full card-shaped, image-first
-// - Search results / deck contents (mode="list"): horizontal row, thumbnail + meta
+// - Search results / deck contents (mode="list"): the card strip (components/card-strip.tsx)
 //
 // Tolerant of missing fields — falls back to a text-only card if no image art
 // is available, so the search seed-state never crashes the UI.
@@ -8,6 +8,7 @@
 import { Image } from "expo-image";
 import { Platform, Pressable, Text, View } from "react-native";
 
+import { CardStrip } from "@/components/card-strip";
 import { ManaCost } from "@/components/mana-cost";
 import type { CardDto } from "@/lib/queries/cards";
 import { alpha, legacy, palette, radii } from "@/lib/tokens";
@@ -27,7 +28,11 @@ export function CardTile({ card, mode, onPress, width = 240 }: CardTileProps) {
   if (mode === "carousel") {
     return <CarouselTile card={card} onPress={onPress} width={width} />;
   }
-  return <ListTile card={card} onPress={onPress} />;
+  return (
+    <View className="mb-2">
+      <CardStrip card={card} onPress={onPress} />
+    </View>
+  );
 }
 
 // ---------- Carousel mode ----------
@@ -150,89 +155,6 @@ function rarityColor(rarity: string): string {
     default:
       return palette.rarityCommon;
   }
-}
-
-// ---------- List mode ----------
-//
-// Compact horizontal row for search results / deck listings.
-// Thumbnail on the left, meta on the right.
-
-function ListTile({
-  card,
-  onPress,
-}: {
-  card: CardDto;
-  onPress?: () => void;
-}) {
-  const thumbUri =
-    card.default_art?.image_uris?.small ??
-    card.default_art?.image_uris?.normal;
-
-  const accent = colorIdentityAccent(
-    card.default_face?.gameplay_property?.color_identity
-  );
-  const manaCost = card.default_face?.gameplay_property?.mana_cost;
-  const typeLine = card.default_face?.full_type;
-  const oracleText = card.default_face?.oracle_text;
-
-  return (
-    <Pressable
-      onPress={onPress}
-      className="mb-2 flex-row gap-3 rounded-md border border-hairline bg-lair-700 p-3 hover:bg-hairline/30 active:bg-hairline/30"
-    >
-      {/* Thumbnail */}
-      <View
-        style={{
-          width: 56,
-          aspectRatio: CARD_ASPECT,
-          borderWidth: 1,
-          borderColor: accent,
-          borderRadius: 6,
-          overflow: "hidden",
-        }}
-      >
-        {thumbUri ? (
-          <Image
-            source={{ uri: thumbUri }}
-            style={{ flex: 1 }}
-            contentFit="cover"
-            transition={150}
-            cachePolicy="memory-disk"
-          />
-        ) : (
-          <View className="flex-1 items-center justify-center bg-lair-800">
-            <Text className="text-bone-dim text-caption">No art</Text>
-          </View>
-        )}
-      </View>
-
-      {/* Meta */}
-      <View className="flex-1">
-        <View className="flex-row items-baseline justify-between gap-2">
-          <Text
-            className="flex-1 text-bone text-label"
-            numberOfLines={1}
-          >
-            {card.name}
-          </Text>
-          {manaCost && <ManaCost cost={manaCost} size={14} />}
-        </View>
-        {typeLine && (
-          <Text className="mt-0.5 text-bone-dim text-caption" numberOfLines={1}>
-            {typeLine}
-          </Text>
-        )}
-        {oracleText && (
-          <Text
-            className="mt-1 text-bone/80 text-caption"
-            numberOfLines={2}
-          >
-            {oracleText}
-          </Text>
-        )}
-      </View>
-    </Pressable>
-  );
 }
 
 // ---------- Color identity accent ----------
