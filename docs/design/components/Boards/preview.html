@@ -27,6 +27,10 @@
   .boards span + span { border-left: 1px solid var(--edge, #6F6490); }
   .boards b { font-weight: 400; font-size: 12px; font-variant-numeric: tabular-nums; }
   .boards .on { background: var(--lair-600, #261F38); color: var(--bone, #ECE9DF); box-shadow: inset 0 -2px 0 var(--soulfire, #9B6BF2); }
+  /* larger text (D163): the count goes under the word, the switch grows, and the words stop at 18 points */
+  .boards.big { height: auto; min-height: 36px; }
+  .boards.big span { flex-direction: column; gap: 0; padding: 4px 8px; font-size: 18px; line-height: 26px; }
+  .boards.big b { font-size: 15.6px; line-height: 21px; }
   .swipe { position: relative; height: 56px; border-radius: 8px; overflow: hidden; }
   .swipe .strip { position: absolute; top: 0; width: 100%; }
   .under { position: absolute; inset: 0; display: flex; align-items: center; }
@@ -66,6 +70,16 @@
   <div class="panel">
     <div class="strip" data-c><span class="slot c"></span><div class="art"></div><div class="words"><div class="nm">Atraxa, Praetors' Voice</div><div class="t">Legendary Creature</div></div><button class="menu" aria-label="More for Atraxa, Praetors' Voice">⋯</button></div>
     <div class="boards" role="tablist" aria-label="Board"><span class="on" role="tab" aria-selected="true">Deck <b>98</b></span><span role="tab">Sideboard <b>15</b></span><span role="tab">Maybe <b>12</b></span></div>
+  </div>
+</figure>
+<figure class="n">
+  <figcaption>Text at 130% on a 320 phone: the count goes under the word</figcaption>
+  <div class="panel">
+    <div class="boards big" id="big" role="tablist" aria-label="Board"><span class="on" role="tab" aria-selected="true">Deck <b>98</b></span><span role="tab">Sideboard <b>15</b></span><span role="tab">Maybe <b>12</b></span></div>
+  </div>
+  <figcaption>The same text on one line does not fit</figcaption>
+  <div class="panel">
+    <div class="boards" id="one" style="font-size:18.2px;line-height:26px" role="tablist" aria-label="Board"><span class="on" role="tab" aria-selected="true">Deck <b style="font-size:15.6px">98</b></span><span role="tab">Sideboard <b style="font-size:15.6px">15</b></span><span role="tab">Maybe <b style="font-size:15.6px">12</b></span></div>
   </div>
 </figure>
 <script>

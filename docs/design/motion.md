@@ -56,7 +56,7 @@ Only transforms and opacity are animated. Stacking order, shadows and layout are
 This is the carousel's new job: moving between cards inside card detail. See the Pager reference.
 
 - **Three cards exist at a time:** the current one and one neighbour each side. Neighbours do not overlap the current card, so no stacking order ever changes.
-- **Neighbours** sit at 0.88 scale and 0.6 opacity, and reach full size and opacity as they arrive. Nothing is drawn over a card.
+- **Neighbours** sit at 0.88 scale and full opacity, and reach full size as they arrive. Nothing is drawn over a card, and no card is dimmed (D166).
 - **One swipe moves one card.** The swipe commits when the finger has travelled a quarter of the card's width, or when its speed alone would carry it that far within 0.2 seconds.
 - **On release** the card settles with `spring-card`, starting at the finger's speed.
 - **At the ends** the card follows the finger with rising resistance and springs back. It never stops dead.

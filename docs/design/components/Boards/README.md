@@ -9,3 +9,5 @@ The parts that boards and commanders add to the builder: the commander section, 
 - A move's toast starts with the card: "Counterspell moved to your sideboard." (D126).
 
 The coloured blocks stand in for card art.
+
+At larger text the switch puts each count under its word and grows to two lines, 57 points at 130%, and its words stop growing at 18 points (D163). The last figure draws it in a 304-point tray beside the one-line form that no longer fits.

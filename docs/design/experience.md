@@ -25,7 +25,7 @@ Rules that hold for every form:
 
 A deck is one living page. Building, reviewing and sharing happen on it.
 
-- **Header.** The cover art in a framed window, untinted, with the artist's name. Beside it: the deck's name, format, colour identity in mana symbols, and one status pill that reads "Legal" or "3 problems". Actions: Edit, Share, Export, Copy.
+- **Header.** The cover art in a framed window, untinted, with the credit line under it: the artist and the copyright (D165). Beside it: the deck's name, format, colour identity in mana symbols, and one status pill that reads "Legal" or "3 problems". Actions: Edit, Share, Export, Copy.
 - **Deck bar.** Stays on screen while scrolling: card count against the format's target, the status pill and a small mana curve.
 - **Views.** Strips, Stacks, Gallery and Text. Strips is the default on a phone, Stacks on a wide screen. The choice is remembered.
 - **Grouping.** By type, mana value, colour or board. Groups show a count and can be collapsed.
