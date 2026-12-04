@@ -27,6 +27,7 @@ import Animated, { FadeIn, FadeOut, SlideInLeft, SlideOutLeft } from "react-nati
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { alpha, palette, radii } from "@/lib/tokens";
 import { SIGN_OUT_CONFIRM } from "@/lib/copy";
+import { WIDE_BREAKPOINT } from "@/lib/layout";
 
 type IoniconName = ComponentProps<typeof Ionicons>["name"];
 
@@ -44,7 +45,6 @@ const ITEMS: NavItem[] = [
   { label: "Sets", href: "/sets", icon: "albums-outline" },
 ];
 
-const WIDE_BREAKPOINT = 768;
 
 // Web only: cap the inner content width so the app doesn't stretch edge to
 // edge on wide monitors. The outer chrome (header background, page bg)
