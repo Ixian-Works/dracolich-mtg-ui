@@ -6,6 +6,7 @@ import { useInfiniteQuery, useMutation, useQuery, useQueryClient } from "@tansta
 
 import { ApiError, api } from "../api";
 import { BOARD_IN_SENTENCE } from "../boards";
+import { rememberGuestDeck } from "../guest-store";
 import { useAuth } from "../auth";
 import type { PageRecord } from "./cards";
 
@@ -250,10 +251,16 @@ export function useCreateDeck() {
         method: "POST",
         data: req,
       }),
-    onSuccess: () => {
+    onSuccess: async (deck) => {
+      await rememberIfGuests(deck);
       qc.invalidateQueries({ queryKey: ["decks"] });
     },
   });
+}
+
+/** The service can't list a guest's decks, so the device remembers them. A deck with no player is a guest's. */
+async function rememberIfGuests(deck: DeckDto) {
+  if (!deck.user_id) await rememberGuestDeck({ id: deck.id, name: deck.name });
 }
 
 // Mirrors UpdateDeckRequest on the backend — all fields optional, only
@@ -375,7 +382,8 @@ export function useImportDeck() {
         method: "POST",
         data: req,
       }),
-    onSuccess: () => {
+    onSuccess: async (deck) => {
+      await rememberIfGuests(deck);
       qc.invalidateQueries({ queryKey: ["decks"] });
     },
   });

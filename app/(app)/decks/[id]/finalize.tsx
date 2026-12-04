@@ -231,7 +231,7 @@ export default function DeckFinalizeScreen() {
                 label="Visibility"
                 hint={
                   isAnon
-                    ? "Sign in to share your decks publicly. Anon decks stay private."
+                    ? "Sign in to share your decks publicly. Guest decks stay private."
                     : undefined
                 }
               >
