@@ -9,6 +9,9 @@ import path from 'node:path';
 
 const sleep = (ms) => new Promise((done) => setTimeout(done, ms));
 
+/** How long Chrome may take to start. Ten seconds was once not enough on a runner, and nothing said why. */
+const START_MS = 60_000;
+
 function findChrome() {
   const places = [
     process.env.CHROME_PATH,
@@ -31,27 +34,40 @@ export async function openPage({ width, height, answer }) {
   const chrome = spawn(
     findChrome(),
     ['--headless=new', '--no-first-run', '--disable-gpu', '--remote-debugging-port=0', `--user-data-dir=${profile}`, 'about:blank'],
-    { stdio: 'ignore' }
+    { stdio: ['ignore', 'pipe', 'pipe'] }
   );
+  // Read all the time, or a full pipe would stop Chrome. Only the end is kept.
+  let output = '';
+  for (const stream of [chrome.stdout, chrome.stderr]) stream.on('data', (data) => (output = (output + data).slice(-4000)));
+  let ended = null;
   const gone = new Promise((done) => {
-    chrome.once('exit', done);
-    chrome.once('error', done);
+    chrome.once('exit', (code, signal) => done((ended = `It ended with ${signal ?? `code ${code}`}.`)));
+    chrome.once('error', (error) => done((ended = error.message)));
   });
 
   // Chrome writes the port it chose into its profile.
   const portFile = path.join(profile, 'DevToolsActivePort');
+  const began = Date.now();
+  const seconds = () => `${((Date.now() - began) / 1000).toFixed(1)} s`;
   let target;
-  for (let i = 0; i < 100 && !target; i++) {
+  while (!target && !ended && Date.now() - began < START_MS) {
     await sleep(100);
     if (!existsSync(portFile)) continue;
     const port = readFileSync(portFile, 'utf8').split('\n')[0];
-    const targets = await fetch(`http://127.0.0.1:${port}/json`).then((r) => r.json(), () => []);
+    const targets = await fetch(`http://127.0.0.1:${port}/json`, { signal: AbortSignal.timeout(5000) }).then((r) => r.json()).catch(() => []);
     target = targets.find((t) => t.type === 'page');
   }
   if (!target) {
+    const how = ended ?? 'It was still running.';
     chrome.kill();
-    throw new Error('Chrome did not start.');
+    await sleep(100); // For the last of what it printed.
+    const got = existsSync(portFile) ? 'It chose a port, but no page answered there.' : 'It never wrote its port.';
+    throw new Error(
+      [`Chrome did not start. Waited ${seconds()}.`, got, how, output ? `Chrome said:\n${output}` : 'Chrome said nothing.'].join('\n')
+    );
   }
+
+  const startedIn = seconds();
 
   const socket = new WebSocket(target.webSocketDebuggerUrl);
   await new Promise((done, fail) => {
@@ -68,7 +84,9 @@ export async function openPage({ width, height, answer }) {
       socket.send(JSON.stringify({ id, method, params }));
     });
 
+  // A problem fails the flow. A console error doesn't: it only helps explain a step that failed.
   const problems = [];
+  const consoleErrors = [];
   const onRequest = async ({ requestId, request }) => {
     try {
       const reply = await answer(request);
@@ -95,6 +113,8 @@ export async function openPage({ width, height, answer }) {
     } else if (message.method === 'Fetch.requestPaused') onRequest(message.params);
     else if (message.method === 'Runtime.exceptionThrown')
       problems.push(message.params.exceptionDetails.exception?.description ?? 'An exception in the page');
+    else if (message.method === 'Runtime.consoleAPICalled' && message.params.type === 'error')
+      consoleErrors.push(message.params.args.map((arg) => String(arg.value ?? arg.description ?? arg.type)).join(' '));
   };
   // Nothing answers once Chrome is gone, so what waits for it fails instead.
   socket.onclose = () => {
@@ -139,7 +159,9 @@ export async function openPage({ width, height, answer }) {
   };
 
   return {
+    startedIn,
     problems,
+    consoleErrors,
     evaluate,
     waitFor,
     goTo: (url) => send('Page.navigate', { url }),
