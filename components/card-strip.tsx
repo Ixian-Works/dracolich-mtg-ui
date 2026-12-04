@@ -19,6 +19,7 @@ import Animated, {
 } from "react-native-reanimated";
 
 import { countManaSymbols, ManaCost } from "@/components/mana-cost";
+import { controlState } from "@/lib/a11y";
 import type { CardDto } from "@/lib/queries/cards";
 import type { DeckCardDto } from "@/lib/queries/decks";
 import { palette, radii, space, strip, tabular } from "@/lib/tokens";
@@ -351,8 +352,8 @@ function StepButton({
       accessibilityRole="button"
       accessibilityLabel={label}
       accessibilityHint={hint}
-      accessibilityState={{ disabled }}
-      {...(Platform.OS === "web" ? { "aria-disabled": disabled, title: hint } : {})}
+      {...controlState({ disabled })}
+      {...(Platform.OS === "web" ? { title: hint } : {})}
       className="items-center justify-center"
       style={{ width: TARGET, height: TARGET }}
     >
