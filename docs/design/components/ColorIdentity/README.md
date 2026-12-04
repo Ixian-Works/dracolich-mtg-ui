@@ -1,0 +1,11 @@
+Colour identity shows which of the five colours a deck or a card uses, with the game's mana symbols. Every symbol carries a glyph as well as a colour, so no colour is ever shown by colour alone (D05).
+
+- One helper draws it everywhere, in WUBRG order: white, blue, black, red, green. It takes its symbols from `ManaCost` and `useSymbol`, and its colours from the tokens.
+- **Three sizes** (D90). 16 in the deck box's strip and the card strip's cost. 20 in the deck page header and on the filter bar's toggles, each inside a 44-point target. 12 only on a line whose words already name the card, such as a search suggestion, and never smaller.
+- **Black** (D91). Its symbol is a pale disc with a dark glyph: 10:1 against `lair-700` and 11.5:1 against `lair-900`, so the symbol needs no ring. Where `mana-black` is drawn as a flat colour, it always has a 1.5-point `mana-black-ring` inside its edge, which is 5:1 against `lair-700`.
+- **A flat colour carries its letter** (D91): W, U, B, R or G on the colour share bar and on any other bar or swatch. A card's border in its colours is decoration beside a card that shows its own cost, so it needs no letter.
+- **Colourless** (D92). A deck or card with cards but no colours shows one colourless symbol, a diamond, labelled "Colorless", in the game's spelling as the app's screens use it. A deck with no cards yet shows nothing there.
+- To a screen reader the identity is one image with one label, such as "White, blue, black", or "Colorless". The symbols inside it are not read one by one.
+- **Rarity** (D93) is a 16-point rounded mark in its `rarity-*` colour with its letter, C, U, R or M, in `lair-900`, beside the word. Where there is no room for the word, the mark has the word as its accessibility label. Special and bonus cards take a neutral mark: no fill, a 1.5-point `bone` ring inside the edge and "S" in `bone` (14.2:1 against `lair-700`, 16.2:1 against `lair-900`), with the word "Special". The pink value goes.
+
+Checked in a browser at 1x, on `lair-700` and `lair-900`: at 12 the drop, the tree and the diamond read clearly; the skull and the sun read only by their discs' tone, which is why 12 needs words beside it. Nobody has looked at 12 on a phone yet; that check is owed before the card strip (#20) builds on it.
