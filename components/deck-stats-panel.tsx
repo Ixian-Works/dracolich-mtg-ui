@@ -15,7 +15,7 @@ import { Text, View } from "react-native";
 
 import { ManaCost } from "@/components/mana-cost";
 import type { DeckStatsDto } from "@/lib/queries/decks";
-import { colorName, flatColor, letterOn } from "@/lib/color-identity";
+import { byColorOrder, colorName, flatColor, letterOn } from "@/lib/color-identity";
 import { alpha, palette, radii, tabular } from "@/lib/tokens";
 
 interface DeckStatsPanelProps {
@@ -172,7 +172,7 @@ function ColorStripe({ pie }: { pie: Record<string, number> }) {
     () =>
       Object.entries(pie)
         .filter(([, v]) => v > 0)
-        .sort(([, a], [, b]) => b - a),
+        .sort(([a], [b]) => byColorOrder(a, b)),
     [pie]
   );
 

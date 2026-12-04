@@ -50,6 +50,16 @@ export function colorName(code: string): string {
   return code === "C" ? COLORLESS : code;
 }
 
+/**
+ * Sorts colour codes for a chart: WUBRG, then colourless, then anything else
+ * as it came. A share bar keeps the game's order, not the order of size.
+ */
+export function byColorOrder(a: string, b: string): number {
+  const order = [...WUBRG, "C"] as readonly string[];
+  const rank = (code: string) => (order.includes(code) ? order.indexOf(code) : order.length);
+  return rank(a) - rank(b);
+}
+
 /** What a screen reader hears for an identity: "White, blue, black", or "Colorless". */
 export function identityLabel(colors?: readonly string[] | null): string {
   const names = inWubrgOrder(colors).map((code, i) => (i === 0 ? COLOR_NAMES[code] : COLOR_NAMES[code].toLowerCase()));

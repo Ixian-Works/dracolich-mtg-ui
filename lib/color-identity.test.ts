@@ -1,4 +1,5 @@
 import {
+  byColorOrder,
   colorName,
   deckHasCards,
   flatColor,
@@ -35,6 +36,10 @@ describe("an identity", () => {
     expect(identityLabel(["R"])).toBe("Red");
     expect(identityLabel([])).toBe("Colorless");
     expect(identityLabel(null)).toBe("Colorless");
+  });
+
+  it("is charted in WUBRG order, colourless last", () => {
+    expect(["C", "G", "W", "R", "B", "U"].sort(byColorOrder)).toEqual(["W", "U", "B", "R", "G", "C"]);
   });
 
   it("names the colorless code too", () => {
@@ -81,17 +86,10 @@ describe("a border", () => {
 });
 
 describe("the letter on a flat colour", () => {
-  // Red's letter measures 4.48:1, short of 4.5 for 12-point text. It is held
-  // for the designer's answer on ui#5 and listed here so a change shows.
-  const KNOWN_SHORT = ["R"];
-
-  it("reads at 4.5:1 or more on every colour but red", () => {
-    for (const code of ["W", "U", "B", "G", "C"]) {
+  it("reads at 4.5:1 or more on every colour", () => {
+    for (const code of ["W", "U", "B", "R", "G", "C"]) {
       const { backgroundColor } = flatColor(code);
       expect([code, contrast(letterOn(code), backgroundColor) >= 4.5]).toEqual([code, true]);
-    }
-    for (const code of KNOWN_SHORT) {
-      expect(contrast(letterOn(code), flatColor(code).backgroundColor)).toBeCloseTo(4.48, 2);
     }
   });
 });
