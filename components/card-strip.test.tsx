@@ -1,8 +1,16 @@
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
-import { fireEvent, render as renderPlain, screen } from '@testing-library/react-native';
+import { act, fireEvent, render as renderPlain, screen } from '@testing-library/react-native';
+import { getAnimatedStyle } from 'react-native-reanimated';
 import type { ReactElement, ReactNode } from 'react';
 
-import { CardStrip, CardStripPlaceholder, toStripCard } from '@/components/card-strip';
+import {
+  CardStrip,
+  CardStripPlaceholder,
+  PEEK_REST_MS,
+  PULSE_MIN_OPACITY,
+  PULSE_PERIOD_MS,
+  toStripCard,
+} from '@/components/card-strip';
 import type { CardDto } from '@/lib/queries/cards';
 import type { DeckCardDto } from '@/lib/queries/decks';
 import { palette, strip } from '@/lib/tokens';
@@ -108,11 +116,48 @@ describe('CardStrip', () => {
     expect(onPress).toHaveBeenCalledTimes(1);
   });
 
-  test('a long press peeks', () => {
+  test('a long press peeks until it is let go', () => {
     const onPeek = jest.fn();
-    render(<CardStrip card={libraryCard} onPeek={onPeek} />);
-    fireEvent(screen.getByRole('button', { name: 'Counterspell, Instant' }), 'longPress');
+    const onPeekEnd = jest.fn();
+    render(<CardStrip card={libraryCard} onPeek={onPeek} onPeekEnd={onPeekEnd} />);
+    const button = screen.getByRole('button', { name: 'Counterspell, Instant' });
+    fireEvent(button, 'longPress');
     expect(onPeek).toHaveBeenCalledTimes(1);
+    expect(onPeekEnd).not.toHaveBeenCalled();
+    fireEvent(button, 'pressOut');
+    expect(onPeekEnd).toHaveBeenCalledTimes(1);
+  });
+
+  describe('with a pointer (D136)', () => {
+    beforeEach(() => jest.useFakeTimers());
+    afterEach(() => jest.useRealTimers());
+
+    test('peeks once the pointer has rested for quick, and ends when it leaves', () => {
+      const onPeek = jest.fn();
+      const onPeekEnd = jest.fn();
+      render(<CardStrip card={libraryCard} onPeek={onPeek} onPeekEnd={onPeekEnd} />);
+      const button = screen.getByRole('button', { name: 'Counterspell, Instant' });
+      fireEvent(button, 'hoverIn');
+      act(() => jest.advanceTimersByTime(PEEK_REST_MS - 1));
+      expect(onPeek).not.toHaveBeenCalled();
+      act(() => jest.advanceTimersByTime(1));
+      expect(onPeek).toHaveBeenCalledTimes(1);
+      fireEvent(button, 'hoverOut');
+      expect(onPeekEnd).toHaveBeenCalledTimes(1);
+    });
+
+    test('a pointer crossing the strip does not peek', () => {
+      const onPeek = jest.fn();
+      const onPeekEnd = jest.fn();
+      render(<CardStrip card={libraryCard} onPeek={onPeek} onPeekEnd={onPeekEnd} />);
+      const button = screen.getByRole('button', { name: 'Counterspell, Instant' });
+      fireEvent(button, 'hoverIn');
+      act(() => jest.advanceTimersByTime(100));
+      fireEvent(button, 'hoverOut');
+      act(() => jest.advanceTimersByTime(1000));
+      expect(onPeek).not.toHaveBeenCalled();
+      expect(onPeekEnd).not.toHaveBeenCalled();
+    });
   });
 
   test('moves to lair-600 while pressed', () => {
@@ -193,6 +238,25 @@ describe('CardStripPlaceholder', () => {
       backgroundColor: palette.lair700,
     });
     expect(screen.getByTestId('strip-art-empty')).toBeTruthy();
+  });
+
+  describe('its pulse', () => {
+    beforeEach(() => jest.useFakeTimers());
+    afterEach(() => jest.useRealTimers());
+
+    test('goes between 60% and 100% every 1.2 seconds, on the bars only', () => {
+      render(<CardStripPlaceholder />);
+      // In jest an animated style shared by two views is kept up to date on the last one only.
+      const opacity = () =>
+        (getAnimatedStyle(screen.getAllByTestId('strip-placeholder-bar').at(-1)!) as { opacity: number }).opacity;
+      expect(PULSE_MIN_OPACITY).toBe(0.6);
+      expect(PULSE_PERIOD_MS).toBe(1200);
+      act(() => jest.advanceTimersByTime(PULSE_PERIOD_MS / 2));
+      expect(opacity()).toBeCloseTo(0.6, 2);
+      act(() => jest.advanceTimersByTime(PULSE_PERIOD_MS / 2));
+      expect(opacity()).toBeCloseTo(1, 2);
+      expect(screen.getByTestId('card-strip-placeholder')).not.toHaveStyle({ opacity: expect.anything() });
+    });
   });
 
   test('narrower than 312 it has no art window either', () => {

@@ -7,7 +7,7 @@
 
 import { Ionicons } from "@expo/vector-icons";
 import { Image } from "expo-image";
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { type LayoutChangeEvent, Platform, Pressable, Text, View } from "react-native";
 import Animated, {
   cancelAnimation,
@@ -76,8 +76,13 @@ interface CardStripProps {
   count?: number;
   /** Tap: opens the card. */
   onPress?: () => void;
-  /** Hover on the web, or a long press: peeks at the card. */
+  /**
+   * Peeks at the card: after the pointer has rested on the strip for
+   * PEEK_REST_MS (D136), or on a long press.
+   */
   onPeek?: () => void;
+  /** The peek ends: the pointer has left, or the long press is let go. */
+  onPeekEnd?: () => void;
   /** While the deck is being edited. */
   stepper?: StripStepper;
   /**
@@ -90,6 +95,47 @@ interface CardStripProps {
    * ART_MIN_STRIP_WIDTH drops it by itself.
    */
   withoutArt?: boolean;
+}
+
+/** `quick` in motion.md: how long the pointer rests on a strip before it peeks (D136). */
+export const PEEK_REST_MS = 150;
+
+/** Placeholders pulse between 60% and 100% opacity every 1.2 seconds (motion.md). */
+export const PULSE_MIN_OPACITY = 0.6;
+export const PULSE_PERIOD_MS = 1200;
+
+/**
+ * The peek's timing: a pointer that rests for PEEK_REST_MS opens it, and
+ * leaving closes it; a long press opens it until it is let go.
+ */
+function usePeek(onPeek?: () => void, onPeekEnd?: () => void) {
+  const timer = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const open = useRef(false);
+  const clear = () => {
+    if (timer.current) clearTimeout(timer.current);
+    timer.current = null;
+  };
+  const start = () => {
+    if (open.current) return;
+    open.current = true;
+    onPeek?.();
+  };
+  const end = () => {
+    clear();
+    if (!open.current) return;
+    open.current = false;
+    onPeekEnd?.();
+  };
+  useEffect(() => clear, []);
+  return {
+    hoverIn: () => {
+      clear();
+      if (onPeek) timer.current = setTimeout(start, PEEK_REST_MS);
+    },
+    hoverOut: end,
+    longPress: start,
+    pressOut: end,
+  };
 }
 
 /** Up to five symbols to a row; over ten, smaller symbols (D94). */
@@ -116,12 +162,13 @@ function useNarrow() {
 /** A control's smallest target. */
 const TARGET = 44;
 
-export function CardStrip({ card, count, onPress, onPeek, stepper, problem, withoutArt = false }: CardStripProps) {
+export function CardStrip({ card, count, onPress, onPeek, onPeekEnd, stepper, problem, withoutArt = false }: CardStripProps) {
   const shown = toStripCard(card);
   const [hovered, setHovered] = useState(false);
   const [pressed, setPressed] = useState(false);
   const lit = hovered || pressed;
   const { narrow, onLayout } = useNarrow();
+  const peek = usePeek(onPeek, onPeekEnd);
   const shownCount = count ?? shown.count;
   const symbols = countManaSymbols(shown.manaCost);
 
@@ -138,14 +185,20 @@ export function CardStrip({ card, count, onPress, onPeek, stepper, problem, with
     >
       <Pressable
         onPress={onPress}
-        onLongPress={onPeek}
+        onLongPress={onPeek ? peek.longPress : undefined}
         onHoverIn={() => {
           setHovered(true);
-          onPeek?.();
+          peek.hoverIn();
         }}
-        onHoverOut={() => setHovered(false)}
+        onHoverOut={() => {
+          setHovered(false);
+          peek.hoverOut();
+        }}
         onPressIn={() => setPressed(true)}
-        onPressOut={() => setPressed(false)}
+        onPressOut={() => {
+          setPressed(false);
+          peek.pressOut();
+        }}
         accessibilityRole="button"
         accessibilityLabel={stripLabel(shown, shownCount, problem)}
         className="flex-1 flex-row items-center self-stretch"
@@ -286,13 +339,13 @@ export function CardStripPlaceholder({ withoutArt = false }: { withoutArt?: bool
 
   useEffect(() => {
     if (reduceMotion) return;
-    opacity.value = withRepeat(withTiming(0.45, { duration: 800 }), -1, true);
+    opacity.value = withRepeat(withTiming(PULSE_MIN_OPACITY, { duration: PULSE_PERIOD_MS / 2 }), -1, true);
     return () => cancelAnimation(opacity);
   }, [opacity, reduceMotion]);
 
   const pulse = useAnimatedStyle(() => ({ opacity: opacity.value }));
   const bar = (width: `${number}%`, height: number) => (
-    <Animated.View style={[{ width, height, borderRadius: radii.sm, backgroundColor: palette.lair800 }, pulse]} />
+    <Animated.View testID="strip-placeholder-bar" style={[{ width, height, borderRadius: radii.sm, backgroundColor: palette.lair800 }, pulse]} />
   );
 
   return (
