@@ -126,7 +126,11 @@ function usePeek(onPeek?: () => void, onPeekEnd?: () => void) {
     open.current = false;
     onPeekEnd?.();
   };
-  useEffect(() => clear, []);
+  // A strip that goes while its peek is open, as when the list scrolls it
+  // away or the card is removed, ends the peek too.
+  const endRef = useRef(end);
+  endRef.current = end;
+  useEffect(() => () => endRef.current(), []);
   return {
     hoverIn: () => {
       clear();

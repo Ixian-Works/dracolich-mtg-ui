@@ -146,6 +146,27 @@ describe('CardStrip', () => {
       expect(onPeekEnd).toHaveBeenCalledTimes(1);
     });
 
+    test('a strip that goes while its peek is open ends the peek', () => {
+      const onPeek = jest.fn();
+      const onPeekEnd = jest.fn();
+      const { unmount } = render(<CardStrip card={libraryCard} onPeek={onPeek} onPeekEnd={onPeekEnd} />);
+      fireEvent(screen.getByRole('button', { name: 'Counterspell, Instant' }), 'longPress');
+      expect(onPeek).toHaveBeenCalledTimes(1);
+      unmount();
+      expect(onPeekEnd).toHaveBeenCalledTimes(1);
+    });
+
+    test('a strip that goes with no peek open says nothing, and its waiting peek never opens', () => {
+      const onPeek = jest.fn();
+      const onPeekEnd = jest.fn();
+      const { unmount } = render(<CardStrip card={libraryCard} onPeek={onPeek} onPeekEnd={onPeekEnd} />);
+      fireEvent(screen.getByRole('button', { name: 'Counterspell, Instant' }), 'hoverIn');
+      unmount();
+      act(() => jest.advanceTimersByTime(1000));
+      expect(onPeek).not.toHaveBeenCalled();
+      expect(onPeekEnd).not.toHaveBeenCalled();
+    });
+
     test('a pointer crossing the strip does not peek', () => {
       const onPeek = jest.fn();
       const onPeekEnd = jest.fn();
