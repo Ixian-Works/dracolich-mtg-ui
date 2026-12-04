@@ -39,7 +39,7 @@ import {
 import { PageContent } from "@/components/page-content";
 import { useNewestCards, useSearchCards, type CardDto } from "@/lib/queries/cards";
 import { useSearchQuery } from "@/lib/search";
-import { palette, tabular } from "@/lib/tokens";
+import { tabular } from "@/lib/tokens";
 
 const WIDE_BREAKPOINT = 768;
 
