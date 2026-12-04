@@ -1,7 +1,8 @@
 The card strip is the row that shows a card in every list: the deck page, the builder, counsel suggestions and search in list mode.
 
 - It is `strip-height` tall. From the left: the count, an art window `strip-art` wide, the name over the type line, then the mana cost.
-- The cost has at most five symbols to a row and wraps to a second. Over ten symbols it drops to 12 points. The name and type line always keep at least 84 points (D94).
+- The cost has at most five symbols to a row and wraps to a second. Over ten symbols it drops to 12 points, still five to a row, so eleven to fifteen symbols make three rows. The name and type line always keep at least 84 points (D94).
+- A strip narrower than 312 points has no art window, whatever its right side holds: a cost, a stepper, a card with no art crop, or the placeholder. Its other parts keep their places (D94). A 360 phone's strip is 312 and keeps the window; a 320 phone's is 272 and has none.
 - The art window is a plain crop of the card's art. Nothing is drawn over it. The artist is credited in the peek and in card detail.
 - A card with no art crop has an empty window: `lair-800` with a `hairline` edge, the same size. The full card image is never cropped to fill it (D96).
 - The name is `label` in the text face and is cut with an ellipsis when it runs out of room. The type line is `caption`.
