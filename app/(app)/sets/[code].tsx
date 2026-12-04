@@ -8,12 +8,12 @@
 import { Ionicons } from "@expo/vector-icons";
 import { router, useLocalSearchParams } from "expo-router";
 import { useCallback, useMemo, useState } from "react";
-import { FlatList, Pressable, Text, View, useWindowDimensions } from "react-native";
+import { Pressable, Text, View, useWindowDimensions } from "react-native";
 
 import { CardDetailPanel } from "@/components/card-detail-panel";
 import { CardDetailSheet } from "@/components/card-detail-sheet";
-import { CardStripPlaceholder } from "@/components/card-strip";
-import { CardTile } from "@/components/card-tile";
+import { CardList } from "@/components/card-list";
+import { CardStripPlaceholder, toStripCard } from "@/components/card-strip";
 import { ColorFilterChips, TypeFilterChips, toggleSetKey } from "@/components/filter-chips";
 import { PageContent } from "@/components/page-content";
 import { SetSymbol } from "@/components/set-row";
@@ -89,9 +89,7 @@ export default function SetScreen() {
   );
 
   let body: React.ReactElement | null = null;
-  if (cards.isLoading) {
-    body = <RowPlaceholders label="Loading cards" />;
-  } else if (cards.error) {
+  if (cards.error) {
     body = (
       <Message
         text="The cards didn't load. Check your connection and try again."
@@ -109,21 +107,15 @@ export default function SetScreen() {
 
   return (
     <View className="flex-1">
-      <FlatList
-        className="flex-1"
-        data={body ? [] : rows}
-        keyExtractor={(card) => card.id}
-        renderItem={({ item }) => (
-          <View className="px-6">
-            <CardTile card={item} mode="list" onPress={() => setSelectedCardId(item.id)} />
-          </View>
-        )}
-        ListHeaderComponent={header}
-        ListEmptyComponent={body}
+      <CardList
+        cards={body ? [] : rows}
+        loading={cards.isLoading}
+        onCardPress={(card) => setSelectedCardId(toStripCard(card).id)}
+        header={header}
+        empty={body ?? undefined}
         onEndReached={() => {
           if (cards.hasNextPage && !cards.isFetchingNextPage) cards.fetchNextPage();
         }}
-        onEndReachedThreshold={0.5}
         contentContainerStyle={{ paddingBottom: 48, paddingRight: isWide && selectedCardId ? SIDE_PANEL_WIDTH : 0 }}
       />
       {isWide ? (

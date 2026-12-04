@@ -27,6 +27,7 @@ import Animated, { FadeIn, FadeOut, SlideInLeft, SlideOutLeft } from "react-nati
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { alpha, palette, radii } from "@/lib/tokens";
 import { SIGN_OUT_CONFIRM } from "@/lib/copy";
+import { requestScrollToTop } from "@/lib/scroll-to-top";
 
 type IoniconName = ComponentProps<typeof Ionicons>["name"];
 
@@ -257,6 +258,7 @@ function TopBar({
               key={item.href}
               item={item}
               active={pathname.startsWith(item.href)}
+              current={pathname === item.href}
             />
           ))}
         </View>
@@ -285,7 +287,7 @@ function TopBar({
   );
 }
 
-function NavLink({ item, active }: { item: NavItem; active: boolean }) {
+function NavLink({ item, active, current }: { item: NavItem; active: boolean; current: boolean }) {
   // Active items use a subtle primary tint + accent text + icon. Inactive
   // items get a hover/press surface so the nav feels reactive.
   const stateClass = active
@@ -295,7 +297,8 @@ function NavLink({ item, active }: { item: NavItem; active: boolean }) {
   const iconColor = active ? palette.hoardGold : palette.boneDim;
 
   return (
-    <Link href={item.href as any} asChild>
+    // Pressed again on its own screen, it brings that screen's list to the top.
+    <Link href={item.href as any} onPress={() => current && requestScrollToTop(item.href)} asChild>
       <Pressable
         className={`flex-row items-center rounded-md px-3 py-2 ${stateClass}`}
         style={{ gap: 8 }}
@@ -487,6 +490,7 @@ function MobileHeader({
 }
 
 function MobileDrawer({ onClose }: { onClose: () => void }) {
+  const pathname = usePathname();
   return (
     <View className="absolute inset-0 z-50">
       {/* Backdrop — fades in/out. Tap-to-close. */}
@@ -519,7 +523,12 @@ function MobileDrawer({ onClose }: { onClose: () => void }) {
             <BrandMark size={36} showWordmark={true} />
           </View>
           {ITEMS.map((item) => (
-            <Link key={item.href} href={item.href as any} asChild>
+            <Link
+              key={item.href}
+              href={item.href as any}
+              onPress={() => pathname === item.href && requestScrollToTop(item.href)}
+              asChild
+            >
               <Pressable
                 className="flex-row items-center border-b border-hairline py-4"
                 onPress={onClose}
