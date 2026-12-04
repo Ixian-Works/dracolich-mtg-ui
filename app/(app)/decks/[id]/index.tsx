@@ -30,9 +30,10 @@ import {
 
 import { CardDetailPanel } from "@/components/card-detail-panel";
 import { CardDetailSheet } from "@/components/card-detail-sheet";
+import { CopiedFrom } from "@/components/copied-from";
+import { DeckActions } from "@/components/deck-actions";
 import { DeckContents } from "@/components/deck-contents";
 import { DeckHeader } from "@/components/deck-header";
-import { FavoriteToggle } from "@/components/favorite-toggle";
 import { GuestDeckGone } from "@/components/guest-deck-gone";
 import { GuestNotice } from "@/components/guest-notice";
 import { DeckStatsPanel } from "@/components/deck-stats-panel";
@@ -108,16 +109,6 @@ export default function DeckDetailScreen() {
             >
               <Text className="text-hoard-gold text-body">← Back</Text>
             </Pressable>
-            <View className="flex-row items-center" style={{ gap: 8 }}>
-              {deckQuery.data && <FavoriteToggle deck={deckQuery.data} />}
-            <Pressable
-              onPress={() => router.push(`/decks/${id}/build` as any)}
-              className="flex-row items-center rounded-md border border-hoard-gold px-3 py-1.5 hover:bg-hoard-gold/15 active:bg-hoard-gold/20"
-              style={{ gap: 6 }}
-            >
-              <Text className="text-hoard-gold text-body">Edit deck</Text>
-            </Pressable>
-            </View>
           </View>
 
           {deckQuery.isLoading && (
@@ -142,7 +133,11 @@ export default function DeckDetailScreen() {
                   <GuestNotice />
                 </View>
               )}
-              <DeckHeader deck={deckQuery.data} />
+              <DeckHeader
+                deck={deckQuery.data}
+                belowTitle={<CopiedFrom copiedFromId={deckQuery.data.copied_from_id} />}
+              />
+              <DeckActions deck={deckQuery.data} />
 
               {/* Body: 2 columns on wide, stacked on narrow. */}
               <View
