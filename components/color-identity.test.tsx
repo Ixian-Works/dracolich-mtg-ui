@@ -19,7 +19,10 @@ async function symbolsLoaded() {
 }
 
 test('an identity is one image with one label, its symbols hidden', async () => {
-  renderWithQueries(<ColorIdentity colors={['B', 'W', 'U']} size={16} hasCards />);
+  renderWithQueries(<ColorIdentity colors={['B', 'W', 'U', 'B']} size={16} hasCards />);
+  // While they load, each symbol shows its raw token: in WUBRG order, once each.
+  const tokens = screen.getAllByText(/^\{.\}$/, { includeHiddenElements: true }).map((t) => t.props.children);
+  expect(tokens).toEqual(['{W}', '{U}', '{B}']);
   await symbolsLoaded();
 
   const identity = screen.getByRole('image', { name: 'White, blue, black' });

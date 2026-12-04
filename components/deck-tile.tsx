@@ -16,7 +16,7 @@ import { LinearGradient } from "expo-linear-gradient";
 import { Pressable, Text, View } from "react-native";
 
 import { ColorIdentity } from "@/components/color-identity";
-import { deckHasCards, identityBorder, inWubrgOrder } from "@/lib/color-identity";
+import { deckHasCards, identityBorder, identityLabel, inWubrgOrder } from "@/lib/color-identity";
 import { formatLabel } from "@/lib/formats";
 import type { DeckCardDto, DeckDto } from "@/lib/queries/decks";
 import { alpha, palette } from "@/lib/tokens";
@@ -42,7 +42,18 @@ export function DeckTile({ deck, onPress, width = 180, footer }: DeckTileProps) 
   // "Colorless" when the deck plainly isn't.
   const resolvedColors = resolveDeckColors(deck);
   const accent = identityBorder(resolvedColors);
-  const identity = <ColorIdentity colors={resolvedColors} size={16} hasCards={deckHasCards(deck)} />;
+  const hasCards = deckHasCards(deck);
+  const identity = <ColorIdentity colors={resolvedColors} size={16} hasCards={hasCards} />;
+  // Without a strip, the identity sits inside the cover's button, where iOS
+  // reads only the button's label. So the label says the colours too.
+  const shownIdentity = resolvedColors.length > 0 || hasCards ? identityLabel(resolvedColors) : null;
+  const coverLabel = [
+    deck.name,
+    deck.format ? (formatLabel(deck.format) ?? deck.format) : null,
+    footer ? null : shownIdentity,
+  ]
+    .filter(Boolean)
+    .join(", ");
 
   return (
     // The strip with the star is a sibling of the cover's Pressable, not
@@ -51,7 +62,7 @@ export function DeckTile({ deck, onPress, width = 180, footer }: DeckTileProps) 
     <Pressable
       onPress={onPress}
       accessibilityRole="button"
-      accessibilityLabel={deck.format ? `${deck.name}, ${formatLabel(deck.format) ?? deck.format}` : deck.name}
+      accessibilityLabel={coverLabel}
       style={{ width }}
     >
       <View

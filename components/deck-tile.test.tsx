@@ -65,3 +65,18 @@ test('a deck with cards and no colours is colourless; an empty one shows no iden
   expect(screen.queryByRole('image')).toBeNull();
   expect(fakeApi.requestsTo('/symbols').map((r) => r.query.symbol)).toEqual(['{C}']);
 });
+
+test("without a strip, the cover's label says the colours, since iOS reads only the label", async () => {
+  renderWithQueries(<DeckTile deck={{ id: 'deck-2', name: 'Azorius', format: 'MODERN', colors: ['U', 'W'], card_count: 60 }} />);
+  await symbolsLoaded();
+
+  expect(screen.getByRole('button', { name: 'Azorius, Modern, White, blue' })).toBeTruthy();
+});
+
+test("with a strip, the cover's label leaves the colours to the strip", async () => {
+  renderWithQueries(<DeckTile deck={{ id: 'deck-2', name: 'Azorius', colors: ['U', 'W'], card_count: 60 }} footer={<Text>★</Text>} />);
+  await symbolsLoaded();
+
+  expect(screen.getByRole('button', { name: 'Azorius' })).toBeTruthy();
+  expect(screen.getByRole('image', { name: 'White, blue' })).toBeTruthy();
+});
