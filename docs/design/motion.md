@@ -82,10 +82,11 @@ This is the carousel's new job: moving between cards inside card detail. See the
 
 See the Stack reference.
 
-- **Fanning.** Under the pointer, a stack opens from 20% to 34% of a card showing per card, on `spring-soft`. Each card starts 12 ms after the one above it, for the first ten cards.
+- **Fanning.** Under the pointer, a stack opens downward from the card the pointer is on: the cards below it go from 20% to 34% of a card showing, on `spring-soft`, each starting 12 ms after the one above it, for the first ten. The card under the pointer and the ones above it stay where they rest (D143).
 - **Lifting a card.** The card under the pointer rises 8 points and the cards below it slide down far enough to show it whole, on `spring-card`.
 - **On touch** there is no hover. A tap on a card lifts it the same way, and a second tap opens it.
-- **Dealing.** The first time a deck opens in the Stacks view, cards drop into their piles top to bottom, 15 ms apart, and the whole deal ends within 400 ms however many cards there are. It happens once per visit and never on the way back.
+- **Dealing.** The first time a deck opens in the Stacks view, the first thirty cards drop 24 points into their piles on `spring-card`, top to bottom, 3 ms apart, and the rest are placed. Every card is within a point of its place by 350 ms however many there are (D144). It happens once per visit and never on the way back.
+- **A very long pile** closes up so it stays within its height, but never under 10% of a card showing, where the name is still whole (D145).
 - **Changing view** between strips, stacks, gallery and text is a crossfade over `move`. Cards do not fly between layouts.
 
 ## Adding and removing a card

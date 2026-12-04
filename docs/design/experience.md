@@ -88,7 +88,7 @@ Each chart answers one question and says it in its title.
 | Question | Chart |
 | --- | --- |
 | Can I cast my spells on time? | Mana curve: bars by mana value, with the average marked. |
-| Do my lands match my colours? | One segmented bar of colour share, labelled with mana symbols and percentages. No pie. |
+| What colours are my spells? | One segmented bar of colour share, labelled with mana symbols and percentages. No pie. The question was "Do my lands match my colours?", and returns when the service can count what the lands make (D158). |
 | What is the deck made of? | A row of counts by type. |
 | How many lands? | A single number beside the format's usual range. |
 

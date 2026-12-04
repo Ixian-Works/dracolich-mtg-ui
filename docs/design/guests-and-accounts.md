@@ -171,6 +171,8 @@ Then the grace period, in `body`: "You have 14 days to change your mind. Sign in
 - "Keep my account" is the primary button. It returns to Settings.
 - "Delete account" is the danger button, in `danger` with an icon and its words. It is off until a password is typed.
 
+The drawing is on the DeleteAccount page. The danger button is an outline (D153), the keyboard's own key never sends this form (D154), a failure is said directly above the buttons (D155), and the screen afterwards and the web page are in D156.
+
 | What happened | What the player sees |
 | --- | --- |
 | Wrong password | "That password doesn't match." on the field |

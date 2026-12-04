@@ -1,0 +1,71 @@
+<!-- @dsCard group="Screens" height=820 subtitle="Delete account: what goes, the form, afterwards and the web page" -->
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Delete account</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Source+Sans+3:wght@400;600;700&display=swap">
+<style>
+  body { margin: 0; padding: 24px; background: var(--lair-900, #0C0A14); color: var(--bone, #ECE9DF); font-family: var(--font-text, "Source Sans 3", system-ui, sans-serif); font-size: 14px; line-height: 20px; display: flex; flex-wrap: wrap; gap: 32px; align-items: flex-start; }
+  body.one { padding: 0; }
+  figure { margin: 0; } figcaption { font-size: 12px; line-height: 16px; color: var(--bone-dim, #A39F93); margin-bottom: 8px; }
+  .screen { position: relative; overflow: hidden; background: var(--lair-900, #0C0A14); outline: 1px solid var(--hairline, #2D2540); }
+  body.one .screen { outline: 0; }
+  .scroll { height: 100%; overflow: auto; scrollbar-width: none; }
+  .wide .scroll { display: flex; justify-content: center; align-items: flex-start; padding: 48px 0; box-sizing: border-box; }
+  .frame { position: relative; box-sizing: border-box; padding: 24px; width: 100%; }
+  .wide .frame { max-width: 448px; background: var(--lair-800, #14111E); border: 1px solid var(--hairline, #2D2540); border-radius: 12px; }
+  .close { position: absolute; top: 12px; right: 12px; width: 44px; height: 44px; border: 0; background: none; color: var(--bone-dim, #A39F93); font-size: 20px; }
+  .emblem { width: 48px; height: 48px; border-radius: 50%; border: 2px solid var(--edge, #6F6490); box-sizing: border-box; }
+  h1 { margin: 16px 0 16px; font-size: 32px; line-height: 38px; font-weight: 700; }
+  ul { margin: 0 0 16px; padding: 0 0 0 20px; } li { margin: 0 0 8px; }
+  p { margin: 0 0 16px; }
+  .btn { display: flex; align-items: center; justify-content: center; gap: 8px; width: 100%; height: 48px; box-sizing: border-box; border-radius: 8px; border: 1px solid transparent; background: none; color: var(--bone, #ECE9DF); font: inherit; font-weight: 600; }
+  .secondary { border-color: var(--edge, #6F6490); height: 44px; }
+  .primary { background: var(--soulfire-deep, #6D3FD1); }
+  /* the danger button: an outline, never a fill, so the safe button stays the heaviest thing on the screen */
+  .danger { border-color: var(--danger, #F0616D); color: var(--danger, #F0616D); }
+  .danger[disabled] { border-color: var(--lair-700, #1D182B); background: var(--lair-700, #1D182B); color: var(--bone-faint, #8F8B81); }
+  label { display: block; font-weight: 600; margin: 24px 0 4px; }
+  .field { display: flex; align-items: center; height: 48px; box-sizing: border-box; border: 1px solid var(--edge, #6F6490); border-radius: 8px; padding: 0 4px 0 12px; background: var(--lair-700, #1D182B); }
+  .field.bad { border-color: var(--danger, #F0616D); }
+  .field span { flex: 1; letter-spacing: 2px; } .show { height: 44px; padding: 0 8px; border: 0; background: none; color: var(--soulfire, #9B6BF2); font: inherit; font-weight: 600; }
+  .hint { display: flex; gap: 6px; font-size: 12px; line-height: 16px; color: var(--bone-dim, #A39F93); margin: 4px 0 16px; min-height: 16px; } .hint.err { color: var(--danger, #F0616D); }
+  .gap { height: 12px; }
+  .why { font-size: 12px; line-height: 16px; color: var(--bone-dim, #A39F93); text-align: center; margin: 8px 0 0; }
+  .alert { display: flex; gap: 8px; border: 1px solid var(--danger, #F0616D); border-radius: 8px; padding: 12px; margin: 0 0 16px; }
+  .alert svg { flex: 0 0 20px; color: var(--danger, #F0616D); }
+  a { color: var(--soulfire, #9B6BF2); }
+  .kb { position: absolute; left: 0; right: 0; bottom: 0; background: #2a2a2e; display: flex; align-items: flex-start; justify-content: flex-end; padding: 8px; box-sizing: border-box; font-size: 12px; color: #ddd; }
+</style>
+</head>
+<body>
+<script>
+  const ico = { trash: '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h16M10 11v6M14 11v6M6 7l1 13h10l1-13M9 7V4h6v3"/></svg>',
+    warn: '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3 2 20h20L12 3zM12 10v5M12 17.5v.5"/></svg>' };
+  const list = '<ul><li>Your account, username and email are deleted.</li><li>Your 14 decks are deleted, 3 of them public. Links to them stop working.</li><li>Your favorites are removed, and so are your conversations with the assistant.</li><li>Decks other players copied from yours stay theirs.</li></ul>';
+  function screen(W, H, o = {}) {
+    const wide = W >= 768, s = document.createElement('div'); s.className = 'screen ' + (wide ? 'wide' : 'phone'); s.style.width = W + 'px'; s.style.height = H + 'px';
+    const st = o.state || 'empty', typed = st !== 'empty';
+    let body;
+    if (o.view === 'after') body = '<div class="emblem"></div><h1 style="font-size:24px;line-height:30px;font-weight:600">Your account will be deleted on 18 December 2026.</h1><p style="font-size:16px;line-height:24px">Sign in before then to keep it.</p><button class="btn primary">Done</button>';
+    else if (o.view === 'web') body = '<div class="emblem"></div><h1>Delete your Dracolich account</h1>' + list + '<p>You have 14 days to change your mind. Sign in before then and your account is kept. After that it cannot be brought back.</p><button class="btn primary">Sign in to delete your account</button><p class="why" style="text-align:left;margin-top:24px">Can\'t sign in? <a href="#">Reset your password</a>, or write to <a href="#">support@example.com</a>.</p>';
+    else body = '<button class="close" aria-label="Close">✕</button><div class="emblem"></div><h1>Delete your account</h1>' + list +
+      '<p>You have 14 days to change your mind. Sign in before then and your account is kept. After that it cannot be brought back.</p>' +
+            '<button class="btn secondary">Export my decks</button>' +
+      '<label>Password</label><div class="field' + (st === 'wrong' ? ' bad' : '') + '"><span>' + (typed ? '••••••••••' : '') + '</span><button class="show">Show</button></div>' +
+      '<div class="hint' + (st === 'wrong' ? ' err' : '') + '">' + (st === 'wrong' ? ico.warn.replace(/20/g, '16') + '<span>That password doesn\'t match.</span>' : '') + '</div>' +
+      (st === 'down' ? '<div class="alert" role="alert">' + ico.warn + '<span>We couldn\'t delete your account. Nothing has changed. Try again in a moment.</span></div>' : '') +
+      '<button class="btn primary" id="keep">Keep my account</button><div class="gap"></div>' +
+      '<button class="btn danger" id="del"' + (typed ? '' : ' disabled') + '>' + ico.trash + 'Delete account</button>' +
+      (typed ? '' : '<p class="why">Type your password to delete your account.</p>');
+    s.innerHTML = '<div class="scroll"><div class="frame">' + body + '</div></div>' + (o.kb ? '<div class="kb" style="height:' + o.kb + 'px">Done</div>' : '');
+    if (o.kb) { const sc = s.querySelector('.scroll'); sc.style.height = (H - o.kb) + 'px'; requestAnimationFrame(() => { sc.scrollTop = sc.scrollHeight; }); }
+    return s;
+  }
+  const m = location.hash.match(/(\d+)x(\d+)/), q = (k) => (location.hash.match(new RegExp(k + '=([\\w]+)')) || [])[1];
+  if (m) { document.body.className = 'one'; document.body.appendChild(screen(+m[1], +m[2], { state: q('state'), view: q('view'), kb: +q('kb') || 0 })); }
+  else for (const [cap, W, H, o] of [['Before a password is typed', 360, 800, {}], ['A wrong password', 360, 800, { state: 'wrong' }], ['The service did not answer', 360, 800, { state: 'down' }], ['With the keyboard up', 360, 640, { state: 'typed', kb: 291 }], ['Afterwards', 360, 400, { view: 'after' }], ['The web page, signed out', 360, 640, { view: 'web' }], ['A wide screen', 1024, 860, { state: 'typed' }]]) { const f = document.createElement('figure'); f.innerHTML = '<figcaption>' + cap + '</figcaption>'; f.appendChild(screen(W, H, o)); document.body.appendChild(f); }
+</script>
+</body>
+</html>

@@ -1,0 +1,57 @@
+<!-- @dsCard group="Screens" height=700 subtitle="A player's page, and the byline on a deck box" -->
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Profile</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Source+Sans+3:wght@400;600;700&display=swap">
+<style>
+  body { margin: 0; padding: 24px; background: var(--lair-900, #0C0A14); color: var(--bone, #ECE9DF); font-family: var(--font-text, "Source Sans 3", system-ui, sans-serif); font-size: 14px; line-height: 20px; display: flex; flex-wrap: wrap; gap: 32px; align-items: flex-start; }
+  body.one { padding: 0; }
+  figure { margin: 0; } figcaption { font-size: 12px; line-height: 16px; color: var(--bone-dim, #A39F93); margin-bottom: 8px; }
+  .screen { position: relative; overflow: hidden; background: var(--lair-900, #0C0A14); outline: 1px solid var(--hairline, #2D2540); display: flex; flex-direction: column; }
+  body.one .screen { outline: 0; }
+  .top { flex: 0 0 56px; background: var(--lair-800, #14111E); border-bottom: 1px solid var(--hairline, #2D2540); }
+  .page { flex: 1 1 0; min-height: 0; overflow: hidden; padding: 24px; box-sizing: border-box; width: 100%; max-width: 1280px; margin: 0 auto; }
+  .hd { display: flex; flex-wrap: wrap; align-items: flex-start; column-gap: 16px; }
+  /* the username: text face, bone, never gold. It has no spaces, so it breaks anywhere and is never cut. */
+  h1 { flex: 1 1 0; min-width: 0; margin: 0; font-size: 32px; line-height: 38px; font-weight: 700; overflow-wrap: anywhere; }
+  .phone h1 { flex-basis: 100%; }
+  .sub { display: flex; align-items: center; min-height: 44px; color: var(--bone-dim, #A39F93); }
+  .phone .sub { flex: 1 1 0; }
+  .wide .sub { flex-basis: 100%; order: 3; min-height: 28px; }
+  .share { flex: 0 0 auto; height: 44px; box-sizing: border-box; border: 1px solid var(--edge, #6F6490); border-radius: 8px; background: none; color: var(--bone, #ECE9DF); font: inherit; font-weight: 600; padding: 0 16px; }
+  .own { display: flex; gap: 8px; margin: 12px 0 0 0; color: var(--bone-dim, #A39F93); } .own svg { flex: 0 0 16px; margin-top: 2px; }
+  .chips { display: flex; gap: 8px; margin: 16px -24px 16px -24px; padding: 0 24px; overflow: hidden; }
+  .chip { flex: 0 0 auto; height: 36px; box-sizing: border-box; border: 1px solid var(--edge, #6F6490); border-radius: 9999px; padding: 0 14px; display: inline-flex; align-items: center; font-weight: 600; white-space: nowrap; } .chip.on { background: var(--lair-600, #261F38); border-color: var(--soulfire, #9B6BF2); }
+  .grid { display: grid; gap: 16px; }
+  .box { display: flex; flex-direction: column; border-radius: 12px; background: var(--lair-700, #1D182B); border: 1px solid var(--hairline, #2D2540); overflow: hidden; box-sizing: border-box; min-width: 0; }
+  .cover { aspect-ratio: 16 / 9; border-bottom: 1px solid var(--hairline, #2D2540); }
+  .label { padding: 12px; display: flex; flex-direction: column; gap: 4px; }
+  .name { font-weight: 600; min-height: 40px; overflow: hidden; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; }
+  .by, .meta { font-size: 12px; line-height: 16px; color: var(--bone-dim, #A39F93); }
+  .by { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .narrow .meta { min-height: 32px; }
+  .foot { height: 44px; display: flex; align-items: center; justify-content: space-between; }
+  .pip { width: 16px; height: 16px; border-radius: 50%; background: #D34E40; } .star { color: var(--bone-dim, #A39F93); font-size: 12px; }
+</style>
+</head>
+<body>
+<script>
+  const arts = ['#4F4A33', '#24364F', '#2E2C31', '#4A2A27', '#2C4A33'];
+  const box = (i, w, by) => '<div class="box' + (w < 180 ? ' narrow' : '') + '"><div class="cover" style="background:' + arts[i % 5] + '"></div><div class="label"><span class="name">' + ['Atraxa counters', 'Mono-red burn', 'The long memory of the deep, sunken library', 'Elves'][i % 4] + '</span>' + (by ? '<span class="by">by ' + by + '</span>' : '') + '<span class="meta">' + ['Commander · 100 cards', 'Modern · 60 cards', 'Pioneer · 60 cards', 'Pauper · 60 cards'][i % 4] + '</span><div class="foot"><i class="pip"></i><span class="star">☆ 12</span></div></div></div>';
+  function screen(W, H, o = {}) {
+    const wide = W >= 768, top = o.top ?? 24, name = o.name || 'stilgar', s = document.createElement('div'); s.className = 'screen ' + (wide ? 'wide' : 'phone'); s.style.width = W + 'px'; s.style.height = H + 'px';
+    const cols = wide ? Math.max(3, Math.floor((Math.min(W, 1280) - 48 + 16) / 200)) : (W < 360 ? 1 : 2), bw = (Math.min(W, 1280) - 48 - 16 * (cols - 1)) / cols;
+    s.innerHTML = (wide ? '' : '<div style="flex:0 0 ' + top + 'px;background:#14111E"></div>') + '<div class="top"></div><div class="page"><div class="hd"><h1>' + name + '</h1>' + (wide ? '<button class="share">Share</button>' : '') + '<div class="sub">12 public decks</div>' + (wide ? '' : '<button class="share">Share</button>') + '</div>' +
+      (o.own ? '<p class="own"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 11v6M12 7.5v.5"/></svg><span>This is what other players see. 3 private decks are not shown.</span></p>' : '') +
+      '<div class="chips"><span class="chip on">All</span><span class="chip">Commander</span><span class="chip">Modern</span><span class="chip">Pioneer</span><span class="chip">Pauper</span><span class="chip">Legacy</span></div>' +
+      '<div class="grid" style="grid-template-columns:repeat(' + cols + ',1fr)">' + Array.from({ length: cols * 3 }, (_, i) => box(i, bw, o.by)).join('') + '</div></div>';
+    return s;
+  }
+  const m = location.hash.match(/(\d+)x(\d+)/), q = (k) => (location.hash.match(new RegExp(k + '=([\\w]+)')) || [])[1];
+  if (m) { document.body.className = 'one'; document.body.appendChild(screen(+m[1], +m[2], { name: q('name'), own: /&own/.test(location.hash), by: q('by') })); }
+  else for (const [cap, W, H, o] of [['A profile on a phone', 360, 640, {}], ['Your own, with the longest username', 360, 640, { own: true, name: 'the_long_memory_of_the_deep_30' }], ['Boxes that name their owner, as in Browse decks', 360, 640, { by: 'stilgar' }], ['A wide screen', 1024, 640, {}]]) { const f = document.createElement('figure'); f.innerHTML = '<figcaption>' + cap + '</figcaption>'; f.appendChild(screen(W, H, o)); document.body.appendChild(f); }
+</script>
+</body>
+</html>
