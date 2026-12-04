@@ -10,6 +10,7 @@ import {
   type NativeSyntheticEvent,
   type RefreshControlProps,
   SectionList,
+  StyleSheet,
   type StyleProp,
   View,
   type ViewStyle,
@@ -63,6 +64,13 @@ interface CardListProps {
   refreshControl?: ReactElement<RefreshControlProps>;
 }
 
+/** The top padding of a content style: `paddingTop`, else `paddingVertical`, else `padding`. */
+export function topPadding(style: StyleProp<ViewStyle>): number {
+  const flat = StyleSheet.flatten(style) ?? {};
+  const value = flat.paddingTop ?? flat.paddingVertical ?? flat.padding ?? 0;
+  return typeof value === "number" ? value : 0;
+}
+
 export function CardList({
   groups,
   cards,
@@ -91,9 +99,11 @@ export function CardList({
   }, [groups, cards]);
   const headed = !!groups;
 
+  // The groups start below the content's own top padding and the page header.
+  const top = topPadding(contentContainerStyle) + headerHeight;
   const offsets = useMemo(
-    () => (headed ? groupOffsets(headerHeight, sections.map((s) => ({ key: s.key, count: s.data.length })), strip.height) : []),
-    [headed, headerHeight, sections],
+    () => (headed ? groupOffsets(top, sections.map((s) => ({ key: s.key, count: s.data.length })), strip.height) : []),
+    [headed, top, sections],
   );
 
   const onScroll = (e: NativeSyntheticEvent<NativeScrollEvent>) => {

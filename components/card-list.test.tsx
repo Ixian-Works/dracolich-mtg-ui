@@ -1,7 +1,7 @@
 import { act, fireEvent, screen } from "@testing-library/react-native";
 import { Text } from "react-native";
 
-import { CardList } from "@/components/card-list";
+import { CardList, topPadding } from "@/components/card-list";
 import type { DeckCardDto } from "@/lib/queries/decks";
 import { requestScrollToTop } from "@/lib/scroll-to-top";
 import { palette } from "@/lib/tokens";
@@ -96,4 +96,25 @@ test("pressing its navigation item again scrolls it to the top", () => {
   expect(scrollTo).not.toHaveBeenCalled();
   act(() => requestScrollToTop("/cards"));
   expect(scrollTo).toHaveBeenCalledWith({ y: 0, animated: true });
+});
+
+test("a header at rest below the content's top padding has no rule until the list passes it", () => {
+  renderWithQuery(
+    <CardList
+      contentContainerStyle={{ paddingVertical: 24 }}
+      groups={[{ key: "a", title: "Creatures", cards: cards(0, 2) }]}
+    />,
+  );
+  const list = screen.UNSAFE_getByProps({ stickySectionHeadersEnabled: true });
+  act(() => fireEvent.scroll(list, scroll(10)));
+  expect(screen.getByRole("header", { name: "Creatures, 2" })).toHaveStyle({ borderBottomColor: palette.lair900 });
+  act(() => fireEvent.scroll(list, scroll(25)));
+  expect(screen.getByRole("header", { name: "Creatures, 2" })).toHaveStyle({ borderBottomColor: palette.hairline });
+});
+
+test("the top padding is paddingTop, else paddingVertical, else padding", () => {
+  expect(topPadding({ paddingTop: 8, paddingVertical: 24, padding: 4 })).toBe(8);
+  expect(topPadding([{ padding: 4 }, { paddingVertical: 24 }])).toBe(24);
+  expect(topPadding({ padding: 4 })).toBe(4);
+  expect(topPadding(undefined)).toBe(0);
 });
