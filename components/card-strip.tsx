@@ -8,7 +8,7 @@
 import { Ionicons } from "@expo/vector-icons";
 import { Image } from "expo-image";
 import { useEffect, useState } from "react";
-import { Platform, Pressable, Text, View } from "react-native";
+import { type LayoutChangeEvent, Platform, Pressable, Text, View } from "react-native";
 import Animated, {
   cancelAnimation,
   useAnimatedStyle,
@@ -85,7 +85,10 @@ interface CardStripProps {
    * is the problem icon's accessible description too.
    */
   problem?: string;
-  /** No art window, for the 320-point rail (D108). */
+  /**
+   * No art window, as in the 320-point rail (D108). A strip narrower than
+   * ART_MIN_STRIP_WIDTH drops it by itself.
+   */
   withoutArt?: boolean;
 }
 
@@ -97,6 +100,19 @@ const COST_SIZE_LONG = 12;
 /** The name and type line never get narrower than this (D94). */
 const WORDS_MIN_WIDTH = 84;
 
+/**
+ * A strip narrower than this has no art window, whatever its right side holds,
+ * so the name and type line keep their 84 points (D94, amended for #20).
+ */
+export const ART_MIN_STRIP_WIDTH = 312;
+
+/** The strip's own width, once laid out; until then the art window is kept. */
+function useNarrow() {
+  const [width, setWidth] = useState<number | null>(null);
+  const onLayout = (e: LayoutChangeEvent) => setWidth(e.nativeEvent.layout.width);
+  return { narrow: width != null && width < ART_MIN_STRIP_WIDTH, onLayout };
+}
+
 /** A control's smallest target. */
 const TARGET = 44;
 
@@ -105,12 +121,14 @@ export function CardStrip({ card, count, onPress, onPeek, stepper, problem, with
   const [hovered, setHovered] = useState(false);
   const [pressed, setPressed] = useState(false);
   const lit = hovered || pressed;
+  const { narrow, onLayout } = useNarrow();
   const shownCount = count ?? shown.count;
   const symbols = countManaSymbols(shown.manaCost);
 
   return (
     <View
       testID="card-strip"
+      onLayout={onLayout}
       className="flex-row items-center rounded-md"
       style={{
         height: strip.height,
@@ -139,7 +157,7 @@ export function CardStrip({ card, count, onPress, onPeek, stepper, problem, with
           </Text>
         )}
 
-        {!withoutArt && <ArtWindow uri={shown.artCrop} />}
+        {!withoutArt && !narrow && <ArtWindow uri={shown.artCrop} />}
 
         <View className="flex-1" style={{ minWidth: WORDS_MIN_WIDTH }}>
           <Text className="text-bone text-label" numberOfLines={1} ellipsizeMode="tail">
@@ -263,6 +281,7 @@ function StepButton({
  */
 export function CardStripPlaceholder({ withoutArt = false }: { withoutArt?: boolean }) {
   const reduceMotion = useReducedMotion();
+  const { narrow, onLayout } = useNarrow();
   const opacity = useSharedValue(1);
 
   useEffect(() => {
@@ -279,10 +298,11 @@ export function CardStripPlaceholder({ withoutArt = false }: { withoutArt?: bool
   return (
     <View
       testID="card-strip-placeholder"
+      onLayout={onLayout}
       className="flex-row items-center rounded-md"
       style={{ height: strip.height, backgroundColor: palette.lair700, paddingLeft: space[2], paddingRight: space[3], gap: space[3] }}
     >
-      {!withoutArt && <ArtWindow />}
+      {!withoutArt && !narrow && <ArtWindow />}
       <View style={{ flex: 1, gap: space[2] }}>
         {bar("60%", 12)}
         {bar("40%", 10)}

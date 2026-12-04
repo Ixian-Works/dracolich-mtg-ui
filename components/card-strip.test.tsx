@@ -87,6 +87,20 @@ describe('CardStrip', () => {
     expect(screen.queryByTestId('strip-art-empty')).toBeNull();
   });
 
+  test('a strip narrower than 312 has no art window, with the cost or with the stepper', () => {
+    const { rerender } = render(<CardStrip card={libraryCard} />);
+    fireEvent(screen.getByTestId('card-strip'), 'layout', layout(311));
+    expect(screen.queryByTestId('strip-art', { includeHiddenElements: true })).toBeNull();
+    rerender(<CardStrip card={libraryCard} stepper={{ onAdd: () => {}, onRemove: () => {} }} />);
+    expect(screen.queryByTestId('strip-art', { includeHiddenElements: true })).toBeNull();
+  });
+
+  test('a strip 312 wide keeps its art window', () => {
+    render(<CardStrip card={libraryCard} />);
+    fireEvent(screen.getByTestId('card-strip'), 'layout', layout(312));
+    expect(screen.getByTestId('strip-art', { includeHiddenElements: true })).toBeTruthy();
+  });
+
   test('tap opens the card; its button is named with the count, name and type line', () => {
     const onPress = jest.fn();
     render(<CardStrip card={deckCard} onPress={onPress} />);
@@ -169,6 +183,8 @@ describe('CardStrip', () => {
   });
 });
 
+const layout = (width: number) => ({ nativeEvent: { layout: { x: 0, y: 0, width, height: strip.height } } });
+
 describe('CardStripPlaceholder', () => {
   test('is the strip with an empty art window and two bars (D106)', () => {
     render(<CardStripPlaceholder />);
@@ -177,5 +193,11 @@ describe('CardStripPlaceholder', () => {
       backgroundColor: palette.lair700,
     });
     expect(screen.getByTestId('strip-art-empty')).toBeTruthy();
+  });
+
+  test('narrower than 312 it has no art window either', () => {
+    render(<CardStripPlaceholder />);
+    fireEvent(screen.getByTestId('card-strip-placeholder'), 'layout', layout(311));
+    expect(screen.queryByTestId('strip-art-empty')).toBeNull();
   });
 });
