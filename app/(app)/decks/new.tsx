@@ -38,46 +38,10 @@ import { FormField } from "@/components/form-field";
 import { PageContent } from "@/components/page-content";
 import { useSearchCards, type CardDto } from "@/lib/queries/cards";
 import { useCreateDeck, useImportDeck } from "@/lib/queries/decks";
+import { OTHER_FORMATS, POPULAR_FORMATS, type FormatOption } from "@/lib/formats";
 import { alpha, inputType, palette, radii } from "@/lib/tokens";
 
 // ---------- Format options ----------
-//
-// Popular formats shown first; the rest hide behind a "More formats"
-// toggle so the picker doesn't dump 23 options on the user up front.
-
-interface FormatOption {
-  code: string;
-  label: string;
-}
-
-const POPULAR_FORMATS: FormatOption[] = [
-  { code: "COMMANDER", label: "Commander" },
-  { code: "STANDARD", label: "Standard" },
-  { code: "MODERN", label: "Modern" },
-  { code: "PAUPER", label: "Pauper" },
-  { code: "LEGACY", label: "Legacy" },
-];
-
-const OTHER_FORMATS: FormatOption[] = [
-  { code: "PIONEER", label: "Pioneer" },
-  { code: "VINTAGE", label: "Vintage" },
-  { code: "BRAWL", label: "Brawl" },
-  { code: "STANDARD_BRAWL", label: "Standard Brawl" },
-  { code: "HISTORIC_BRAWL", label: "Historic Brawl" },
-  { code: "PAUPER_COMMANDER", label: "Pauper Commander" },
-  { code: "HISTORIC", label: "Historic" },
-  { code: "ALCHEMY", label: "Alchemy" },
-  { code: "EXPLORER", label: "Explorer" },
-  { code: "TIMELESS", label: "Timeless" },
-  { code: "PENNY", label: "Penny" },
-  { code: "GLADIATOR", label: "Gladiator" },
-  { code: "OATHBREAKER", label: "Oathbreaker" },
-  { code: "DUEL", label: "Duel Commander" },
-  { code: "OLDSCHOOL", label: "Old School" },
-  { code: "PREMODERN", label: "Premodern" },
-  { code: "FUTURE", label: "Future Standard" },
-  { code: "PRE_DH", label: "Pre-DH" },
-];
 
 // Formats that need a commander/face card.
 const COMMANDER_FORMATS = new Set([

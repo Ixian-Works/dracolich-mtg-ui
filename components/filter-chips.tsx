@@ -8,6 +8,7 @@
 import { Pressable, ScrollView, Text, View } from "react-native";
 
 import { ManaSymbol } from "@/components/mana-cost";
+import { toggleState } from "@/lib/a11y";
 import { COLOR_NAMES, WUBRG } from "@/lib/color-identity";
 
 interface ChipProps {
@@ -23,6 +24,9 @@ export function Chip({ label, selected, onPress, symbol }: ChipProps) {
   return (
     <Pressable
       onPress={onPress}
+      accessibilityRole="button"
+      {...toggleState(selected)}
+      hitSlop={6}
       className={`flex-row items-center rounded-full border px-3 py-1.5 ${
         selected
           ? "border-hoard-gold bg-hoard-gold/20"

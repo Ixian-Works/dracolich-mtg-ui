@@ -4,39 +4,28 @@
 // padded block, so it lines up with the search field under it.
 
 import { router } from "expo-router";
-import { Pressable, Text, View, useWindowDimensions } from "react-native";
+import { View, useWindowDimensions } from "react-native";
 
-import { palette } from "@/lib/tokens";
+import { ViewTabs } from "@/components/view-tabs";
 
 const WIDE_BREAKPOINT = 768;
+
+const TABS = [
+  { key: "cards", label: "Cards" },
+  { key: "sets", label: "Sets" },
+] as const;
 
 export function CardsSetsSwitch({ current }: { current: "cards" | "sets" }) {
   const { width } = useWindowDimensions();
   if (width >= WIDE_BREAKPOINT) return null;
 
   return (
-    <View
-      accessibilityRole="tablist"
-      className="mb-4 flex-row rounded-full border"
-      style={{ borderColor: palette.edge, padding: 2 }}
-    >
-      {(["cards", "sets"] as const).map((tab) => {
-        const selected = tab === current;
-        return (
-          <Pressable
-            key={tab}
-            accessibilityRole="tab"
-            accessibilityState={{ selected }}
-            onPress={selected ? undefined : () => router.replace(tab === "cards" ? "/cards" : "/sets")}
-            className="flex-1 items-center justify-center rounded-full"
-            style={{ minHeight: 44, backgroundColor: selected ? palette.lair700 : "transparent" }}
-          >
-            <Text className={selected ? "text-bone text-label" : "text-bone-dim text-label"}>
-              {tab === "cards" ? "Cards" : "Sets"}
-            </Text>
-          </Pressable>
-        );
-      })}
+    <View className="mb-4">
+      <ViewTabs
+        tabs={TABS}
+        current={current}
+        onChange={(tab) => router.replace(tab === "cards" ? "/cards" : "/sets")}
+      />
     </View>
   );
 }
