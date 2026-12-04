@@ -57,7 +57,7 @@ Editing is a mode of the deck page. The deck never leaves the screen.
 ## Card search
 
 - A grid of Faces by default, with a size control and a list mode that uses Strips.
-- A filter bar that stays put: colours as mana symbol toggles, type, mana value, rarity, format. Active filters show as removable chips with a result count.
+- A filter bar that stays put: colours as mana symbol toggles, type, mana value, rarity, format. Active filters show as removable chips with a result count. Its rows on a phone and on a wide screen, the filter sheet, the sort and the chips are on the CardSearch page (D138 to D142).
 - Results appear as the query is typed. Placeholders keep the grid's shape while loading.
 - With no query, the screen shows recent cards as a grid, not one card at a time.
 
