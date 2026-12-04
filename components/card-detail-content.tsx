@@ -18,6 +18,7 @@ import { ActivityIndicator, Pressable, ScrollView, Text, View } from "react-nati
 
 import { CardTile } from "@/components/card-tile";
 import { ManaCost } from "@/components/mana-cost";
+import { RarityMark } from "@/components/rarity-mark";
 import { useCardById, type CardArtDto, type CardDto } from "@/lib/queries/cards";
 import { palette, tabular } from "@/lib/tokens";
 
@@ -101,6 +102,8 @@ function CardBody({ card }: { card: CardDto }) {
           {face?.full_type && (
             <Text className="text-bone-dim text-body">{face.full_type}</Text>
           )}
+          {/* Every rarity, common too: the mark and its word (D93). */}
+          <RarityMark rarity={activeArt?.rarity} withWord />
         </View>
 
         {face?.oracle_text && (

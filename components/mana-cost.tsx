@@ -34,13 +34,26 @@ export function ManaCost({ cost, size = 14, accessibilityLabel }: ManaCostProps)
   );
 }
 
-function ManaSymbol({ symbol, size }: { symbol: string; size: number }) {
+interface ManaSymbolProps {
+  symbol: string;
+  size: number;
+  /**
+   * Hidden from screen readers, for a symbol whose parent already says what it
+   * means, such as a colour identity (components/color-identity.tsx).
+   */
+  decorative?: boolean;
+}
+
+export function ManaSymbol({ symbol, size, decorative = false }: ManaSymbolProps) {
   const { data } = useSymbol(symbol);
+  const hidden = decorative
+    ? ({ accessible: false, accessibilityElementsHidden: true, importantForAccessibility: "no-hide-descendants", "aria-hidden": true } as const)
+    : {};
 
   if (!data?.svg_uri) {
     // Loading or error → keep the raw token so the cost stays readable
     return (
-      <Text className="text-bone-dim text-caption">{symbol}</Text>
+      <Text className="text-bone-dim text-caption" {...hidden}>{symbol}</Text>
     );
   }
 
@@ -50,7 +63,7 @@ function ManaSymbol({ symbol, size }: { symbol: string; size: number }) {
       style={{ width: size, height: size }}
       contentFit="contain"
       cachePolicy="memory-disk"
-      accessibilityLabel={data.plaintext}
+      {...(decorative ? hidden : { accessibilityLabel: data.plaintext })}
     />
   );
 }

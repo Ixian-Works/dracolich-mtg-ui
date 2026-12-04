@@ -9,8 +9,10 @@ import { Image } from "expo-image";
 import { Platform, Pressable, Text, View } from "react-native";
 
 import { ManaCost } from "@/components/mana-cost";
+import { RarityMark } from "@/components/rarity-mark";
+import { identityBorder } from "@/lib/color-identity";
 import type { CardDto } from "@/lib/queries/cards";
-import { alpha, legacy, palette, radii } from "@/lib/tokens";
+import { alpha, palette } from "@/lib/tokens";
 
 // Standard MTG card aspect ratio: 63mm × 88mm
 const CARD_ASPECT = 63 / 88;
@@ -50,7 +52,7 @@ function CarouselTile({
     card.default_art?.image_uris?.large ??
     card.default_art?.image_uris?.small;
 
-  const accent = colorIdentityAccent(
+  const accent = identityBorder(
     card.default_face?.gameplay_property?.color_identity
   );
   const manaCost = card.default_face?.gameplay_property?.mana_cost;
@@ -110,46 +112,17 @@ function CarouselTile({
           </View>
         )}
 
-        {/* Rarity indicator — small dot in the bottom-right corner.
-            Common omitted (no dot) so common cards don't carry noise. */}
-        {rarity && rarity !== "common" && (
-          <View
-            pointerEvents="none"
-            style={{
-              position: "absolute",
-              bottom: 6,
-              right: 6,
-              width: 8,
-              height: 8,
-              borderRadius: radii.full,
-              backgroundColor: rarityColor(rarity),
-              borderWidth: 1,
-              borderColor: alpha(palette.black, 0.5),
-            }}
-          />
+        {/* Rarity: a lettered mark, labelled with its word (D93). Common
+            has none on the tile, so common cards don't carry noise; the
+            card's detail shows every rarity. */}
+        {rarity && rarity.toLowerCase() !== "common" && (
+          <View pointerEvents="none" style={{ position: "absolute", bottom: 6, right: 6 }}>
+            <RarityMark rarity={rarity} />
+          </View>
         )}
       </View>
     </Pressable>
   );
-}
-
-// Rarity pip colors — match the MTG community convention (silver/gold/orange).
-function rarityColor(rarity: string): string {
-  switch (rarity.toLowerCase()) {
-    case "uncommon":
-      return palette.rarityUncommon;
-    case "rare":
-      return palette.rarityRare;
-    case "mythic":
-    case "mythic rare":
-      return palette.rarityMythic;
-    case "special":
-      return palette.soulfire;
-    case "bonus":
-      return legacy.rarityBonus;
-    default:
-      return palette.rarityCommon;
-  }
 }
 
 // ---------- List mode ----------
@@ -168,7 +141,7 @@ function ListTile({
     card.default_art?.image_uris?.small ??
     card.default_art?.image_uris?.normal;
 
-  const accent = colorIdentityAccent(
+  const accent = identityBorder(
     card.default_face?.gameplay_property?.color_identity
   );
   const manaCost = card.default_face?.gameplay_property?.mana_cost;
@@ -233,32 +206,4 @@ function ListTile({
       </View>
     </Pressable>
   );
-}
-
-// ---------- Color identity accent ----------
-//
-// Returns a hex color for the border based on the card's color identity:
-// - Single color: the corresponding MTG color
-// - Multi-color: gold (accent) — same convention MTG uses for its gold cards
-// - Colorless / no identity: neutral border color
-
-function colorIdentityAccent(colors?: string[]): string {
-  if (!colors || colors.length === 0) return palette.hairline; // border (colorless)
-  if (colors.length > 1) return palette.hoardGold; // accent (gold for multi-color)
-
-  // tailwind tokens (mirrors tailwind.config.js → mtg.*)
-  switch (colors[0]) {
-    case "W":
-      return palette.manaWhite;
-    case "U":
-      return palette.manaBlue;
-    case "B":
-      return palette.manaBlack;
-    case "R":
-      return palette.manaRed;
-    case "G":
-      return palette.manaGreen;
-    default:
-      return palette.hairline;
-  }
 }

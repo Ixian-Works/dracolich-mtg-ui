@@ -10,6 +10,8 @@ import { Image } from "expo-image";
 import { LinearGradient } from "expo-linear-gradient";
 import { Text, View } from "react-native";
 
+import { ColorIdentity } from "@/components/color-identity";
+import { deckHasCards, identityBorder } from "@/lib/color-identity";
 import type { DeckCardDto, DeckDto } from "@/lib/queries/decks";
 import { alpha, palette, radii } from "@/lib/tokens";
 
@@ -22,7 +24,7 @@ const HERO_HEIGHT = 220;
 
 export function DeckHeader({ deck }: DeckHeaderProps) {
   const bannerUri = pickBannerUri(deck);
-  const accent = aggregateColorAccent(deck.colors);
+  const accent = identityBorder(deck.colors);
 
   return (
     <View
@@ -102,7 +104,7 @@ export function DeckHeader({ deck }: DeckHeaderProps) {
           {deck.visibility && deck.visibility !== "PUBLIC" && (
             <Tag label={deck.visibility} />
           )}
-          <ColorIdentity colors={deck.colors} />
+          <ColorIdentity colors={deck.colors} size={20} hasCards={deckHasCards(deck)} />
         </View>
       </View>
     </View>
@@ -147,50 +149,4 @@ function Tag({
       <Text className={textCls}>{label.replace(/_/g, " ")}</Text>
     </View>
   );
-}
-
-function ColorIdentity({ colors }: { colors?: string[] }) {
-  if (!colors || colors.length === 0) {
-    return <Tag label="Colorless" />;
-  }
-  return (
-    <View className="flex-row" style={{ gap: 4 }}>
-      {colors.map((c) => (
-        <View
-          key={c}
-          style={{
-            width: 14,
-            height: 14,
-            borderRadius: radii.full,
-            backgroundColor: colorHex(c),
-            borderWidth: 1.5,
-            borderColor: alpha(palette.white, 0.5),
-          }}
-        />
-      ))}
-    </View>
-  );
-}
-
-function colorHex(code: string): string {
-  switch (code) {
-    case "W":
-      return palette.manaWhite;
-    case "U":
-      return palette.manaBlue;
-    case "B":
-      return palette.manaBlack;
-    case "R":
-      return palette.manaRed;
-    case "G":
-      return palette.manaGreen;
-    default:
-      return palette.hairline;
-  }
-}
-
-function aggregateColorAccent(colors?: string[]): string {
-  if (!colors || colors.length === 0) return palette.hairline;
-  if (colors.length > 1) return palette.hoardGold;
-  return colorHex(colors[0]);
 }

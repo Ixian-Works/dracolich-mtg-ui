@@ -24,6 +24,7 @@ import Animated, {
 
 import { ManaCost } from "@/components/mana-cost";
 import type { DeckCardDto } from "@/lib/queries/decks";
+import { identityBorder } from "@/lib/color-identity";
 import { alpha, palette, radii, tabular } from "@/lib/tokens";
 
 interface DeckArtMosaicProps {
@@ -156,7 +157,7 @@ function ArtTile({ card, width, onPress }: ArtTileProps) {
   });
 
   // Border accent based on card color identity.
-  const accent = aggregateColorAccent(card.colors);
+  const accent = identityBorder(card.colors);
 
   return (
     <Animated.View
@@ -217,7 +218,7 @@ function ArtTile({ card, width, onPress }: ArtTileProps) {
             <Text style={tabular} className="uppercase tracking-wider text-bone-dim text-caption">
               {(card.count ?? 1) > 1 ? `×${card.count}` : ""}
             </Text>
-            {card.mana_cost && <ManaCost cost={card.mana_cost} size={10} />}
+            {card.mana_cost && <ManaCost cost={card.mana_cost} size={12} />}
           </View>
         </View>
 
@@ -250,23 +251,4 @@ function ArtTile({ card, width, onPress }: ArtTileProps) {
       </Pressable>
     </Animated.View>
   );
-}
-
-function aggregateColorAccent(colors?: string[]): string {
-  if (!colors || colors.length === 0) return palette.hairline;
-  if (colors.length > 1) return palette.hoardGold;
-  switch (colors[0]) {
-    case "W":
-      return palette.manaWhite;
-    case "U":
-      return palette.manaBlue;
-    case "B":
-      return palette.manaBlack;
-    case "R":
-      return palette.manaRed;
-    case "G":
-      return palette.manaGreen;
-    default:
-      return palette.hairline;
-  }
 }

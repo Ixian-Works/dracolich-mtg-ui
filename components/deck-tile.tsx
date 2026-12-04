@@ -15,8 +15,10 @@ import { Image } from "expo-image";
 import { LinearGradient } from "expo-linear-gradient";
 import { Platform, Pressable, Text, View } from "react-native";
 
+import { ColorIdentity } from "@/components/color-identity";
+import { deckHasCards, identityBorder, inWubrgOrder } from "@/lib/color-identity";
 import type { DeckCardDto, DeckDto } from "@/lib/queries/decks";
-import { alpha, palette, radii } from "@/lib/tokens";
+import { alpha, palette } from "@/lib/tokens";
 
 const CARD_ASPECT = 63 / 88;
 
@@ -38,7 +40,8 @@ export function DeckTile({ deck, onPress, width = 180, footer }: DeckTileProps) 
   // aggregate over commander + cards so the tile never reads as
   // "Colorless" when the deck plainly isn't.
   const resolvedColors = resolveDeckColors(deck);
-  const accent = aggregateColorAccent(resolvedColors);
+  const accent = identityBorder(resolvedColors);
+  const identity = <ColorIdentity colors={resolvedColors} size={16} hasCards={deckHasCards(deck)} />;
 
   return (
     // The strip with the star is a sibling of the cover's Pressable, not
@@ -118,14 +121,14 @@ export function DeckTile({ deck, onPress, width = 180, footer }: DeckTileProps) 
               {deck.format ?? ""}
             </Text>
             {/* With a strip under the cover, the pips live there instead. */}
-            {!footer && <ColorPips colors={resolvedColors} />}
+            {!footer && identity}
           </View>
         </LinearGradient>
       </View>
     </Pressable>
       {footer && (
         <View className="mt-1 flex-row items-center justify-between" style={{ minHeight: 44 }}>
-          <ColorPips colors={resolvedColors} />
+          {identity}
           {footer}
         </View>
       )}
@@ -135,11 +138,7 @@ export function DeckTile({ deck, onPress, width = 180, footer }: DeckTileProps) 
 
 // ---------- Helpers ----------
 
-// Aggregate color identity from commander + cards. Preserves the WUBRG
-// canonical order so "WU" decks render their pips in the same order
-// across the app regardless of the source data ordering.
-const WUBRG: ReadonlyArray<string> = ["W", "U", "B", "R", "G"];
-
+// Aggregate color identity from commander + cards, in WUBRG order.
 function resolveDeckColors(deck: DeckDto): string[] {
   // Backend-provided field wins when populated — it accounts for
   // commander color identity rules that pure card aggregation misses
@@ -153,7 +152,7 @@ function resolveDeckColors(deck: DeckDto): string[] {
   for (const c of deck.cards ?? []) {
     for (const col of c.colors ?? []) collected.add(col);
   }
-  return WUBRG.filter((c) => collected.has(c));
+  return inWubrgOrder([...collected]);
 }
 
 function pickCoverImage(deck: DeckDto): string | undefined {
@@ -169,56 +168,6 @@ function pickFromImageMap(map?: Record<string, string>): string | undefined {
   // Prefer art_crop (just the artwork, no frame) since the tile is small
   // and the frame would be unreadable. Fall back to normal/large/small.
   return map.art_crop ?? map.normal ?? map.large ?? map.small;
-}
-
-// Tiny circles representing each color in the deck's color identity.
-function ColorPips({ colors }: { colors?: string[] }) {
-  if (!colors || colors.length === 0) {
-    return (
-      <Text className="text-bone-dim text-caption">Colorless</Text>
-    );
-  }
-  return (
-    <View className="flex-row" style={{ gap: 3 }}>
-      {colors.map((c) => (
-        <View
-          key={c}
-          style={{
-            width: 8,
-            height: 8,
-            borderRadius: radii.full,
-            backgroundColor: colorHex(c),
-            borderWidth: 0.5,
-            borderColor: alpha(palette.black, 0.4),
-          }}
-        />
-      ))}
-    </View>
-  );
-}
-
-function colorHex(code: string): string {
-  switch (code) {
-    case "W":
-      return palette.manaWhite;
-    case "U":
-      return palette.manaBlue;
-    case "B":
-      return palette.manaBlack;
-    case "R":
-      return palette.manaRed;
-    case "G":
-      return palette.manaGreen;
-    default:
-      return palette.hairline;
-  }
-}
-
-// Aggregate accent: single color → that color; multi → gold; none → border.
-function aggregateColorAccent(colors?: string[]): string {
-  if (!colors || colors.length === 0) return palette.hairline;
-  if (colors.length > 1) return palette.hoardGold;
-  return colorHex(colors[0]);
 }
 
 // Re-export the type so callers can import everything from this module.

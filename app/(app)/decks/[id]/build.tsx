@@ -68,6 +68,7 @@ import {
   type DeckCardDto,
   type DeckDto,
 } from "@/lib/queries/decks";
+import { identityBorder } from "@/lib/color-identity";
 import { alpha, inputType, palette, radii, tabular } from "@/lib/tokens";
 import { useAssistantForThisDeck } from "@/lib/preferences";
 
@@ -808,7 +809,7 @@ function SearchPanel({
             <Chip
               key={c.code}
               label={c.label}
-              swatchColor={c.color}
+              symbol={c.symbol}
               selected={selectedColors.has(c.code)}
               onPress={() => onToggleColor(c.code)}
             />
@@ -993,7 +994,7 @@ function CardSelectTile({
     card.default_art?.image_uris?.png ??
     card.default_art?.image_uris?.small;
 
-  const accent = colorIdentityAccent(
+  const accent = identityBorder(
     card.default_face?.gameplay_property?.color_identity
   );
 
@@ -1218,25 +1219,6 @@ function CardSelectTile({
       </Modal>
     </Pressable>
   );
-}
-
-function colorIdentityAccent(colors?: string[]): string {
-  if (!colors || colors.length === 0) return palette.hairline;
-  if (colors.length > 1) return palette.hoardGold;
-  switch (colors[0]) {
-    case "W":
-      return palette.manaWhite;
-    case "U":
-      return palette.manaBlue;
-    case "B":
-      return palette.manaBlack;
-    case "R":
-      return palette.manaRed;
-    case "G":
-      return palette.manaGreen;
-    default:
-      return palette.hairline;
-  }
 }
 
 // ---------- AI suggestions panel ----------
