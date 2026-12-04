@@ -7,7 +7,7 @@
 
 import { Ionicons } from "@expo/vector-icons";
 import { Image } from "expo-image";
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { type LayoutChangeEvent, Platform, Pressable, Text, View } from "react-native";
 import Animated, {
   cancelAnimation,
@@ -126,7 +126,11 @@ function usePeek(onPeek?: () => void, onPeekEnd?: () => void) {
     open.current = false;
     onPeekEnd?.();
   };
-  useEffect(() => clear, []);
+  // A strip that goes while its peek is open, as when the list scrolls it
+  // away or the card is removed, ends the peek too.
+  const endRef = useRef(end);
+  endRef.current = end;
+  useEffect(() => () => endRef.current(), []);
   return {
     hoverIn: () => {
       clear();
@@ -152,11 +156,39 @@ const WORDS_MIN_WIDTH = 84;
  */
 export const ART_MIN_STRIP_WIDTH = 312;
 
-/** The strip's own width, once laid out; until then the art window is kept. */
+/** What a View's host node offers for reading its size at once. */
+export interface Measurable {
+  getBoundingClientRect?: () => { width: number };
+  measure?: (callback: (x: number, y: number, width: number) => void) => void;
+}
+
+/** Reads a laid-out node's width at once, on the web or on native, and hands it on. */
+export function measureNow(node: Measurable | null, onWidth: (width: number) => void): void {
+  if (!node) return;
+  if (typeof node.getBoundingClientRect === "function") {
+    const width = node.getBoundingClientRect().width;
+    if (width > 0) onWidth(width);
+    return;
+  }
+  node.measure?.((_x, _y, width) => {
+    if (width > 0) onWidth(width);
+  });
+}
+
+/**
+ * Whether the strip is narrower than ART_MIN_STRIP_WIDTH, known before its first
+ * paint, so a narrow strip never shows the art window, not for a frame, and a
+ * wide one never loses it for a frame (Scytale's read of #76). A layout effect
+ * runs after layout and before paint: on the web the node is a DOM element and
+ * reports its width there; on native, with the new architecture, `measure`
+ * answers in the same pass. `onLayout` follows later changes of width.
+ */
 function useNarrow() {
+  const ref = useRef<View>(null);
   const [width, setWidth] = useState<number | null>(null);
+  useLayoutEffect(() => measureNow(ref.current as unknown as Measurable | null, setWidth), []);
   const onLayout = (e: LayoutChangeEvent) => setWidth(e.nativeEvent.layout.width);
-  return { narrow: width != null && width < ART_MIN_STRIP_WIDTH, onLayout };
+  return { ref, narrow: width != null && width < ART_MIN_STRIP_WIDTH, onLayout };
 }
 
 /** A control's smallest target. */
@@ -167,13 +199,14 @@ export function CardStrip({ card, count, onPress, onPeek, onPeekEnd, stepper, pr
   const [hovered, setHovered] = useState(false);
   const [pressed, setPressed] = useState(false);
   const lit = hovered || pressed;
-  const { narrow, onLayout } = useNarrow();
+  const { ref: stripRef, narrow, onLayout } = useNarrow();
   const peek = usePeek(onPeek, onPeekEnd);
   const shownCount = count ?? shown.count;
   const symbols = countManaSymbols(shown.manaCost);
 
   return (
     <View
+      ref={stripRef}
       testID="card-strip"
       onLayout={onLayout}
       className="flex-row items-center rounded-md"
@@ -339,7 +372,7 @@ function StepButton({
  */
 export function CardStripPlaceholder({ withoutArt = false }: { withoutArt?: boolean }) {
   const reduceMotion = useReducedMotion();
-  const { narrow, onLayout } = useNarrow();
+  const { ref: stripRef, narrow, onLayout } = useNarrow();
   const opacity = useSharedValue(1);
 
   useEffect(() => {
@@ -355,6 +388,7 @@ export function CardStripPlaceholder({ withoutArt = false }: { withoutArt?: bool
 
   return (
     <View
+      ref={stripRef}
       testID="card-strip-placeholder"
       onLayout={onLayout}
       className="flex-row items-center rounded-md"

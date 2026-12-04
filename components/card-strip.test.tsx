@@ -6,6 +6,7 @@ import type { ReactElement, ReactNode } from 'react';
 import {
   CardStrip,
   CardStripPlaceholder,
+  measureNow,
   PEEK_REST_MS,
   PULSE_MIN_OPACITY,
   PULSE_PERIOD_MS,
@@ -146,6 +147,27 @@ describe('CardStrip', () => {
       expect(onPeekEnd).toHaveBeenCalledTimes(1);
     });
 
+    test('a strip that goes while its peek is open ends the peek', () => {
+      const onPeek = jest.fn();
+      const onPeekEnd = jest.fn();
+      const { unmount } = render(<CardStrip card={libraryCard} onPeek={onPeek} onPeekEnd={onPeekEnd} />);
+      fireEvent(screen.getByRole('button', { name: 'Counterspell, Instant' }), 'longPress');
+      expect(onPeek).toHaveBeenCalledTimes(1);
+      unmount();
+      expect(onPeekEnd).toHaveBeenCalledTimes(1);
+    });
+
+    test('a strip that goes with no peek open says nothing, and its waiting peek never opens', () => {
+      const onPeek = jest.fn();
+      const onPeekEnd = jest.fn();
+      const { unmount } = render(<CardStrip card={libraryCard} onPeek={onPeek} onPeekEnd={onPeekEnd} />);
+      fireEvent(screen.getByRole('button', { name: 'Counterspell, Instant' }), 'hoverIn');
+      unmount();
+      act(() => jest.advanceTimersByTime(1000));
+      expect(onPeek).not.toHaveBeenCalled();
+      expect(onPeekEnd).not.toHaveBeenCalled();
+    });
+
     test('a pointer crossing the strip does not peek', () => {
       const onPeek = jest.fn();
       const onPeekEnd = jest.fn();
@@ -263,5 +285,26 @@ describe('CardStripPlaceholder', () => {
     render(<CardStripPlaceholder />);
     fireEvent(screen.getByTestId('card-strip-placeholder'), 'layout', layout(311));
     expect(screen.queryByTestId('strip-art-empty')).toBeNull();
+  });
+});
+
+describe('measureNow', () => {
+  test('reads a web node\'s width before paint', () => {
+    const onWidth = jest.fn();
+    measureNow({ getBoundingClientRect: () => ({ width: 302 }) }, onWidth);
+    expect(onWidth).toHaveBeenCalledWith(302);
+  });
+
+  test('reads a native node\'s width through measure', () => {
+    const onWidth = jest.fn();
+    measureNow({ measure: (callback) => callback(0, 0, 311) }, onWidth);
+    expect(onWidth).toHaveBeenCalledWith(311);
+  });
+
+  test('ignores a node not laid out yet', () => {
+    const onWidth = jest.fn();
+    measureNow({ getBoundingClientRect: () => ({ width: 0 }) }, onWidth);
+    measureNow(null, onWidth);
+    expect(onWidth).not.toHaveBeenCalled();
   });
 });
