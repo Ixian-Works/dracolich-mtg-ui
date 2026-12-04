@@ -14,7 +14,7 @@ import { useSearchControls } from "@/lib/search";
 import { Ionicons } from "@expo/vector-icons";
 import { LinearGradient } from "expo-linear-gradient";
 import { Link, usePathname, useRouter } from "expo-router";
-import { ComponentProps, ReactNode, useEffect, useState } from "react";
+import { ComponentProps, ReactNode, useCallback, useEffect, useRef, useState } from "react";
 import {
   Platform,
   Pressable,
@@ -30,6 +30,48 @@ import { SIGN_OUT_CONFIRM } from "@/lib/copy";
 import { requestScrollToTop } from "@/lib/scroll-to-top";
 
 type IoniconName = ComponentProps<typeof Ionicons>["name"];
+
+/**
+ * A navigation link that, pressed again on its own screen, brings that screen's
+ * list to the top (lib/scroll-to-top.ts).
+ *
+ * On the web the press is heard on a wrapper, never through the Link's
+ * `onPress`: with `asChild`, a handler given to the Link also reaches the
+ * Pressable as its own `onPress`, React Native Web's Pressable then takes the
+ * click, the Link's handler never stops the anchor's default, and the browser
+ * reloads the whole page (Scytale's read of #80, reproduced in Chrome). The
+ * wrapper listens in the capture phase, because the Pressable stops the
+ * click's propagation before it could bubble up to the wrapper.
+ */
+export function ReselectLink({ href, current, children }: { href: string; current: boolean; children: ReactNode }) {
+  const currentRef = useRef(current);
+  currentRef.current = current;
+  const reselect = useCallback(() => {
+    if (currentRef.current) requestScrollToTop(href);
+  }, [href]);
+  const wrapper = useRef<View>(null);
+  useEffect(() => {
+    if (Platform.OS !== "web") return;
+    const node = wrapper.current as unknown as HTMLElement | null;
+    if (!node?.addEventListener) return;
+    node.addEventListener("click", reselect, true);
+    return () => node.removeEventListener("click", reselect, true);
+  }, [reselect]);
+  if (Platform.OS === "web") {
+    return (
+      <View ref={wrapper}>
+        <Link href={href as any} asChild>
+          {children}
+        </Link>
+      </View>
+    );
+  }
+  return (
+    <Link href={href as any} onPress={reselect} asChild>
+      {children}
+    </Link>
+  );
+}
 
 interface NavItem {
   label: string;
@@ -297,8 +339,7 @@ function NavLink({ item, active, current }: { item: NavItem; active: boolean; cu
   const iconColor = active ? palette.hoardGold : palette.boneDim;
 
   return (
-    // Pressed again on its own screen, it brings that screen's list to the top.
-    <Link href={item.href as any} onPress={() => current && requestScrollToTop(item.href)} asChild>
+    <ReselectLink href={item.href} current={current}>
       <Pressable
         className={`flex-row items-center rounded-md px-3 py-2 ${stateClass}`}
         style={{ gap: 8 }}
@@ -306,7 +347,7 @@ function NavLink({ item, active, current }: { item: NavItem; active: boolean; cu
         <Ionicons name={item.icon} size={16} color={iconColor} />
         <Text className={`text-body ${labelColor}`}>{item.label}</Text>
       </Pressable>
-    </Link>
+    </ReselectLink>
   );
 }
 
@@ -523,12 +564,7 @@ function MobileDrawer({ onClose }: { onClose: () => void }) {
             <BrandMark size={36} showWordmark={true} />
           </View>
           {ITEMS.map((item) => (
-            <Link
-              key={item.href}
-              href={item.href as any}
-              onPress={() => pathname === item.href && requestScrollToTop(item.href)}
-              asChild
-            >
+            <ReselectLink key={item.href} href={item.href} current={pathname === item.href}>
               <Pressable
                 className="flex-row items-center border-b border-hairline py-4"
                 onPress={onClose}
@@ -537,7 +573,7 @@ function MobileDrawer({ onClose }: { onClose: () => void }) {
                 <Ionicons name={item.icon} size={20} color={palette.hoardGold} />
                 <Text className="text-bone text-body-lg">{item.label}</Text>
               </Pressable>
-            </Link>
+            </ReselectLink>
           ))}
         </ScrollView>
       </Animated.View>
