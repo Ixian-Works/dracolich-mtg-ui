@@ -34,11 +34,15 @@ import { CopiedFrom } from "@/components/copied-from";
 import { DeckActions } from "@/components/deck-actions";
 import { DeckContents } from "@/components/deck-contents";
 import { DeckHeader } from "@/components/deck-header";
+import { GuestDeckGone } from "@/components/guest-deck-gone";
+import { GuestNotice } from "@/components/guest-notice";
 import { DeckStatsPanel } from "@/components/deck-stats-panel";
 import {
   PageContent,
   WEB_MAX_CONTENT_WIDTH,
 } from "@/components/page-content";
+import { useAuth } from "@/lib/auth";
+import { useGuestDeckGone } from "@/lib/guest-decks";
 import { useDeckById, useDeckStats } from "@/lib/queries/decks";
 import { palette } from "@/lib/tokens";
 
@@ -61,6 +65,10 @@ export default function DeckDetailScreen() {
 
   const deckQuery = useDeckById(id);
   const statsQuery = useDeckStats(id);
+  const { user, loading: authLoading } = useAuth();
+  const gone = useGuestDeckGone(id, deckQuery.error);
+  // A deck with no player, opened signed out, is this guest's own.
+  const isGuestDeck = !authLoading && !user && !!deckQuery.data && !deckQuery.data.user_id;
 
   const [selectedCardId, setSelectedCardId] = useState<string | null>(null);
   const openCard = useCallback((cardId: string) => {
@@ -82,6 +90,8 @@ export default function DeckDetailScreen() {
   const contentsColumnWidth = isWide
     ? innerColumnWidth - COLUMN_GAP - statsColumnWidth
     : innerColumnWidth;
+
+  if (gone) return <GuestDeckGone />;
 
   return (
     <View className="flex-1">
@@ -118,6 +128,11 @@ export default function DeckDetailScreen() {
 
           {deckQuery.data && (
             <>
+              {isGuestDeck && (
+                <View className={isWide ? undefined : "mb-3"}>
+                  <GuestNotice />
+                </View>
+              )}
               <DeckHeader
                 deck={deckQuery.data}
                 belowTitle={<CopiedFrom copiedFromId={deckQuery.data.copied_from_id} />}
