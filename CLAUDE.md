@@ -205,6 +205,24 @@ Tolerant of missing data: falls back to a styled "card back" with name + cost wh
 
 `expo-image` with `cachePolicy="memory-disk"` keeps re-renders cheap on the cards screen.
 
+**Card lists and grids (issue #45).** Every list of cards is `CardList` (`components/card-list.tsx`) and
+every grid of faces is `CardGrid` (`components/card-grid.tsx`). Both are virtualised: only what is near
+the screen exists, scrolling is the platform's own, and nothing animates as it comes into view.
+
+- `CardList` draws strips, flat or under group headers (`components/group-header.tsx`, D105). A header
+  is 40 points, opaque on its list's surface (`lair-900` on a page, `lair-800` in the tray and the rail),
+  sticks while its group is on screen, and has a `hairline` rule only while stuck. Every header and strip
+  has a fixed height, so which header is stuck is computed from the scroll offset, not measured
+  (`lib/card-layout.ts`). `renderStrip` draws a card with a stepper or a problem.
+- `CardGrid` has three columns on a phone and, on a wide screen, as many as fit at `card-md` (168); the
+  faces grow to fill the row (D106). A face asks for the smallest Scryfall image at least as wide as its
+  slot, and the image fades in over `quick` on a 63:88 `lair-700` box of the same size.
+- While loading, both show placeholders in the shape of what is coming (D106), never a spinner.
+- `scrollToTopHref` registers the list with `lib/scroll-to-top.ts`: pressing the navigation item for
+  that address again, on its own screen, scrolls the list to the top.
+- In use on card search and a set's page. The deck page (#21) and the builders (#22, #23) move to them
+  when they are rebuilt; until then the deck contents and the pile grid still draw every card.
+
 ## Theme (`tailwind.config.js`)
 
 Mystical / dark by default (light theme deferred):
