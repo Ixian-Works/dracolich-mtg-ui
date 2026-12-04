@@ -15,7 +15,8 @@ import { zodResolver } from "@hookform/resolvers/zod";
 import { Link, router, useLocalSearchParams } from "expo-router";
 
 import { controlState } from "@/lib/a11y";
-import { signInLine } from "@/lib/copy";
+import { GUEST, signInLine } from "@/lib/copy";
+import { useGuest } from "@/lib/guest-decks";
 import { z } from "zod";
 
 import { FormField } from "@/components/form-field";
@@ -36,6 +37,7 @@ export default function LoginScreen() {
   // A key for why sign-in was opened, such as "favorites". The line shown is
   // always one of ours, from lib/copy.ts.
   const { reason } = useLocalSearchParams<{ reason?: string }>();
+  const guestDecks = useGuest().guest.decks;
   const [serverError, setServerError] = useState<string | null>(null);
 
   const {
@@ -111,7 +113,7 @@ export default function LoginScreen() {
           Sign in
         </Text>
         <Text className="mb-8 text-center text-bone-dim text-body">
-          {signInLine(reason)}
+          {guestDecks.length > 0 && !reason ? GUEST.comesWithYou(guestDecks.map((deck) => deck.name)) : signInLine(reason)}
         </Text>
 
         <FormField

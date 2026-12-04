@@ -45,6 +45,8 @@ import {
   MTG_COLORS,
   toggleSetKey,
 } from "@/components/filter-chips";
+import { GuestDeckGone } from "@/components/guest-deck-gone";
+import { GuestNotice } from "@/components/guest-notice";
 import { PageContent } from "@/components/page-content";
 import { controlState } from "@/lib/a11y";
 import { ApiError } from "@/lib/api";
@@ -70,6 +72,7 @@ import {
   type DeckDto,
 } from "@/lib/queries/decks";
 import { targetDeckSize } from "@/lib/formats";
+import { useGuestDeckGone } from "@/lib/guest-decks";
 import { alpha, inputType, palette, radii, tabular } from "@/lib/tokens";
 import { useAssistantForThisDeck } from "@/lib/preferences";
 
@@ -137,7 +140,7 @@ function isDeckAtTarget(deck?: DeckDto): boolean {
 export default function DeckBuildScreen() {
   const { id } = useLocalSearchParams<{ id: string }>();
   const router = useRouter();
-  const { user } = useAuth();
+  const { user, loading: authLoading } = useAuth();
   const { width: viewportWidth } = useWindowDimensions();
   const isWide = viewportWidth >= WIDE_BREAKPOINT;
 
@@ -152,6 +155,7 @@ export default function DeckBuildScreen() {
   // the delete button when the viewer isn't the owner avoids a 403 round
   // trip and the matching "permission denied" toast.
   const isOwner = !!user && !!deck?.user_id && deck.user_id === user.userId;
+  const gone = useGuestDeckGone(id, deckQuery.error);
 
   const handleDeleteDeck = useCallback(async () => {
     if (!deck) return;
@@ -462,6 +466,8 @@ export default function DeckBuildScreen() {
     [removeCard]
   );
 
+  if (gone) return <GuestDeckGone />;
+
   return (
     // Outer flex container holds the page chrome + the optional preview
     // sheet as siblings. Without this wrapper the BottomSheet would mount
@@ -525,6 +531,13 @@ export default function DeckBuildScreen() {
               <Text className="text-lair-900 text-label">Review</Text>
             </Pressable>
           </View>
+
+          {/* A deck with no player, built on signed out, is this guest's own. */}
+          {!authLoading && !user && deck && !deck.user_id && (
+            <View className={isWide ? undefined : "mb-5"}>
+              <GuestNotice />
+            </View>
+          )}
 
           {/* ---- Loading state ---- */}
           {deckQuery.isLoading && !deck && (
