@@ -290,6 +290,11 @@ Key constants in the file (tunable): `SPACING_FACTOR` (slot width), `SWIPE_COMMI
   remembers the scroll position when a deck is opened, because opening one unmounts the screen. A
   change of view, sort or format is a `router.push` on the web, so Back undoes it, and `setParams` on a
   phone, so Back leaves Decks.
+- [x] Guest decks (Ixian-Works/dracolich-mtg-ui#33). `lib/guest-store.ts` remembers on the device which decks
+  were built without an account, since the service can't list them, and when the guest period began.
+  `GuestDeckKeeper` claims them at sign-in and when the app opens signed in. The period's length is
+  `GUEST_PERIOD_HOURS` in `lib/copy.ts`, and every sentence takes it from there. The time left is a guess, and
+  every refusal has one toast, until Ixian-Works/dracolich-mtg-deck-builder-api#29.
 - [x] Favorites: the star (`components/favorite-toggle.tsx`) on deck pages and deck boxes, and the
   Favorites screen, from the player's own listing (`lib/queries/favorites.ts`). The listing's order
   isn't "most recently favorited", and a star can be wrong past a player's 100th favorite, until

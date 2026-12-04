@@ -60,3 +60,56 @@ export const DECKS = {
 
 /** "1 deck", "24 decks". */
 export const deckCount = (count: number) => `${count.toLocaleString()} ${count === 1 ? "deck" : "decks"}`;
+
+/**
+ * How long a guest's decks are kept. The owner's to change
+ * (Ixian-Works/dracolich-forge#11): every sentence below takes it from here.
+ */
+export const GUEST_PERIOD_HOURS = 24;
+
+const HOUR = 3_600_000;
+
+/** "about 20 more hours", rounded down, in days above 48 hours. */
+export function guestTime(ms: number): string {
+  if (ms < HOUR) return "less than an hour";
+  if (ms < 2 * HOUR) return "less than 2 hours";
+  return ms > 48 * HOUR ? `about ${Math.floor(ms / (24 * HOUR))} more days` : `about ${Math.floor(ms / HOUR)} more hours`;
+}
+
+/** The same beside the phone's chip: "20 h". */
+export function guestTimeShort(ms: number): string {
+  if (ms < HOUR) return "< 1 h";
+  if (ms < 2 * HOUR) return "< 2 h";
+  return ms > 48 * HOUR ? `${Math.floor(ms / (24 * HOUR))} d` : `${Math.floor(ms / HOUR)} h`;
+}
+
+
+
+export const GUEST = {
+  period: `Guest decks are kept for ${GUEST_PERIOD_HOURS} hours.`,
+  chip: "Guest deck",
+  notice: (ms: number) => `Guest deck. Kept on this device for ${guestTime(ms)}.`,
+  noticeSeveral: (ms: number) => `Guest decks. Kept on this device for ${guestTime(ms)}.`,
+  signUpToKeep: "Sign up to keep it",
+  signUpToKeepThem: "Sign up to keep them",
+  signIn: "Sign in",
+  onThisDevice: "On this device",
+  empty: "Your hoard is empty. Build your first deck. No account needed.",
+  comesWithYou: (names: string[]) =>
+    names.length === 1 ? `Your deck ${names[0]} comes with you.` : `Your ${names.length} guest decks come with you.`,
+  confirmThenSignIn: (decks: number) =>
+    `Confirm from any device. Then sign in here, on this device, to keep your ${decks === 1 ? "deck" : "decks"}.`,
+  keptFor: (decks: number, ms: number) => `${decks === 1 ? "It is" : "They are"} kept for ${guestTime(ms)}.`,
+  keepBuilding: "Keep building",
+  continueBuilding: "Continue building",
+  kept: (names: string[]) =>
+    names.length === 1 ? `${names[0]} is now in your decks.` : `${names.length} decks are now in your decks.`,
+  refused: (decks: number) =>
+    decks === 1 ? "A guest deck could not be kept." : `${decks} guest decks could not be kept.`,
+  gone: (names: string[]) =>
+    names.length === 1 ? `Your guest deck ${names[0]} is gone.` : `Your ${names.length} guest decks are gone.`,
+  goneTitle: "This guest deck is gone",
+  goneMore: "With an account, your decks stay.",
+  startNew: "Start a new deck",
+  signUp: "Sign up",
+} as const;

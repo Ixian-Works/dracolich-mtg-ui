@@ -6,10 +6,14 @@ import MyDecksRedirect from '@/app/(app)/account/decks';
 import DecksScreen from '@/app/(app)/decks/index';
 import { deckColumns } from '@/components/deck-grid';
 import { AuthProvider } from '@/lib/auth';
+import { readGuest, rememberGuestDeck } from '@/lib/guest-store';
 import type { DeckDto } from '@/lib/queries/decks';
 import { failure, fakeApi, ok } from '@/test/fake-api';
 import { accessTokenExpiringIn, storeTokens } from '@/test/tokens';
 
+// A jest.mock factory runs before imports, so it has to require.
+// eslint-disable-next-line @typescript-eslint/no-require-imports
+jest.mock('react-native-safe-area-context', () => require('react-native-safe-area-context/jest/mock').default);
 let mockParams: Record<string, string> = {};
 const mockPush = jest.fn();
 const mockSetParams = jest.fn();
@@ -160,12 +164,35 @@ describe('My decks', () => {
     expect(await screen.findByRole('button', { name: box('1') })).toBeTruthy();
   });
 
-  test('signed out, it offers sign-in and never calls the hoard empty', async () => {
+  test('signed out with no guest deck, it offers a first deck with no account, and sign-in below', async () => {
     show({ view: 'mine' });
-    expect(await screen.findByText('Sign in to keep your decks here.')).toBeTruthy();
-    expect(screen.queryByText(/hoard is empty/)).toBeNull();
+    expect(await screen.findByText('Your hoard is empty. Build your first deck. No account needed.')).toBeTruthy();
+    fireEvent.press(screen.getByText('Start a deck'));
     fireEvent.press(screen.getByText('Sign in'));
-    expect(mockPush).toHaveBeenCalledWith('/login?reason=decks');
+    expect(mockPush.mock.calls).toEqual([['/decks/new'], ['/login?reason=decks']]);
+  });
+
+  test("a guest opens on the decks this device remembers, and one that is gone leaves the list", async () => {
+    await rememberGuestDeck({ id: '1', name: 'Deck 1' });
+    await rememberGuestDeck({ id: '2', name: 'Deck 2' });
+    await rememberGuestDeck({ id: '3', name: 'Deck 3' });
+    fakeApi.on('GET', '/decks/1', () => ok(deck('1', { user_id: undefined, status: 'DRAFT', visibility: 'PRIVATE' })));
+    fakeApi.on('GET', '/decks/2', () => failure(401, 'DMD034'));
+    fakeApi.on('GET', '/decks/3', () => 'network-error');
+    show();
+
+    expect(await screen.findByText('On this device')).toBeTruthy();
+    expect(await screen.findByRole('button', { name: box('1') })).toBeTruthy();
+    // No answer is no reason to drop a deck: it shows by its name.
+    expect(screen.getByRole('button', { name: 'Deck 3' })).toBeTruthy();
+    await waitFor(() => expect(screen.queryByRole('button', { name: /^Deck 2/ })).toBeNull());
+    expect(screen.getByText('2 decks')).toBeTruthy();
+    // The list waits for every deck's answer, and deck 3 is asked twice.
+    await waitFor(async () => expect((await readGuest()).decks.map((d) => d.id)).toEqual(['1', '3']), { timeout: 4000 });
+    expect(screen.getByRole('button', { name: 'Sign up to keep them' })).toBeTruthy();
+
+    fireEvent.press(screen.getByRole('button', { name: box('1') }));
+    expect(mockPush).toHaveBeenCalledWith('/decks/1/build');
   });
 });
 
