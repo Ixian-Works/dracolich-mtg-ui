@@ -1,0 +1,41 @@
+<!-- @dsCard group="Screens" height=460 subtitle="The screen the confirmation email's link opens, in its five faces" -->
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Confirm email</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Source+Sans+3:wght@400;600;700&display=swap">
+<style>
+  body { margin: 0; padding: 24px; background: var(--lair-900, #0C0A14); color: var(--bone, #ECE9DF); font-family: var(--font-text, "Source Sans 3", system-ui, sans-serif); font-size: 14px; line-height: 20px; display: flex; flex-wrap: wrap; gap: 32px; align-items: flex-start; }
+  body.one { padding: 0; }
+  figure { margin: 0; } figcaption { font-size: 12px; line-height: 16px; color: var(--bone-dim, #A39F93); margin-bottom: 8px; }
+  .frame { box-sizing: border-box; padding: 24px; background: var(--lair-900, #0C0A14); outline: 1px solid var(--hairline, #2D2540); }
+  .frame.wide { background: var(--lair-800, #14111E); border-radius: 12px; }
+  body.one .frame { outline: 0; }
+  .emblem { width: 48px; height: 48px; border-radius: 50%; border: 2px solid var(--edge, #6F6490); box-sizing: border-box; }
+  h1 { margin: 16px 0 8px; font-size: 24px; line-height: 30px; font-weight: 600; }
+  p { margin: 0 0 24px; font-size: 16px; line-height: 24px; color: var(--bone-dim, #A39F93); }
+  .btn { display: flex; align-items: center; justify-content: center; width: 100%; height: 48px; box-sizing: border-box; border-radius: 8px; border: 1px solid transparent; background: var(--soulfire-deep, #6D3FD1); color: var(--bone, #ECE9DF); font: inherit; font-weight: 600; }
+  .btn.second { background: none; border-color: var(--edge, #6F6490); }
+  .link { display: flex; align-items: center; justify-content: center; height: 44px; margin-top: 4px; color: var(--soulfire, #9B6BF2); font-weight: 600; }
+  .spin { width: 24px; height: 24px; border-radius: 50%; border: 3px solid var(--hairline, #2D2540); border-top-color: var(--soulfire, #9B6BF2); box-sizing: border-box; margin: 4px 0 28px; }
+  .warn { color: var(--danger, #F0616D); vertical-align: -4px; margin-right: 8px; }
+</style>
+</head>
+<body>
+<script>
+  const warn = '<svg class="warn" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3 2 20h20L12 3zM12 10v5M12 17.5v.5"/></svg>';
+  const faces = {
+    working: ['Confirming your email', '', '<div class="spin" role="status" aria-label="Confirming"></div>'],
+    done: ['Your email is confirmed.', 'You can sign in now.', '<button class="btn">Sign in</button>'],
+    expired: ['This link has expired or was already used.', 'Links last 24 hours. Ask for a new one and use the newest email.', '<button class="btn">Send a new link</button><a class="link">Go to sign in</a>'],
+    already: ['This account is already confirmed.', 'There is nothing more to do here.', '<button class="btn">Sign in</button>'],
+    failed: [warn + 'We couldn\'t confirm your email.', 'We couldn't reach the service. Try again in a moment.', '<button class="btn second">Retry</button>'],
+  };
+  function face(W, key) { const [t, s, a] = faces[key], f = document.createElement('div'); f.className = 'frame' + (W > 400 ? ' wide' : ''); f.style.width = Math.min(W, 448) + 'px'; f.innerHTML = '<div class="emblem"></div><h1>' + t + '</h1>' + (s ? '<p>' + s + '</p>' : '') + a; return f; }
+  const m = location.hash.match(/w=(\d+)/), k = (location.hash.match(/face=(\w+)/) || [])[1];
+  if (m) { document.body.className = 'one'; document.body.appendChild(face(+m[1], k || 'done')); }
+  else for (const [cap, key] of [['While it confirms', 'working'], ['Confirmed', 'done'], ['The link expired or was used', 'expired'], ['Opened again after confirming', 'already'], ['The service did not answer', 'failed']]) { const f = document.createElement('figure'); f.innerHTML = '<figcaption>' + cap + '</figcaption>'; f.appendChild(face(320, key)); document.body.appendChild(f); }
+</script>
+</body>
+</html>

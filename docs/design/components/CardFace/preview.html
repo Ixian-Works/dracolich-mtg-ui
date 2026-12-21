@@ -1,0 +1,57 @@
+<!-- @dsCard group="Cards" height=760 subtitle="The face, and in the builder the row under it" -->
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Card face</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Source+Sans+3:wght@400;600&display=swap">
+<style>
+  body { margin: 0; padding: 24px; background: var(--lair-900, #0C0A14); color: var(--bone, #ECE9DF); font-family: var(--font-text, "Source Sans 3", system-ui, sans-serif); }
+  .row { display: flex; flex-wrap: wrap; gap: var(--space-4, 16px); }
+  .face { position: relative; width: var(--card-sm, 120px); aspect-ratio: 63 / 88; box-sizing: border-box; border-radius: 6px; background: var(--lair-700, #1D182B); border: 1px solid var(--hairline, #2D2540); overflow: hidden; display: flex; flex-direction: column; }
+  .face.added { border-color: var(--soulfire, #9B6BF2); box-shadow: var(--glow-soulfire, 0 0 18px rgba(155, 107, 242, 0.45)); }
+  .art { flex: 1 1 auto; }
+  .words { padding: 6px 8px 8px 8px; }
+  .name { font-size: 12px; line-height: 16px; font-weight: 600; }
+  .type { font-size: 12px; line-height: 16px; color: var(--bone-dim, #A39F93); }
+  /* the row under a face in the builder (D168): 36 tall, and each target reaches 8 points into the gap below for its 44 */
+  figure { margin: 24px 0 0; } figcaption { font-size: 12px; line-height: 16px; color: var(--bone-dim, #A39F93); margin-bottom: 8px; }
+  .cells { display: flex; flex-wrap: wrap; gap: 16px; align-items: flex-start; }
+  .cell { display: flex; flex-direction: column; }
+  .cell .face { width: 100%; }
+  .under { height: 36px; display: flex; align-items: flex-start; justify-content: space-between; }
+  .under.reach { margin: 0 -8px; }
+  .under button { flex: 0 0 44px; width: 44px; height: 44px; padding: 0; border: 0; background: none; display: flex; align-items: flex-start; justify-content: center; padding-top: 4px; box-sizing: border-box; cursor: pointer; }
+  .under button i { width: 28px; height: 28px; border-radius: 9999px; display: flex; align-items: center; justify-content: center; box-sizing: border-box; }
+  .under .plus i { background: var(--soulfire-deep, #6D3FD1); }
+  .under .minus i { border: 1px solid var(--edge, #6F6490); }
+  .under .n { flex: 1 1 auto; min-width: 0; height: 36px; display: flex; align-items: center; justify-content: center; font-size: 14px; line-height: 20px; font-weight: 600; font-variant-numeric: tabular-nums; }
+  .under .n.left { justify-content: flex-start; padding-left: 4px; }
+  .under .sp { flex: 1 1 auto; }
+  .probe { position: absolute; visibility: hidden; display: inline-flex; font-size: 14px; font-weight: 600; font-variant-numeric: tabular-nums; }
+</style>
+</head>
+<body>
+<div class="row">
+  <div class="face"><div class="art" aria-hidden="true" style="background: #25402C"></div><div class="words"><div class="name">Beast Within</div><div class="type">Instant</div></div></div>
+  <div class="face"><div class="art" aria-hidden="true" style="background: #24364F"></div><div class="words"><div class="name">Counterspell</div><div class="type">Instant</div></div></div>
+</div>
+<script>
+  const plus = '<svg aria-hidden="true" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#ECE9DF" stroke-width="3" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>', minus = '<svg aria-hidden="true" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#ECE9DF" stroke-width="3" stroke-linecap="round"><path d="M5 12h14"/></svg>';
+  // The widest count a stepper must hold is two figures. Its width is measured here, not assumed.
+  const probe = document.createElement('span'); probe.className = 'probe'; probe.textContent = '99'; document.body.appendChild(probe);
+  const countW = Math.ceil(probe.getBoundingClientRect().width);
+  window.__need = { count: countW, inside: 88 + countW, reach: 72 + countW };
+  function cell(w, n, reach, added) {
+    const need = reach ? 72 + countW : 88 + countW, stepper = w >= need;
+    const row = n === 0 ? '<span class="sp"></span><button class="plus" aria-label="Add Counterspell"><i>' + plus + '</i></button>'
+      : stepper ? '<button class="minus" aria-label="Remove one Counterspell"><i>' + minus + '</i></button><span class="n" aria-label="' + n + ' in deck">' + n + '</span><button class="plus" aria-label="Add one Counterspell"><i>' + plus + '</i></button>'
+      : '<span class="n left" aria-label="' + n + ' in deck">' + n + '</span><button class="plus" aria-label="Add one Counterspell"><i>' + plus + '</i></button>';
+    return '<div class="cell" data-w="' + w + '" data-n="' + n + '" data-kind="' + (n === 0 ? 'add' : stepper ? 'stepper' : 'count') + '" style="width:' + w + 'px"><div class="face' + (added ? ' added' : '') + '"><div class="art" aria-hidden="true" style="background:' + ['#25402C', '#24364F', '#2C4A33'][n === 0 ? 0 : n === 1 ? 1 : 2] + '"></div></div><div class="under' + (reach ? ' reach' : '') + '">' + row + '</div></div>';
+  }
+  const f = document.createElement('figure');
+  f.innerHTML = '<figcaption>In the builder: the row under the face. Each column at its phone width, 80, 93, 103 and 117, then a wide column of 182: not in the deck, one copy, twelve copies. From 88 wide the targets reach 8 points into the gutters, and the discs stay flush with the face</figcaption>' + [80, 93, 103, 117, 182].map(w => '<div class="cells" style="margin-bottom:16px">' + [0, 1, 12].map(n => cell(w, n, w >= 72 + countW, false)).join('') + '</div>').join('');
+  document.body.appendChild(f);
+</script>
+</body>
+</html>

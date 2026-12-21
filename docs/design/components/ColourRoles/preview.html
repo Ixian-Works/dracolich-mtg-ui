@@ -1,0 +1,49 @@
+<!-- @dsCard group="Foundations" height=300 subtitle="States, mana, rarity and gold, each in its own shapes" -->
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Colour roles</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Source+Sans+3:wght@400;600&display=swap">
+<style>
+  body { margin: 0; padding: 16px; background: var(--lair-900, #0C0A14); color: var(--bone, #ECE9DF); font-family: var(--font-text, "Source Sans 3", system-ui, sans-serif); font-size: 13px; }
+  h2 { font-size: 12px; font-weight: 600; color: var(--bone-dim, #A39F93); margin: 12px 0 6px; }
+  .row { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; }
+  .msg { display: inline-flex; align-items: center; gap: 6px; padding: 6px 10px; border-radius: 8px; background: var(--lair-700, #1D182B); border: 1px solid; font-size: 13px; }
+  .msg svg { flex: 0 0 auto; }
+  .d { border-color: var(--danger, #F0616D); color: var(--danger, #F0616D); }
+  .w { border-color: var(--warning, #E9A23B); color: var(--warning, #E9A23B); }
+  .s { border-color: var(--success, #3FBF9B); color: var(--success, #3FBF9B); }
+  .pip { width: 16px; height: 16px; border-radius: 50%; font-size: 11px; font-weight: 600; line-height: 16px; text-align: center; color: var(--lair-900, #0C0A14); display: inline-block; }
+  .mk { width: 16px; height: 16px; border-radius: 4px; font-size: 11px; font-weight: 600; line-height: 16px; text-align: center; color: var(--lair-900, #0C0A14); display: inline-block; margin-right: 4px; }
+  .item { display: inline-flex; align-items: center; margin-right: 12px; }
+  .card { width: 30px; height: 42px; border-radius: 3px; border: 2px solid var(--hoard-gold, #D4B25E); background: var(--lair-700, #1D182B); display: inline-block; }
+  .muted { color: var(--bone-dim, #A39F93); }
+  a { color: var(--soulfire, #9B6BF2); }
+</style>
+</head>
+<body>
+<h2>States: an icon, words and an edge</h2>
+<div class="row">
+  <span class="msg d"><svg aria-hidden="true" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v6M12 16.5v.5"/></svg>Couldn't save the deck</span>
+  <span class="msg w"><svg aria-hidden="true" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M12 4l9 16H3z"/><path d="M12 10v4M12 17v.5"/></svg>3 cards not checked</span>
+  <span class="msg s"><svg aria-hidden="true" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12l5 5 9-10"/></svg>Saved</span>
+</div>
+<h2>Mana: a symbol or a letter</h2>
+<div class="row">
+  <span class="pip" style="background: var(--mana-white, #F8F6E8)">W</span><span class="pip" style="background: var(--mana-blue, #5C9EE5)">U</span><span class="pip" style="background: var(--mana-black, #2D2A30); box-shadow: inset 0 0 0 1.5px var(--mana-black-ring, #8E8798); color: var(--bone, #ECE9DF)">B</span><span class="pip" style="background: var(--mana-red, #D34E40)">R</span><span class="pip" style="background: var(--mana-green, #5BA66B)">G</span>
+  <span class="muted">Stand-ins for the game's symbols</span>
+</div>
+<h2>Rarity: a lettered mark beside the word</h2>
+<div class="row">
+  <span class="item"><span class="mk" style="background: #8F8B81">C</span>Common</span><span class="item"><span class="mk" style="background: #C0C0C0">U</span>Uncommon</span><span class="item"><span class="mk" style="background: var(--hoard-gold, #D4B25E)">R</span>Rare</span><span class="item"><span class="mk" style="background: #F97316">M</span>Mythic</span>
+</div>
+<h2>Gold, in its three places</h2>
+<div class="row">
+  <span class="item"><span class="card" aria-hidden="true"></span>&nbsp;Multicolour card</span>
+  <span class="item"><span class="mk" style="background: var(--hoard-gold, #D4B25E)">R</span>Rare</span>
+  <span class="item"><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="var(--hoard-gold, #D4B25E)"><path d="M12 3l2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1-4.4-4.3 6.1-.9z"/></svg>&nbsp;Favorited</span>
+  <span class="muted">Not for <a href="#" onclick="return false">links</a>, buttons or titles</span>
+</div>
+</body>
+</html>

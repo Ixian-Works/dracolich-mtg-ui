@@ -1,0 +1,158 @@
+<!-- @dsCard group="Motion" height=420 subtitle="Drag, swipe, or use the arrow keys" -->
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Pager</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Source+Sans+3:wght@400;600&display=swap">
+<style>
+  body { margin: 0; padding: 24px; background: var(--lair-900, #0C0A14); color: var(--bone, #ECE9DF); font-family: var(--font-text, "Source Sans 3", system-ui, sans-serif); }
+  .pager { position: relative; max-width: 600px; height: 280px; margin: 0 auto; overflow: hidden; touch-action: pan-y; user-select: none; -webkit-user-select: none; cursor: grab; border-radius: var(--radius-lg, 12px); }
+  .pager:focus-visible { outline: 2px solid var(--soulfire, #9B6BF2); outline-offset: 2px; }
+  .pager.dragging { cursor: grabbing; }
+  .card { position: absolute; left: 50%; top: 8px; width: 180px; height: 251px; margin-left: -90px; box-sizing: border-box; border-radius: 9px; background: var(--lair-700, #1D182B); border: 1px solid var(--hairline, #2D2540); overflow: hidden; display: flex; flex-direction: column; will-change: transform, opacity; }
+  .card .art { flex: 1 1 auto; }
+  .card .words { padding: 10px 12px 12px 12px; }
+  .card .name { font-size: 14px; line-height: 20px; font-weight: 600; }
+  .card .type { font-size: 12px; line-height: 16px; color: var(--bone-dim, #A39F93); }
+  .bar { display: flex; align-items: center; justify-content: center; gap: 16px; margin-top: 12px; }
+  .place { min-width: 64px; text-align: center; font-size: 12px; line-height: 16px; color: var(--bone-dim, #A39F93); font-variant-numeric: tabular-nums; }
+  .spoken { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+  .arrow:disabled { opacity: 0.4; cursor: default; }
+  .arrow { width: 44px; height: 44px; padding: 0; border-radius: var(--radius-full, 9999px); border: 1px solid var(--edge, #6F6490); background: var(--lair-900, #0C0A14); color: var(--bone, #ECE9DF); cursor: pointer; display: flex; align-items: center; justify-content: center; }
+  .arrow:focus-visible { outline: 2px solid var(--soulfire, #9B6BF2); outline-offset: 2px; }
+</style>
+</head>
+<body>
+<div class="pager" id="pager" tabindex="0" role="group" aria-roledescription="carousel" aria-label="Cards in this deck">
+  <div class="card"><div class="art" style="background: #2F3B4A"></div><div class="words"><div class="name">Atraxa, Praetors' Voice</div><div class="type">Legendary Creature</div></div></div>
+  <div class="card"><div class="art" style="background: #24364F"></div><div class="words"><div class="name">Counterspell</div><div class="type">Instant</div></div></div>
+  <div class="card"><div class="art" style="background: #4A4636"></div><div class="words"><div class="name">Swords to Plowshares</div><div class="type">Instant</div></div></div>
+  <div class="card"><div class="art" style="background: #2C4A33"></div><div class="words"><div class="name">Evolution Sage</div><div class="type">Creature</div></div></div>
+  <div class="card"><div class="art" style="background: #3A3A3F"></div><div class="words"><div class="name">Sol Ring</div><div class="type">Artifact</div></div></div>
+  <div class="card"><div class="art" style="background: #25402C"></div><div class="words"><div class="name">Cultivate</div><div class="type">Sorcery</div></div></div>
+  <div class="card"><div class="art" style="background: #1F3A55"></div><div class="words"><div class="name">Deepglow Skate</div><div class="type">Creature</div></div></div>
+</div>
+<div class="bar">
+  <button class="arrow" id="prev" aria-label="Previous card"><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"></path></svg></button>
+  <div class="place" id="place" aria-hidden="true"></div>
+  <button class="arrow" id="next" aria-label="Next card"><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M9 5l7 7-7 7"></path></svg></button>
+  <div class="spoken" id="spoken" aria-live="polite"></div>
+</div>
+<script>
+(function () {
+  var SPRING = { k: 220, c: 24 };   // spring-card
+  var SPACING = 204;                // card width plus gap: neighbours never overlap
+  var COMMIT = 0.25;                // a quarter of a slot
+  var PROJECT = 0.2;                // seconds of speed counted toward the commit
+  var RUBBER = 0.55;
+
+  var reduce = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  var pager = document.getElementById('pager');
+  var cards = Array.prototype.slice.call(pager.querySelectorAll('.card'));
+  var place = document.getElementById('place');
+  var spoken = document.getElementById('spoken');
+  var prev = document.getElementById('prev');
+  var next = document.getElementById('next');
+  var last = cards.length - 1;
+
+  var index = 0;      // the committed card
+  var pos = 0;        // where the pager is, in slots; follows the finger and the spring
+  var vel = 0;        // slots per second
+  var raf = 0;
+
+  function render() {
+    for (var i = 0; i < cards.length; i++) {
+      var d = i - pos;
+      var near = Math.min(Math.abs(d), 1);
+      var el = cards[i];
+      if (Math.abs(d) > 1.6) { el.style.visibility = 'hidden'; continue; }
+      el.style.visibility = 'visible';
+      el.style.transform = 'translateX(' + (d * SPACING).toFixed(2) + 'px) scale(' + (1 - 0.12 * near).toFixed(4) + ')';
+    }
+  }
+
+  // Where you are, in words. Spoken only when the card changes.
+  function say(speak) {
+    var words = (index + 1) + ' of ' + cards.length;
+    place.textContent = words;
+    prev.disabled = index === 0;
+    next.disabled = index === last;
+    if (speak) spoken.textContent = cards[index].querySelector('.name').textContent + ', ' + words;
+  }
+
+  function settle(target) {
+    cancelAnimationFrame(raf);
+    var changed = target !== index;
+    index = target;
+    say(changed);
+    if (reduce) { pos = target; vel = 0; render(); return; }
+    var lastT = performance.now();
+    function step(now) {
+      var dt = Math.min(0.032, (now - lastT) / 1000);
+      lastT = now;
+      var h = dt / 4;
+      for (var i = 0; i < 4; i++) {
+        var a = -SPRING.k * (pos - target) - SPRING.c * vel;
+        vel += a * h;
+        pos += vel * h;
+      }
+      if (Math.abs(vel) < 0.02 && Math.abs(pos - target) < 0.002) { pos = target; vel = 0; render(); return; }
+      render();
+      raf = requestAnimationFrame(step);
+    }
+    raf = requestAnimationFrame(step);
+  }
+
+  function go(delta) { settle(Math.max(0, Math.min(last, index + delta))); }
+
+  function rubber(over) { return (over * RUBBER) / (1 + over * RUBBER); }
+
+  var drag = null;
+  pager.addEventListener('pointerdown', function (e) {
+    cancelAnimationFrame(raf);                       // a finger always wins
+    drag = { id: e.pointerId, x0: e.clientX, pos0: pos, lastX: e.clientX, lastT: performance.now() };
+    vel = 0;
+    pager.classList.add('dragging');
+    if (pager.setPointerCapture) { try { pager.setPointerCapture(e.pointerId); } catch (err) {} }
+  });
+  pager.addEventListener('pointermove', function (e) {
+    if (!drag || e.pointerId !== drag.id) return;
+    var raw = drag.pos0 - (e.clientX - drag.x0) / SPACING;
+    if (raw < 0) raw = -rubber(-raw);
+    else if (raw > last) raw = last + rubber(raw - last);
+    var now = performance.now();
+    var dt = (now - drag.lastT) / 1000;
+    if (dt > 0.001) { vel = 0.6 * vel + 0.4 * (-(e.clientX - drag.lastX) / SPACING / dt); }
+    drag.lastX = e.clientX; drag.lastT = now;
+    pos = raw;
+    render();
+  });
+  function release(e) {
+    if (!drag || (e && e.pointerId !== drag.id)) return;
+    drag = null;
+    pager.classList.remove('dragging');
+    var travelled = pos - index;
+    var projected = travelled + vel * PROJECT;
+    var target = index;
+    if (projected > COMMIT) target = index + 1;
+    else if (projected < -COMMIT) target = index - 1;
+    settle(Math.max(0, Math.min(last, target)));     // one swipe, one card
+  }
+  pager.addEventListener('pointerup', release);
+  pager.addEventListener('pointercancel', release);
+
+  pager.addEventListener('keydown', function (e) {
+    if (e.key === 'ArrowRight') { go(1); e.preventDefault(); }
+    if (e.key === 'ArrowLeft') { go(-1); e.preventDefault(); }
+  });
+  prev.addEventListener('click', function () { go(-1); });
+  next.addEventListener('click', function () { go(1); });
+
+  render();
+  say(false);
+  window.__test = function () { go(1); go(1); return 'ok'; };
+})();
+</script>
+</body>
+</html>

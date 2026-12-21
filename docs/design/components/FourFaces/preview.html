@@ -1,0 +1,55 @@
+<!-- @dsCard group="Screens" height=560 subtitle="Loading, empty and error, beside ready" -->
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Four faces</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Source+Sans+3:wght@400;600&display=swap">
+<style>
+  body { margin: 0; padding: 24px; background: var(--lair-900, #0C0A14); color: var(--bone, #ECE9DF); font-family: var(--font-text, "Source Sans 3", system-ui, sans-serif); font-size: 14px; line-height: 20px; }
+  h2 { margin: 0 0 12px 0; font-size: 12px; line-height: 16px; font-weight: 400; color: var(--bone-dim, #A39F93); }
+  section { margin-bottom: 32px; }
+  .row { display: flex; flex-wrap: wrap; gap: 16px; align-items: flex-start; }
+  .box { display: flex; flex-direction: column; border-radius: 12px; background: var(--lair-700, #1D182B); border: 1px solid var(--hairline, #2D2540); overflow: hidden; box-sizing: border-box; }
+  .cover { aspect-ratio: 16 / 9; border-bottom: 1px solid var(--hairline, #2D2540); }
+  .label { padding: 12px; display: flex; flex-direction: column; gap: 4px; }
+  .name { font-weight: 600; min-height: 40px; overflow: hidden; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; }
+  .meta { font-size: 12px; line-height: 16px; min-height: 16px; color: var(--bone-dim, #A39F93); }
+  .narrow .meta { min-height: 32px; }
+  .foot { height: 44px; display: flex; align-items: center; gap: 4px; }
+  .pip { width: 16px; height: 16px; border-radius: 50%; }
+  /* the placeholder is the box itself: same frame, same rows, two bars where the words will be. Only the bars pulse. */
+  .bar { display: block; height: 12px; margin: 4px 0; border-radius: 4px; background: var(--lair-800, #14111E); animation: pulse 1.2s ease-in-out infinite alternate; }
+  .meta .bar { height: 8px; }
+  @keyframes pulse { from { opacity: 1; } to { opacity: 0.6; } }
+  @media (prefers-reduced-motion: reduce) { .bar { animation: none; } }
+  .strip { height: 56px; box-sizing: border-box; width: 344px; background: var(--lair-700, #1D182B); border-radius: 8px; display: flex; align-items: center; gap: 12px; padding-right: 12px; overflow: hidden; }
+  .strip u { flex: 0 0 72px; align-self: stretch; background: var(--lair-800, #14111E); } .strip div { flex: 1; }
+  .area { box-sizing: border-box; border: 1px dashed var(--hairline, #2D2540); padding: 0 24px; }
+  .state { box-sizing: border-box; max-width: 320px; margin: 0 auto; padding: 48px 0; display: flex; flex-direction: column; align-items: center; text-align: center; }
+  .state.inline { padding: 24px 0; }
+  .state p { margin: 0; font-size: 16px; line-height: 24px; }
+  .state p.more { margin-top: 4px; font-size: 14px; line-height: 20px; color: var(--bone-dim, #A39F93); }
+  .state .acts { margin-top: 16px; display: flex; flex-direction: column; align-items: center; gap: 4px; align-self: stretch; }
+  .go, .sec { height: 48px; min-width: 200px; max-width: 100%; box-sizing: border-box; border-radius: 8px; font: inherit; font-size: 16px; font-weight: 600; padding: 0 20px; color: var(--bone, #ECE9DF); }
+  .go { border: 0; background: var(--soulfire-deep, #6D3FD1); } .sec { border: 1px solid var(--edge, #6F6490); background: none; }
+  .txt { height: 44px; border: 0; background: none; color: var(--soulfire, #9B6BF2); font: inherit; font-weight: 600; padding: 0 12px; }
+  .ico { width: 24px; height: 24px; margin-bottom: 8px; color: var(--danger, #F0616D); }
+</style>
+</head>
+<body>
+<script>
+  const W = +(location.hash.match(/w=(\d+)/) || [0, 360])[1], bw = +(location.hash.match(/box=(\d+)/) || [0, 148])[1];
+  const real = (w, name, meta) => '<div class="box real' + (w < 180 ? ' narrow' : '') + '" style="width:' + w + 'px"><div class="cover" style="background:#4A2A26"></div><div class="label"><span class="name">' + name + '</span><span class="meta">' + meta + '</span><div class="foot"><i class="pip" style="background:#D34E40"></i></div></div></div>';
+  const ghost = (w) => '<div class="box ghost' + (w < 180 ? ' narrow' : '') + '" style="width:' + w + 'px" aria-hidden="true"><div class="cover"></div><div class="label"><span class="name"><i class="bar" style="width:60%"></i></span><span class="meta"><i class="bar" style="width:40%"></i></span><div class="foot"></div></div></div>';
+  const warn = '<svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3 2 20h20L12 3z"/><path d="M12 10v4M12 17.5v.5"/></svg>';
+  const state = (cls, words, more, acts, icon) => '<div class="state ' + cls + '">' + (icon ? warn : '') + '<p>' + words + '</p>' + (more ? '<p class="more">' + more + '</p>' : '') + '<div class="acts">' + acts + '</div></div>';
+  document.body.innerHTML =
+    '<section><h2>Loading: the deck box is its own placeholder. Ready, then loading, at ' + bw + ' and 184 wide.</h2><div class="row">' + real(bw, 'The long memory of the deep, sunken library', 'Commander · draft, 67 of 100') + ghost(bw) + real(184, 'Mono-red burn', 'Modern · 60 cards') + ghost(184) + '</div></section>' +
+    '<section><h2>Loading: a strip (D106)</h2><div class="strip" aria-hidden="true"><u></u><div><i class="bar" style="width:60%"></i><i class="bar" style="width:40%;height:8px"></i></div></div></section>' +
+    '<section><h2>Empty, for a whole screen</h2><div class="area" id="a1" style="width:' + W + 'px">' + state('', 'Your hoard is empty. Build your first deck.', '', '<button class="go">Start a deck</button><button class="txt">Browse decks</button>') + '</div></section>' +
+    '<section><h2>Empty, for one section of a page</h2><div class="area" id="a2" style="width:' + W + 'px">' + state('inline', 'No favorites yet. Star a deck to keep it here.', '', '<button class="sec">Browse decks</button>') + '</div></section>' +
+    '<section><h2>Error</h2><div class="area" id="a3" style="width:' + W + 'px">' + state('', 'We couldn’t load your decks.', 'Check your connection and try again.', '<button class="sec">Retry</button>', true) + '</div></section>';
+</script>
+</body>
+</html>
