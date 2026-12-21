@@ -62,6 +62,13 @@ export function services({ failAdd = false } = {}) {
           mainboard_count: body.count,
         };
         return deck;
+      case 'GET /symbols': {
+        // A plain circle with the symbol's letter, drawn here, so no request leaves the machine.
+        const symbol = url.searchParams.get('symbol') ?? '';
+        const letter = symbol.replace(/[{}]/g, '');
+        const svg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20"><circle cx="10" cy="10" r="10" fill="#A5A5A5"/><text x="10" y="14" font-size="11" text-anchor="middle">${letter}</text></svg>`;
+        return { id: `symbol-${letter}`, symbol, plaintext: `{${letter}}`, alt: letter, represents_mana: true, svg_uri: `data:image/svg+xml,${encodeURIComponent(svg)}` };
+      }
       case 'GET /decks/deck-1/stats':
         return { deck_id: 'deck-1', card_count: deck.card_count };
       default:

@@ -39,6 +39,7 @@ import {
 } from "react-native";
 
 import { ManaCost } from "@/components/mana-cost";
+import { identityBorder } from "@/lib/color-identity";
 import { palette } from "@/lib/tokens";
 
 // Standard MTG card aspect (63mm × 88mm).
@@ -207,7 +208,7 @@ function PreviewOverlay({
   card: HoverPreviewCard;
   anchor?: HoverAnchor;
 }) {
-  const accent = colorIdentityAccent(card.colors);
+  const accent = identityBorder(card.colors);
   // Subscribe to viewport changes so the preview re-clamps on resize.
   // useWindowDimensions is reactive in RN-Web; Dimensions.get is a
   // synchronous fallback if the hook returns stale 0 width during the
@@ -325,21 +326,3 @@ function PreviewOverlay({
   );
 }
 
-function colorIdentityAccent(colors?: string[]): string {
-  if (!colors || colors.length === 0) return palette.hairline;
-  if (colors.length > 1) return palette.hoardGold;
-  switch (colors[0]) {
-    case "W":
-      return palette.manaWhite;
-    case "U":
-      return palette.manaBlue;
-    case "B":
-      return palette.manaBlack;
-    case "R":
-      return palette.manaRed;
-    case "G":
-      return palette.manaGreen;
-    default:
-      return palette.hairline;
-  }
-}

@@ -8,7 +8,7 @@ import { deckColumns } from '@/components/deck-grid';
 import { AuthProvider } from '@/lib/auth';
 import { readGuest, rememberGuestDeck } from '@/lib/guest-store';
 import type { DeckDto } from '@/lib/queries/decks';
-import { failure, fakeApi, ok } from '@/test/fake-api';
+import { answerSymbols, failure, fakeApi, ok } from '@/test/fake-api';
 import { accessTokenExpiringIn, storeTokens } from '@/test/tokens';
 
 // A jest.mock factory runs before imports, so it has to require.
@@ -52,6 +52,8 @@ beforeEach(() => {
   Platform.OS = 'web';
   mockParams = {};
   jest.clearAllMocks();
+  // Deck boxes draw their colour identity with the library's mana symbols.
+  answerSymbols();
 });
 afterEach(() => {
   queryClient?.clear();

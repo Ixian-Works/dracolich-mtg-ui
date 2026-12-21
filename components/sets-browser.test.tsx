@@ -9,7 +9,10 @@ import { COMMON_SET_TYPES, OTHER_SET_TYPES } from '@/components/set-type-picker'
 import { router } from 'expo-router';
 import { ActivityIndicator } from 'react-native';
 import type { SetDto } from '@/lib/queries/sets';
-import { deferred, failure, fakeApi, ok, type Reply } from '@/test/fake-api';
+import { answerSymbols, deferred, failure, fakeApi, ok, type Reply } from '@/test/fake-api';
+
+// The colour chips draw the library's mana symbols.
+beforeEach(answerSymbols);
 
 const mockPush = jest.fn();
 jest.mock('expo-router', () => ({
