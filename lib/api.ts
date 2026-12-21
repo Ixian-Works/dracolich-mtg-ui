@@ -16,6 +16,7 @@ import axios, {
   InternalAxiosRequestConfig,
 } from "axios";
 import { env } from "./env";
+import { noteGuestVisit } from "./guest-store";
 import { expiresWithin } from "./jwt";
 import { StorageKeys, storage } from "./storage";
 
@@ -254,6 +255,9 @@ client.interceptors.request.use(async (config) => {
   }
   if (token) {
     config.headers.Authorization = `Bearer ${token}`;
+  } else if (config.url?.startsWith(env.paths.deckBuilder)) {
+    // The first of these is when the service takes this device for a guest.
+    void noteGuestVisit();
   }
   return config;
 });

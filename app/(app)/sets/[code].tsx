@@ -8,11 +8,12 @@
 import { Ionicons } from "@expo/vector-icons";
 import { router, useLocalSearchParams } from "expo-router";
 import { useCallback, useMemo, useState } from "react";
-import { FlatList, Pressable, Text, View, useWindowDimensions } from "react-native";
+import { Pressable, Text, View, useWindowDimensions } from "react-native";
 
 import { CardDetailPanel } from "@/components/card-detail-panel";
 import { CardDetailSheet } from "@/components/card-detail-sheet";
-import { CardTile } from "@/components/card-tile";
+import { CardList } from "@/components/card-list";
+import { CardStripPlaceholder, toStripCard } from "@/components/card-strip";
 import { ColorFilterChips, TypeFilterChips, toggleSetKey } from "@/components/filter-chips";
 import { PageContent } from "@/components/page-content";
 import { SetSymbol } from "@/components/set-row";
@@ -88,9 +89,7 @@ export default function SetScreen() {
   );
 
   let body: React.ReactElement | null = null;
-  if (cards.isLoading) {
-    body = <RowPlaceholders label="Loading cards" />;
-  } else if (cards.error) {
+  if (cards.error) {
     body = (
       <Message
         text="The cards didn't load. Check your connection and try again."
@@ -108,21 +107,15 @@ export default function SetScreen() {
 
   return (
     <View className="flex-1">
-      <FlatList
-        className="flex-1"
-        data={body ? [] : rows}
-        keyExtractor={(card) => card.id}
-        renderItem={({ item }) => (
-          <View className="px-6">
-            <CardTile card={item} mode="list" onPress={() => setSelectedCardId(item.id)} />
-          </View>
-        )}
-        ListHeaderComponent={header}
-        ListEmptyComponent={body}
+      <CardList
+        cards={body ? [] : rows}
+        loading={cards.isLoading}
+        onCardPress={(card) => setSelectedCardId(toStripCard(card).id)}
+        header={header}
+        empty={body ?? undefined}
         onEndReached={() => {
           if (cards.hasNextPage && !cards.isFetchingNextPage) cards.fetchNextPage();
         }}
-        onEndReachedThreshold={0.5}
         contentContainerStyle={{ paddingBottom: 48, paddingRight: isWide && selectedCardId ? SIDE_PANEL_WIDTH : 0 }}
       />
       {isWide ? (
@@ -173,7 +166,6 @@ function Message({ text, action, onAction }: { text: string; action: string; onA
 }
 
 const PLACEHOLDER_ROWS = 8;
-const CARD_ROW_HEIGHT = 72;
 
 /** The page's shape while the set loads: its header, then eight rows. */
 function SetPagePlaceholder() {
@@ -198,12 +190,8 @@ function RowPlaceholders({ label }: { label?: string }) {
   return (
     <View accessible={!!label} accessibilityLabel={label}>
       {Array.from({ length: PLACEHOLDER_ROWS }, (_, i) => (
-        <View key={i} testID="row-placeholder" className="flex-row items-center px-6" style={{ height: CARD_ROW_HEIGHT, gap: 14 }}>
-          <View style={{ width: 40, height: 56, borderRadius: 4, backgroundColor: palette.lair700 }} />
-          <View style={{ flex: 1, gap: 8 }}>
-            <View style={{ width: "55%", height: 14, borderRadius: 4, backgroundColor: palette.lair700 }} />
-            <View style={{ width: "35%", height: 12, borderRadius: 4, backgroundColor: palette.lair700 }} />
-          </View>
+        <View key={i} testID="row-placeholder" className="mb-2 px-6">
+          <CardStripPlaceholder />
         </View>
       ))}
     </View>

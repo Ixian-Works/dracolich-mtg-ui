@@ -50,6 +50,12 @@ Expo SDK 54 · Expo Router 6 · React Native 0.81 · react-native-web 0.21 · Na
 Tailwind 3.4 · TanStack Query 5 · react-hook-form + zod · axios · Reanimated 4 · expo-image ·
 expo-secure-store.
 
+## Conventions
+
+- **A control's state goes through `lib/a11y.ts`,** never the bare `accessibilityState`: on the web that
+  prop is dropped, and a screen reader isn't told whether a tab is chosen, a switch is on, a menu is
+  open or a button is disabled or busy.
+
 ## Lint
 
 ```bash

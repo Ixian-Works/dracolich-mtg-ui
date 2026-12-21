@@ -32,6 +32,7 @@ import { DialogProvider } from "@/components/dialog-provider";
 import { FeedbackProvider } from "@/components/feedback-provider";
 import { HoverPreviewProvider } from "@/components/hover-preview";
 import { AuthProvider } from "@/lib/auth";
+import { GuestDeckKeeper } from "@/lib/guest-decks";
 import { QueryProvider } from "@/lib/query-client";
 import { palette } from "@/lib/tokens";
 
@@ -65,6 +66,7 @@ export default function RootLayout() {
           <AuthProvider>
             <DialogProvider>
               <FeedbackProvider>
+                <GuestDeckKeeper />
                 <HoverPreviewProvider>
                   <StatusBar style="light" />
                   <Stack

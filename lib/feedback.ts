@@ -21,13 +21,13 @@
 // FeedbackProvider (in components/feedback-provider.tsx) registers the
 // handler. Without it mounted, showFeedback is a no-op that warns in DEV.
 
-export type FeedbackKind = "loading" | "success" | "error";
+export type FeedbackKind = "loading" | "success" | "error" | "info";
 
 export interface FeedbackState {
   kind: FeedbackKind;
   title: string;
   message?: string;
-  // For success only — milliseconds to auto-close. Defaults to 1500. Set
+  // For success and info — milliseconds to auto-close. Defaults to 1500. Set
   // to 0 to require manual dismiss. Ignored for loading + error.
   autoCloseMs?: number;
   // An optional button on the popup, such as "Undo". Pressing it runs

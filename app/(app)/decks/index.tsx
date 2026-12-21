@@ -5,8 +5,8 @@
 // filtered view can be shared and the back button undoes a change. With no view in the address
 // it opens on My decks when the player has a deck, and on Browse otherwise.
 //
-// Signed out it opens on Browse: the app can't remember a guest's decks yet
-// (Ixian-Works/dracolich-mtg-ui#33).
+// A guest's decks are the ones this device remembers (lib/guest-store.ts), under
+// "On this device". With none, a signed-out visitor opens on Browse.
 
 import { Ionicons } from "@expo/vector-icons";
 import { useLocalSearchParams, useRouter } from "expo-router";
@@ -17,12 +17,14 @@ import { PrimaryButton, SecondaryButton } from "@/components/buttons";
 import { DeckGrid, DeckGridPlaceholders } from "@/components/deck-grid";
 import { DeckTile } from "@/components/deck-tile";
 import { FavoriteToggle } from "@/components/favorite-toggle";
+import { GuestNotice } from "@/components/guest-notice";
 import { Chip } from "@/components/filter-chips";
 import { ViewTabs } from "@/components/view-tabs";
 import { toggleState } from "@/lib/a11y";
 import { useAuth } from "@/lib/auth";
-import { DECKS, SIGN_IN_REASONS, deckCount } from "@/lib/copy";
+import { DECKS, GUEST, deckCount } from "@/lib/copy";
 import { CHECKED_FORMATS, UNCHECKED_FORMATS, formatLabel, targetDeckSize, type FormatOption } from "@/lib/formats";
+import { useGuestDecks } from "@/lib/guest-decks";
 import { useBrowseDecks, useMyDeckPages, type BrowseSort, type DeckDto } from "@/lib/queries/decks";
 import { palette, tabular } from "@/lib/tokens";
 
@@ -42,6 +44,8 @@ export default function DecksScreen() {
   const router = useRouter();
   const params = useLocalSearchParams<{ view?: string; sort?: string; format?: string }>();
   const { user, loading: authLoading } = useAuth();
+  const signedOut = !authLoading && !user;
+  const guest = useGuestDecks();
 
   const format = formatLabel(params.format) ? params.format : undefined;
   const sort: BrowseSort = params.sort === "newest" ? "newest" : "popular";
@@ -51,19 +55,21 @@ export default function DecksScreen() {
   const allMine = useMyDeckPages();
   const hasNone = allMine.data?.pages[0]?.totalElements === 0;
   const asked = params.view === "mine" || params.view === "browse" ? params.view : undefined;
-  const view: DecksView = asked ?? (!authLoading && (!user || hasNone) ? "browse" : "mine");
+  const view: DecksView = asked ?? ((signedOut ? guest.loaded && guest.decks.length === 0 : hasNone) ? "browse" : "mine");
 
   const myFormat = useMyDeckPages({ format, enabled: view === "mine" && !!format });
   const browse = useBrowseDecks({ sort, format, enabled: view === "browse" });
   const query = view === "browse" ? browse : format ? myFormat : allMine;
 
+  const guestView = view === "mine" && signedOut;
   const decks = useMemo(() => {
+    if (guestView) return guest.decks;
     // A deck can move between two page reads and come twice.
     const byId = new Map<string, DeckDto>();
     for (const page of query.data?.pages ?? []) for (const deck of page.content) byId.set(deck.id, deck);
     return [...byId.values()];
-  }, [query.data]);
-  const total = query.data?.pages[0]?.totalElements;
+  }, [query.data, guestView, guest.decks]);
+  const total = guestView ? guest.decks.length : query.data?.pages[0]?.totalElements;
 
   const myFormats = useMemo(() => {
     const held = new Set(allMine.data?.pages.flatMap((page) => page.content.map((deck) => deck.format)));
@@ -86,8 +92,7 @@ export default function DecksScreen() {
   };
   const start = () => router.push("/decks/new" as any);
 
-  const signedOut = !authLoading && !user;
-  const waiting = view === "mine" && signedOut ? false : query.isPending;
+  const waiting = guestView ? !guest.loaded : query.isPending;
   const count = !waiting && total !== undefined ? deckCount(total) : "";
   useEffect(() => {
     // The line's live region speaks on the web and Android. iOS has none.
@@ -95,11 +100,11 @@ export default function DecksScreen() {
   }, [count, view, sort, format]);
 
   let face: React.ReactElement | null = null;
-  if (view === "mine" && signedOut) {
+  if (guestView && guest.loaded && decks.length === 0) {
     face = (
-      <Message text={SIGN_IN_REASONS.decks}>
-        <PrimaryButton label={DECKS.signIn} onPress={() => router.push("/login?reason=decks" as any)} />
-        <SecondaryButton label={DECKS.start} onPress={start} />
+      <Message text={GUEST.empty}>
+        <PrimaryButton label={DECKS.start} onPress={start} />
+        <SecondaryButton label={DECKS.signIn} onPress={() => router.push("/login?reason=decks" as any)} />
       </Message>
     );
   } else if (waiting) {
@@ -109,7 +114,7 @@ export default function DecksScreen() {
       ) : (
         <DeckGridPlaceholders count={8} label="Loading decks" />
       );
-  } else if (query.isError && decks.length === 0) {
+  } else if (!guestView && query.isError && decks.length === 0) {
     face = (
       <Message text={view === "mine" ? DECKS.mineFailed : DECKS.browseFailed}>
         <SecondaryButton label={DECKS.retry} onPress={() => query.refetch()} />
@@ -159,6 +164,14 @@ export default function DecksScreen() {
       {view === "mine" && !signedOut && (myFormats.length > 1 || format) && (
         <FormatChips formats={myFormats} current={format} onChange={(next) => go({ format: next })} />
       )}
+      {guestView && decks.length > 0 && (
+        <View style={{ gap: 12 }}>
+          <Text className="text-bone text-heading" accessibilityRole="header">
+            {GUEST.onThisDevice}
+          </Text>
+          <GuestNotice several={decks.length > 1} />
+        </View>
+      )}
       <Text className="text-bone-dim text-caption" style={tabular} accessibilityLiveRegion="polite">
         {count}
       </Text>
@@ -172,7 +185,7 @@ export default function DecksScreen() {
       header={header}
       face={face}
       footer={
-        decks.length > 0 && query.isFetchNextPageError ? (
+        !guestView && decks.length > 0 && query.isFetchNextPageError ? (
           <Message text={DECKS.moreFailed}>
             <SecondaryButton label={DECKS.retry} onPress={() => query.fetchNextPage()} />
           </Message>
@@ -185,7 +198,7 @@ export default function DecksScreen() {
           onPress={() => {
             remember();
             // A draft of one's own goes on where it was left.
-            const building = view === "mine" && deck.status === "DRAFT";
+            const building = view === "mine" && (deck.status === "DRAFT" || (guestView && !deck.status));
             router.push(`/decks/${deck.id}${building ? "/build" : ""}` as any);
           }}
           footer={view === "mine" ? <OwnDeckMarks deck={deck} /> : <FavoriteToggle deck={deck} />}
@@ -193,10 +206,10 @@ export default function DecksScreen() {
       )}
       onEndReached={() => {
         // After a failure the next page waits for Retry.
-        if (query.hasNextPage && !query.isFetchingNextPage && !query.isFetchNextPageError) query.fetchNextPage();
+        if (!guestView && query.hasNextPage && !query.isFetchingNextPage && !query.isFetchNextPageError) query.fetchNextPage();
       }}
-      refreshing={query.isRefetching && !query.isFetchingNextPage}
-      onRefresh={() => query.refetch()}
+      refreshing={!guestView && query.isRefetching && !query.isFetchingNextPage}
+      onRefresh={() => (guestView ? guest.refetch() : query.refetch())}
     />
   );
 }

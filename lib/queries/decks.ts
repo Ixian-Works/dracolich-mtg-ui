@@ -6,6 +6,7 @@ import { useInfiniteQuery, useMutation, useQuery, useQueryClient } from "@tansta
 
 import { ApiError, api } from "../api";
 import { BOARD_IN_SENTENCE } from "../boards";
+import { rememberGuestDeck } from "../guest-store";
 import { useAuth } from "../auth";
 import type { PageRecord } from "./cards";
 
@@ -250,10 +251,16 @@ export function useCreateDeck() {
         method: "POST",
         data: req,
       }),
-    onSuccess: () => {
+    onSuccess: async (deck) => {
+      await rememberIfGuests(deck);
       qc.invalidateQueries({ queryKey: ["decks"] });
     },
   });
+}
+
+/** The service can't list a guest's decks, so the device remembers them. A deck with no player is a guest's. */
+async function rememberIfGuests(deck: DeckDto) {
+  if (!deck.user_id) await rememberGuestDeck({ id: deck.id, name: deck.name });
 }
 
 // Mirrors UpdateDeckRequest on the backend — all fields optional, only
@@ -286,6 +293,36 @@ export function useUpdateDeck(deckId: string | undefined) {
       qc.setQueryData(["decks", "byId", deckId], updated);
       qc.invalidateQueries({ queryKey: ["decks"] });
     },
+  });
+}
+
+/**
+ * Copy a deck into the player's own: someone else's public deck, or one's own
+ * deck whatever its visibility (Ixian-Works/dracolich-mtg-deck-builder-api#33).
+ * The copy is private and names the deck it came from.
+ */
+export function useCopyDeck() {
+  const qc = useQueryClient();
+  return useMutation({
+    mutationFn: (deckId: string) =>
+      api.deckBuilder<DeckDto>(`/decks/${deckId}/copy`, { method: "POST" }),
+    onSuccess: (copy) => {
+      qc.setQueryData(["decks", "byId", copy.id], copy);
+      qc.invalidateQueries({ queryKey: ["decks", "mine"] });
+    },
+  });
+}
+
+/**
+ * The deck a copy came from, for its "Copied from" line. Nothing when it's
+ * gone or can no longer be opened, so no retry and no error to show.
+ */
+export function useDeckOrigin(copiedFromId: string | undefined) {
+  return useQuery({
+    queryKey: ["decks", "byId", copiedFromId],
+    queryFn: () => api.deckBuilder<DeckDto>(`/decks/${copiedFromId}`),
+    enabled: !!copiedFromId,
+    retry: false,
   });
 }
 
@@ -375,7 +412,8 @@ export function useImportDeck() {
         method: "POST",
         data: req,
       }),
-    onSuccess: () => {
+    onSuccess: async (deck) => {
+      await rememberIfGuests(deck);
       qc.invalidateQueries({ queryKey: ["decks"] });
     },
   });

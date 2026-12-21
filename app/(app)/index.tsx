@@ -39,6 +39,8 @@ import { FavoriteToggle } from "@/components/favorite-toggle";
 import { PageContent } from "@/components/page-content";
 import { RarityMark } from "@/components/rarity-mark";
 import { useAuth } from "@/lib/auth";
+import { GUEST } from "@/lib/copy";
+import { useGuestDecks } from "@/lib/guest-decks";
 import { useNewestCards, type CardDto } from "@/lib/queries/cards";
 import {
   useMyDecks,
@@ -60,6 +62,8 @@ export default function Dashboard() {
   // Dashboard only shows finished decks in "Your recent decks". Drafts
   // (wizards the user exited without finalizing) are in My decks, with their
   // progress, so they don't clutter the recents rail.
+  const router = useRouter();
+  const guestDeck = useGuestDecks().decks[0];
   const myDecks = useMyDecks({ size: 6, status: "READY_TO_PLAY" });
   const popularDecks = usePopularDecks({ size: 6 });
   const featuredCardQuery = useNewestCards(1);
@@ -71,6 +75,20 @@ export default function Dashboard() {
           edge on mobile. PageContent itself caps the column width on web
           but doesn't add gutters; we add them here. */}
       <PageContent style={{ paddingHorizontal: 24 }}>
+        {/* A guest's newest deck, above the introduction. */}
+        {guestDeck && (
+          <View className="pt-8" style={{ gap: 12 }}>
+            <Text className="text-bone text-subheading" accessibilityRole="header">
+              {GUEST.continueBuilding}
+            </Text>
+            <DeckTile
+              deck={guestDeck}
+              width={DECK_TILE_WIDTH}
+              onPress={() => router.push(`/decks/${guestDeck.id}/build` as any)}
+            />
+          </View>
+        )}
+
         {/* ---------- Hero ---------- */}
         <View className="pt-8" style={{ gap: 12 }}>
           {/* {!isTablet && <BrandMark size={56} />} */}

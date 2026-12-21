@@ -8,6 +8,7 @@ import { Ionicons } from "@expo/vector-icons";
 import { useRef, useState } from "react";
 import { Modal, Pressable, ScrollView, Text, View, useWindowDimensions } from "react-native";
 
+import { controlState, menuChoice } from "@/lib/a11y";
 import { SET_TYPES, setTypeLabel, type SetType } from "@/lib/queries/sets";
 import { alpha, palette } from "@/lib/tokens";
 
@@ -57,7 +58,7 @@ export function SetTypePicker({ value, onChange }: Props) {
           accessibilityRole="button"
           accessibilityLabel={label}
           accessibilityHint="Choose a set type"
-          accessibilityState={{ expanded: open }}
+          {...controlState({ expanded: open })}
           onPress={show}
           className="flex-row items-center pl-4"
           style={{ minHeight: 44, gap: 6, paddingRight: value ? 4 : 14 }}
@@ -138,8 +139,7 @@ export function SetTypePicker({ value, onChange }: Props) {
 function Option({ type, selected, onPress }: { type: SetType; selected: boolean; onPress: () => void }) {
   return (
     <Pressable
-      accessibilityRole="menuitem"
-      accessibilityState={{ selected }}
+      {...menuChoice(selected)}
       onPress={onPress}
       className="flex-row items-center justify-between px-6 hover:bg-lair-700 focus:bg-lair-700"
       style={{ minHeight: 44 }}

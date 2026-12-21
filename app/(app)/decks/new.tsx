@@ -36,6 +36,7 @@ import { CardTile } from "@/components/card-tile";
 import { Chip } from "@/components/filter-chips";
 import { FormField } from "@/components/form-field";
 import { PageContent } from "@/components/page-content";
+import { controlState } from "@/lib/a11y";
 import { useSearchCards, type CardDto } from "@/lib/queries/cards";
 import { useCreateDeck, useImportDeck } from "@/lib/queries/decks";
 import { OTHER_FORMATS, POPULAR_FORMATS, type FormatOption } from "@/lib/formats";
@@ -187,6 +188,8 @@ export default function NewDeckScreen() {
                 />
                 <Pressable
                   onPress={() => setShowMoreFormats((o) => !o)}
+                  accessibilityRole="button"
+                  {...controlState({ expanded: showMoreFormats })}
                   className="mt-3 self-start"
                 >
                   <Text className="text-hoard-gold text-caption">
@@ -253,6 +256,9 @@ export default function NewDeckScreen() {
           {/* ---------- Import (collapsible) ---------- */}
           <Pressable
             onPress={() => setShowImport((o) => !o)}
+            accessibilityRole="button"
+            accessibilityLabel="Import an existing decklist"
+            {...controlState({ expanded: showImport })}
             className="mt-2 flex-row items-center rounded-md border border-hairline bg-lair-700 px-4 py-3 hover:bg-hairline/30 active:bg-hairline/30"
           >
             <Text className="flex-1 text-bone text-body">
@@ -299,6 +305,9 @@ export default function NewDeckScreen() {
           <Pressable
             onPress={handleSubmit(onSubmit)}
             disabled={submitting || !canSubmit}
+            accessibilityRole="button"
+            accessibilityLabel={hasImportText ? "Import deck" : "Create deck"}
+            {...controlState({ busy: submitting, disabled: submitting || !canSubmit })}
             className={`mt-6 items-center rounded-md py-3 ${
               submitting || !canSubmit ? "bg-hoard-gold/40" : "bg-hoard-gold"
             }`}
