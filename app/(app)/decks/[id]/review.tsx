@@ -23,6 +23,7 @@ import {
   PageContent,
   WEB_MAX_CONTENT_WIDTH,
 } from "@/components/page-content";
+import { controlState } from "@/lib/a11y";
 import { useAuth } from "@/lib/auth";
 import { confirmDialog } from "@/lib/dialogs";
 import { showFeedback } from "@/lib/feedback";
@@ -132,7 +133,9 @@ export default function DeckReviewScreen() {
               <Pressable
                 onPress={deleteDeck.isPending ? undefined : handleDeleteDeck}
                 disabled={deleteDeck.isPending}
+                accessibilityRole="button"
                 accessibilityLabel="Delete deck"
+                {...controlState({ busy: deleteDeck.isPending, disabled: deleteDeck.isPending })}
                 className="rounded-md border border-danger/40 px-3 py-2 hover:bg-danger/10 active:bg-danger/20"
                 style={{ opacity: deleteDeck.isPending ? 0.5 : 1 }}
               >

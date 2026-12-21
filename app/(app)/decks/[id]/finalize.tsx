@@ -25,6 +25,7 @@ import {
 } from "react-native";
 
 import { PageContent } from "@/components/page-content";
+import { controlState } from "@/lib/a11y";
 import { useAuth } from "@/lib/auth";
 import {
   useDeckById,
@@ -235,7 +236,7 @@ export default function DeckFinalizeScreen() {
                     : undefined
                 }
               >
-                <View style={{ gap: 8 }}>
+                <View accessibilityRole="radiogroup" accessibilityLabel="Visibility" style={{ gap: 8 }}>
                   {VISIBILITY_OPTIONS.map((opt) => (
                     <VisibilityOption
                       key={opt.key}
@@ -266,6 +267,8 @@ export default function DeckFinalizeScreen() {
                 <Pressable
                   onPress={() => handleSubmit(true)}
                   disabled={!canSave}
+                  accessibilityRole="button"
+                  {...controlState({ disabled: !canSave })}
                   className="flex-1 rounded-md border border-hairline bg-lair-700 px-4 py-3 hover:bg-hairline/40 active:bg-hairline/40"
                   style={{
                     minWidth: 160,
@@ -280,6 +283,8 @@ export default function DeckFinalizeScreen() {
                 <Pressable
                   onPress={() => handleSubmit(false)}
                   disabled={!canSave}
+                  accessibilityRole="button"
+                  {...controlState({ busy: updateDeck.isPending, disabled: !canSave })}
                   className="flex-1 flex-row items-center justify-center rounded-md bg-hoard-gold px-4 py-3 hover:bg-hoard-gold/90 active:bg-hoard-gold/80"
                   style={{
                     minWidth: 200,
@@ -396,6 +401,8 @@ function VisibilityOption({
     <Pressable
       onPress={onPress}
       disabled={disabled}
+      accessibilityRole="radio"
+      {...controlState({ checked: selected, disabled })}
       className={`flex-row items-start rounded-md border p-3 ${
         selected
           ? "border-hoard-gold bg-hoard-gold/10"

@@ -18,6 +18,7 @@ import { ActivityIndicator, Pressable, ScrollView, Text, View } from "react-nati
 
 import { CardTile } from "@/components/card-tile";
 import { ManaCost } from "@/components/mana-cost";
+import { toggleState } from "@/lib/a11y";
 import { useCardById, type CardArtDto, type CardDto } from "@/lib/queries/cards";
 import { palette, tabular } from "@/lib/tokens";
 
@@ -171,6 +172,9 @@ function ArtVersionsSection({
             <Pressable
               key={art.id ?? i}
               onPress={() => onSelect(i)}
+              accessibilityRole="button"
+              accessibilityLabel={`Art version ${i + 1} of ${arts.length}`}
+              {...toggleState(isActive)}
               className={`rounded-md border-2 ${
                 isActive ? "border-hoard-gold" : "border-hairline"
               }`}
