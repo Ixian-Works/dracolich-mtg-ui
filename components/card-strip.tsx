@@ -301,7 +301,12 @@ function ArtWindow({ uri }: { uri?: string }) {
     );
   }
   return (
-    <View style={frame} accessibilityElementsHidden importantForAccessibility="no-hide-descendants">
+    // The art fades in over the empty window's own colour, so nothing shifts (#45).
+    <View
+      style={{ ...frame, backgroundColor: palette.lair800 }}
+      accessibilityElementsHidden
+      importantForAccessibility="no-hide-descendants"
+    >
       <Image
         testID="strip-art"
         source={{ uri }}

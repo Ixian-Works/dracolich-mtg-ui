@@ -19,8 +19,6 @@
 
 import { useCallback, useEffect, useMemo, useState } from "react";
 import {
-  ActivityIndicator,
-  ScrollView,
   RefreshControl,
   Text,
   View,
@@ -30,7 +28,8 @@ import {
 import { CardCarousel } from "@/components/card-carousel";
 import { CardDetailPanel } from "@/components/card-detail-panel";
 import { CardDetailSheet } from "@/components/card-detail-sheet";
-import { CardTile } from "@/components/card-tile";
+import { CardList } from "@/components/card-list";
+import { toStripCard } from "@/components/card-strip";
 import { CardsSetsSwitch } from "@/components/cards-sets-switch";
 import {
   ColorFilterChips,
@@ -40,7 +39,7 @@ import {
 import { PageContent } from "@/components/page-content";
 import { useNewestCards, useSearchCards, type CardDto } from "@/lib/queries/cards";
 import { useSearchQuery } from "@/lib/search";
-import { palette, tabular } from "@/lib/tokens";
+import { tabular } from "@/lib/tokens";
 
 const WIDE_BREAKPOINT = 768;
 
@@ -115,86 +114,65 @@ export default function CardsSearchScreen() {
 
   return (
     <View className="flex-1">
-      <ScrollView
-        className="flex-1"
-        contentContainerStyle={{ paddingVertical: 24, paddingRight: scrollPaddingRight }}
+      <CardList
+        cards={data?.content ?? []}
+        loading={isLoading}
+        onCardPress={(card) => openCard({ id: toStripCard(card).id })}
+        scrollToTopHref="/cards"
         refreshControl={<RefreshControl refreshing={isRefetching} onRefresh={refetch} />}
-      >
-        <PageContent>
-          <View className="px-6">
-            <CardsSetsSwitch current="cards" />
-            <Text className="mb-1 text-hoard-gold text-title">Cards</Text>
-            <Text className="mb-4 text-bone-dim text-body">{subtitle}</Text>
-          </View>
+        contentContainerStyle={{ paddingVertical: 24, paddingRight: scrollPaddingRight }}
+        header={
+          <PageContent>
+            <View className="px-6">
+              <CardsSetsSwitch current="cards" />
+              <Text className="mb-1 text-hoard-gold text-title">Cards</Text>
+              <Text className="mb-4 text-bone-dim text-body">{subtitle}</Text>
+            </View>
 
-          {/* Filter chips — horizontal scroll, padded so they don't clip the
-              screen edges. */}
-          <View className="mb-3">
-            <ColorFilterChips selected={selectedColors} onToggle={onToggleColor} />
-          </View>
-          <View className="mb-6">
-            <TypeFilterChips selected={selectedTypes} onToggle={onToggleType} />
-          </View>
-
-          <View className="px-6">
-            {isLoading && (
-              <View className="items-center py-8">
-                <ActivityIndicator size="large" color={palette.hoardGold} />
-              </View>
-            )}
+            {/* Filter chips — horizontal scroll, padded so they don't clip the
+                screen edges. */}
+            <View className="mb-3">
+              <ColorFilterChips selected={selectedColors} onToggle={onToggleColor} />
+            </View>
+            <View className="mb-6">
+              <TypeFilterChips selected={selectedTypes} onToggle={onToggleType} />
+            </View>
 
             {error && (
-              <View className="rounded-md bg-danger/20 p-4">
+              <View className="mx-6 rounded-md bg-danger/20 p-4">
                 <Text className="text-danger text-label">Request failed</Text>
-                <Text className="mt-1 text-bone text-body">
-                  {(error as Error).message}
+                <Text className="mt-1 text-bone text-body">{(error as Error).message}</Text>
+              </View>
+            )}
+
+            {data && (
+              <View className="mb-4 px-6">
+                <Text className="text-bone-dim text-body" style={tabular}>
+                  {data.totalElements.toLocaleString()} cards · page {data.number + 1} of{" "}
+                  {data.totalPages.toLocaleString()}
                 </Text>
               </View>
             )}
-          </View>
 
-          {data && (
-            <>
-              <View className="mb-4 px-6">
-                <Text style={tabular} className="text-bone-dim text-body">
-                  {data.totalElements.toLocaleString()} cards · page{" "}
-                  {data.number + 1} of {data.totalPages.toLocaleString()}
-                </Text>
-              </View>
-
-              {data.content.length === 0 && (
-                <View className="mx-6 rounded-md border border-hairline bg-lair-700 p-4">
-                  <Text className="text-bone text-body">No cards matched.</Text>
+            {data && data.content.length > 0 && (
+              <>
+                {/* Carousel — tapping centered card opens detail */}
+                <CardCarousel cards={data.content} onCardPress={(card) => openCard(card)} />
+                <View className="mt-8 px-6">
+                  <Text className="mb-3 uppercase tracking-wider text-bone-dim text-caption">All results</Text>
                 </View>
-              )}
-
-              {data.content.length > 0 && (
-                <>
-                  {/* Carousel — tapping centered card opens detail */}
-                  <CardCarousel
-                    cards={data.content}
-                    onCardPress={(card) => openCard(card)}
-                  />
-
-                  <View className="mt-8 px-6">
-                    <Text className="mb-3 uppercase tracking-wider text-bone-dim text-caption">
-                      All results
-                    </Text>
-                    {data.content.map((card) => (
-                      <CardTile
-                        key={`list-${card.id}`}
-                        card={card}
-                        mode="list"
-                        onPress={() => openCard(card)}
-                      />
-                    ))}
-                  </View>
-                </>
-              )}
-            </>
-          )}
-        </PageContent>
-      </ScrollView>
+              </>
+            )}
+          </PageContent>
+        }
+        empty={
+          data && data.content.length === 0 ? (
+            <View className="mx-6 rounded-md border border-hairline bg-lair-700 p-4">
+              <Text className="text-bone text-body">No cards matched.</Text>
+            </View>
+          ) : undefined
+        }
+      />
 
       {/* Detail surface — viewport picks the presentation. Both are driven
           by selectedCardId; switching size unmounts one and mounts the
